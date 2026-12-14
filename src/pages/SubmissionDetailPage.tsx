@@ -1,0 +1,459 @@
+import { useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Ban,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Clock3,
+  FileText,
+  Paperclip,
+  Send,
+  ShieldCheck,
+  UserCheck,
+  UserCircle2,
+  XCircle,
+} from 'lucide-react';
+import { canCancelSubmissionByUser } from '../core/accessControl';
+import { canUseDemoRoleSwitcher } from '../core/authConfig';
+import { formatDateTimeID, formatFileSize, formatRupiah } from '../core/formatters';
+import { canApproverActOnSubmission, getCurrentApproverStep } from '../core/routingEngine';
+import { DEMO_PERSONAS } from '../core/seedData';
+import { PageTransition, StaggerContainer, StaggerItem } from '../motion';
+import { useWorkspaceStore } from '../store/useWorkspaceStore';
+import { ApprovalFlowStepper } from '../components/ui/ApprovalFlowStepper';
+import { Button, LinkButton } from '../components/ui/Button';
+import { EmptyState } from '../components/ui/EmptyState';
+import { GlassCard } from '../components/ui/GlassCard';
+import { Modal } from '../components/ui/Modal';
+import { StatusBadge } from '../components/ui/StatusBadge';
+
+export function SubmissionDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+
+  const submission = useWorkspaceStore((s) => s.submissions.find((item) => item.id === id));
+  const allAuditLogs = useWorkspaceStore((s) => s.auditLogs);
+  const auditLogs = useMemo(
+    () =>
+      allAuditLogs
+        .filter((log) => log.submissionId === id)
+        .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()),
+    [allAuditLogs, id],
+  );
+  const activeUser = useWorkspaceStore((s) => s.getActiveUser());
+  const setActivePersona = useWorkspaceStore((s) => s.setActivePersona);
+  const submitDraft = useWorkspaceStore((s) => s.submitDraft);
+  const cancelSubmission = useWorkspaceStore((s) => s.cancelSubmission);
+
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+
+  if (!submission) {
+    return (
+      <PageTransition>
+        <EmptyState
+          title="Pengajuan tidak ditemukan"
+          description="Nomor atau ID pengajuan yang Anda cari tidak tersedia di workspace ini."
+          action={
+            <LinkButton to="/pengajuan-saya" variant="primary">
+              Kembali ke Pengajuan Saya
+            </LinkButton>
+          }
+        />
+      </PageTransition>
+    );
+  }
+
+  const currentStep = getCurrentApproverStep(submission);
+  const approvedStepsCount = submission.approvalRoute.filter(
+    (s) => s.status === 'Approved',
+  ).length;
+  const totalStepsCount = submission.approvalRoute.length;
+  const progressPercent =
+    totalStepsCount > 0 ? Math.round((approvedStepsCount / totalStepsCount) * 100) : 0;
+  const canApproveNow = canApproverActOnSubmission(submission, activeUser);
+  const canCancelOwn = canCancelSubmissionByUser(activeUser, submission);
+  const canSendOwnDraft = submission.status === 'Draft' && submission.applicantId === activeUser.id;
+  const demoSwitcherEnabled = canUseDemoRoleSwitcher();
+  const matchingDemoApprover = currentStep
+    ? DEMO_PERSONAS.find((p) => p.approverLevel === currentStep.level)
+    : null;
+
+  const handleConfirmCancel = () => {
+    cancelSubmission(submission.id, cancelReason || 'Dibatalkan oleh pemohon.');
+    setCancelModalOpen(false);
+    setCancelReason('');
+  };
+
+  return (
+    <PageTransition className="space-y-6">
+      {/* 1. Header & Breadcrumb */}
+      <StaggerItem className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <Link
+            to="/pengajuan-saya"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-deep hover:text-[#1D63B0] mb-1.5"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Kembali ke Daftar Pengajuan
+          </Link>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+              Detail Pengajuan
+            </h1>
+            <StatusBadge status={submission.status} />
+          </div>
+          <p className="text-sm text-ink-muted mt-1">
+            <span className="font-bold text-primary-deep">{submission.submissionNumber}</span> •{' '}
+            {submission.title}
+          </p>
+        </div>
+
+        {/* Contextual Actions */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {canSendOwnDraft && (
+            <Button
+              variant="primary"
+              leftIcon={<Send className="w-4 h-4" />}
+              onClick={() => submitDraft(submission.id)}
+            >
+              Kirim ke Jalur Persetujuan
+            </Button>
+          )}
+          {canCancelOwn && (
+            <Button
+              variant="secondary"
+              leftIcon={<Ban className="w-4 h-4" />}
+              onClick={() => setCancelModalOpen(true)}
+            >
+              Batalkan
+            </Button>
+          )}
+          {canApproveNow && (
+            <LinkButton
+              to={`/approval-inbox/${submission.id}`}
+              variant="success"
+              leftIcon={<ShieldCheck className="w-4 h-4" />}
+            >
+              Proses Persetujuan Sekarang
+            </LinkButton>
+          )}
+          {!canApproveNow && demoSwitcherEnabled && matchingDemoApprover && (
+            <Button
+              variant="soft"
+              leftIcon={<UserCheck className="w-4 h-4" />}
+              onClick={() => {
+                setActivePersona(matchingDemoApprover.id);
+                navigate(`/approval-inbox/${submission.id}`);
+              }}
+            >
+              Demo: Tinjau sbg {currentStep?.roleLabel}
+            </Button>
+          )}
+        </div>
+      </StaggerItem>
+
+      {/* 2. Approval Route Card */}
+      <StaggerItem>
+        <GlassCard variant="elevated" padding="lg" className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-bold text-[#25354C]">
+                Jalur Persetujuan Berjenjang
+              </h2>
+              <p className="text-xs text-ink-muted mt-0.5">{submission.ruleName}</p>
+            </div>
+            {currentStep && (
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-powder/85 border border-[#A7D3FA] text-xs font-semibold text-[#2166B3]">
+                <Clock3 className="w-3.5 h-3.5" />
+                Saat ini di: {currentStep.roleLabel} ({currentStep.approverName})
+              </div>
+            )}
+          </div>
+          <div className="rounded-2xl bg-linear-to-r from-[#F4F9FF] via-white/90 to-[#F5F2FF] border border-[#E1EEFC] p-5 space-y-4">
+            <ApprovalFlowStepper
+              steps={submission.approvalRoute}
+              applicantLabel={submission.applicantName}
+            />
+            <div className="pt-2 border-t border-[#E5EFFB] flex items-center justify-between gap-4 text-xs">
+              <span className="font-semibold text-[#5B7290]">
+                Progres Persetujuan: {approvedStepsCount} dari {totalStepsCount} tahap selesai
+              </span>
+              <div className="flex items-center gap-2.5 min-w-[140px]">
+                <div className="flex-1 h-2 rounded-full bg-powder overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      submission.status === 'Rejected' ? 'bg-danger' : 'bg-success'
+                    }`}
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+                <span className="font-bold text-[#25354C] w-9 text-right">{progressPercent}%</span>
+              </div>
+            </div>
+          </div>
+        </GlassCard>
+      </StaggerItem>
+
+      {/* 3. Main Info + Step Status & Audit Timeline */}
+      <StaggerContainer className="grid grid-cols-1 lg:grid-cols-12 gap-5" staggerDelay={0.08}>
+        {/* Left: Core Information */}
+        <StaggerItem className="lg:col-span-6 space-y-5">
+          <GlassCard variant="elevated" padding="lg" className="space-y-4">
+            <h2 className="font-display text-base font-bold text-[#25354C] border-b border-[#E5EFFB] pb-3">
+              Informasi Pengajuan
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                  <UserCircle2 className="w-3.5 h-3.5" /> Pemohon
+                </div>
+                <div className="font-bold text-[#25354C] mt-1">{submission.applicantName}</div>
+              </div>
+              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                  <Building2 className="w-3.5 h-3.5" /> Unit / Divisi
+                </div>
+                <div className="font-bold text-[#25354C] mt-1">{submission.unitName}</div>
+              </div>
+              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                  <FileText className="w-3.5 h-3.5" /> Kategori
+                </div>
+                <div className="font-bold text-[#25354C] mt-1">{submission.type}</div>
+              </div>
+              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                  <Calendar className="w-3.5 h-3.5" /> Tanggal Dibuat
+                </div>
+                <div className="font-bold text-[#25354C] mt-1">
+                  {formatDateTimeID(submission.createdAt)}
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-linear-to-r from-[#EEF6FF] to-[#F3F0FF] border border-[#D4E6FA] p-4 flex items-center justify-between gap-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#5B7290]">
+                Total Nominal Pengajuan
+              </span>
+              <span className="font-display text-xl sm:text-2xl font-extrabold text-primary-deep">
+                {formatRupiah(submission.amount)}
+              </span>
+            </div>
+
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-[#7D8EA3] mb-1.5">
+                Deskripsi Kebutuhan
+              </div>
+              <p className="text-sm text-ink leading-relaxed bg-white/75 rounded-xl p-4 border border-[#E3EEFA]">
+                {submission.description}
+              </p>
+            </div>
+
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-[#7D8EA3] mb-2">
+                Lampiran ({submission.attachments.length})
+              </div>
+              {submission.attachments.length === 0 ? (
+                <div className="text-xs text-ink-subtle italic">Tidak ada berkas lampiran.</div>
+              ) : (
+                <ul className="space-y-2">
+                  {submission.attachments.map((att) => (
+                    <li
+                      key={att.id}
+                      className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/85 border border-[#E1EEFC] text-xs"
+                    >
+                      <span className="flex items-center gap-2 font-semibold text-[#25354C] truncate">
+                        <Paperclip className="w-3.5 h-3.5 text-primary-strong shrink-0" />
+                        <span className="truncate">{att.name}</span>
+                      </span>
+                      <span className="text-[#70829A] shrink-0">
+                        {formatFileSize(att.sizeBytes)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </GlassCard>
+        </StaggerItem>
+
+        {/* Right: Step Decisions + Audit Timeline */}
+        <StaggerItem className="lg:col-span-6 space-y-5">
+          {/* Status Per Tahap */}
+          <GlassCard variant="elevated" padding="lg" className="space-y-4">
+            <h2 className="font-display text-base font-bold text-[#25354C] border-b border-[#E5EFFB] pb-3">
+              Status Setiap Tahap
+            </h2>
+            <div className="space-y-3">
+              {submission.approvalRoute.map((stepItem) => {
+                const isApproved = stepItem.status === 'Approved';
+                const isRejected = stepItem.status === 'Rejected';
+                const isCurrent = stepItem.status === 'Current';
+
+                return (
+                  <div
+                    key={stepItem.id}
+                    className={`rounded-2xl p-4 border transition-colors ${
+                      isApproved
+                        ? 'bg-[#F2FCF6] border-[#BBEFD2]'
+                        : isRejected
+                          ? 'bg-[#FFF3F5] border-[#FFC4CE]'
+                          : isCurrent
+                            ? 'bg-[#EFF7FF] border-[#9CCDF9]'
+                            : 'bg-[#F8FAFC] border-[#E3ECF7]'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <span
+                          className={`mt-0.5 w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
+                            isApproved
+                              ? 'bg-success text-white'
+                              : isRejected
+                                ? 'bg-danger text-white'
+                                : isCurrent
+                                  ? 'bg-[#509FEB] text-white'
+                                  : 'bg-[#E2ECF7] text-ink-muted'
+                          }`}
+                        >
+                          {isApproved ? (
+                            <CheckCircle2 className="w-4 h-4" />
+                          ) : isRejected ? (
+                            <XCircle className="w-4 h-4" />
+                          ) : (
+                            <span className="text-xs font-bold">{stepItem.stepOrder}</span>
+                          )}
+                        </span>
+                        <div>
+                          <div className="text-sm font-bold text-[#25354C]">
+                            Tahap {stepItem.stepOrder}: {stepItem.roleLabel}
+                          </div>
+                          <div className="text-xs text-ink-muted">{stepItem.approverName}</div>
+                        </div>
+                      </div>
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                          isApproved
+                            ? 'bg-[#DCF8E9] text-[#1E7C4C]'
+                            : isRejected
+                              ? 'bg-[#FFE5E9] text-danger-deep'
+                              : isCurrent
+                                ? 'bg-powder text-[#2166B3]'
+                                : 'bg-[#E9EFF7] text-ink-muted'
+                        }`}
+                      >
+                        {isApproved
+                          ? 'Disetujui'
+                          : isRejected
+                            ? 'Ditolak'
+                            : isCurrent
+                              ? 'Giliran Aktif'
+                              : stepItem.status === 'Skipped'
+                                ? 'Dihentikan'
+                                : 'Menunggu'}
+                      </span>
+                    </div>
+
+                    {stepItem.note && (
+                      <p className="mt-2.5 text-xs text-ink bg-white/80 rounded-xl px-3 py-2 border border-white">
+                        Catatan: "{stepItem.note}"
+                      </p>
+                    )}
+                    {stepItem.decidedAt && (
+                      <div className="mt-1.5 text-[11px] text-[#7D8EA3]">
+                        Diputuskan pada {formatDateTimeID(stepItem.decidedAt)}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </GlassCard>
+
+          {/* Audit Timeline */}
+          <GlassCard variant="elevated" padding="lg" className="space-y-4">
+            <h2 className="font-display text-base font-bold text-[#25354C] border-b border-[#E5EFFB] pb-3">
+              Timeline Audit ({auditLogs.length})
+            </h2>
+            <ol className="space-y-4">
+              {auditLogs.map((log, idx) => {
+                const isLast = idx === auditLogs.length - 1;
+                const dotColor =
+                  log.action === 'APPROVED_FINAL' || log.action === 'APPROVED_STEP'
+                    ? 'bg-success'
+                    : log.action === 'REJECTED'
+                      ? 'bg-danger'
+                      : log.action === 'CANCELLED'
+                        ? 'bg-secondary'
+                        : 'bg-primary';
+
+                return (
+                  <li key={log.id} className="relative flex gap-3.5">
+                    {!isLast && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-[9px] top-5 bottom-[-18px] w-0.5 bg-powder"
+                      />
+                    )}
+                    <span
+                      className={`mt-1 w-5 h-5 rounded-full ${dotColor} ring-4 ring-white shrink-0`}
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-bold text-[#25354C]">
+                        {log.actorName}{' '}
+                        <span className="font-medium text-[#70829A]">({log.actorRole})</span>
+                      </div>
+                      <p className="text-xs text-[#4A5A71] mt-0.5 leading-relaxed">{log.note}</p>
+                      <div className="text-[11px] text-ink-subtle mt-1">
+                        {formatDateTimeID(log.timestamp)} •{' '}
+                        {log.oldStatus ? `${log.oldStatus} → ${log.newStatus}` : log.newStatus}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </GlassCard>
+        </StaggerItem>
+      </StaggerContainer>
+
+      {/* Cancel Modal */}
+      <Modal
+        open={cancelModalOpen}
+        onClose={() => setCancelModalOpen(false)}
+        title="Batalkan Pengajuan?"
+        description={`Pengajuan ${submission.submissionNumber} akan berstatus Dibatalkan dan tidak lagi diproses.`}
+        size="sm"
+      >
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="cancel-reason" className="block text-xs font-semibold text-ink mb-1.5">
+              Alasan Pembatalan (Opsional)
+            </label>
+            <textarea
+              id="cancel-reason"
+              rows={3}
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              placeholder="Contoh: Revisi spesifikasi pengadaan."
+              className="glass-input w-full p-3 rounded-xl text-sm text-[#25354C]"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setCancelModalOpen(false)}>
+              Kembali
+            </Button>
+            <Button variant="danger" onClick={handleConfirmCancel}>
+              Ya, Batalkan
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </PageTransition>
+  );
+}

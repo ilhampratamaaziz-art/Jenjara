@@ -1,0 +1,672 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  FileCheck2,
+  Paperclip,
+  Save,
+  Send,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { canCreateSubmission } from '../core/accessControl';
+import { canUseDemoRoleSwitcher } from '../core/authConfig';
+import { formatFileSize, formatRupiah } from '../core/formatters';
+import {
+  DESCRIPTION_MAX_LENGTH,
+  generateApprovalRoute,
+  validateSubmissionInput,
+} from '../core/routingEngine';
+import { SUBMISSION_TYPES, UNITS } from '../core/seedData';
+import type { Attachment, SubmissionType } from '../core/types';
+import { PageTransition, StaggerItem } from '../motion';
+import { useWorkspaceStore } from '../store/useWorkspaceStore';
+import { ApprovalFlowStepper } from '../components/ui/ApprovalFlowStepper';
+import { Button } from '../components/ui/Button';
+import { GlassCard } from '../components/ui/GlassCard';
+
+const QUICK_AMOUNTS = [500_000, 1_500_000, 3_500_000, 7_500_000];
+
+export function CreateSubmissionPage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialNominalParam = Number(searchParams.get('nominal'));
+
+  const createSubmission = useWorkspaceStore((s) => s.createSubmission);
+  const rules = useWorkspaceStore((s) => s.rules);
+  const activeUser = useWorkspaceStore((s) => s.getActiveUser());
+  const setActivePersona = useWorkspaceStore((s) => s.setActivePersona);
+  const canCreate = canCreateSubmission(activeUser);
+  const demoSwitcherEnabled = canUseDemoRoleSwitcher();
+
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [title, setTitle] = useState('');
+  const [type, setType] = useState<SubmissionType>('Pengadaan Barang');
+  const [amountInput, setAmountInput] = useState<string>(
+    Number.isFinite(initialNominalParam) && initialNominalParam >= 1000
+      ? String(initialNominalParam)
+      : '3000000',
+  );
+  const [unitId, setUnitId] = useState<string>(UNITS[0].id);
+  const [description, setDescription] = useState('');
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [createdId, setCreatedId] = useState<string | null>(null);
+  const [createdNumber, setCreatedNumber] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitLockRef = useRef(false);
+
+  const parsedAmount = useMemo(() => {
+    const cleaned = amountInput.replace(/[^\d]/g, '');
+    return cleaned ? Number.parseInt(cleaned, 10) : 0;
+  }, [amountInput]);
+
+  const liveRoute = useMemo(() => {
+    if (parsedAmount < 1000) return null;
+    try {
+      return generateApprovalRoute(parsedAmount, {
+        rules,
+        asDraft: false,
+        idPrefix: 'live-preview',
+      });
+    } catch {
+      return null;
+    }
+  }, [parsedAmount, rules]);
+
+  const selectedUnit = UNITS.find((u) => u.id === unitId);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    const added: Attachment[] = Array.from(files).map((file, idx) => ({
+      id: `att-${Date.now()}-${idx}`,
+      name: file.name,
+      sizeBytes: file.size || 128_000,
+      mimeType: file.type || 'application/octet-stream',
+      uploadedAt: new Date().toISOString(),
+    }));
+    setAttachments((prev) => [...prev, ...added].slice(0, 5));
+    e.target.value = '';
+  };
+
+  const handleValidateAndProceed = (e: React.FormEvent) => {
+    e.preventDefault();
+    const validation = validateSubmissionInput({
+      title,
+      type,
+      amount: parsedAmount,
+      unitId,
+      description,
+      attachments,
+    });
+    if (!validation.valid) {
+      setErrors(validation.errors);
+      return;
+    }
+    setErrors({});
+    setStep(2);
+  };
+
+  const handleFinalSubmit = (saveAsDraft: boolean) => {
+    if (submitLockRef.current || isSubmitting) return;
+    const validation = validateSubmissionInput({
+      title,
+      type,
+      amount: parsedAmount,
+      unitId,
+      description,
+      attachments,
+      saveAsDraft,
+    });
+    if (!validation.valid) {
+      setErrors(validation.errors);
+      setStep(1);
+      return;
+    }
+
+    submitLockRef.current = true;
+    setIsSubmitting(true);
+    try {
+      const created = createSubmission({
+        title,
+        type,
+        amount: parsedAmount,
+        unitId,
+        description,
+        attachments,
+        saveAsDraft,
+      });
+      setCreatedId(created.id);
+      setCreatedNumber(created.submissionNumber);
+      setStep(3);
+    } finally {
+      submitLockRef.current = false;
+      setIsSubmitting(false);
+    }
+  };
+
+  const stepsMeta = [
+    { num: 1, label: 'Isi Formulir' },
+    { num: 2, label: 'Konfirmasi' },
+    { num: 3, label: 'Selesai' },
+  ];
+
+  return (
+    <PageTransition className="space-y-6">
+      {/* 1. Heading & Back Link */}
+      <StaggerItem className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <Link
+            to="/pengajuan-saya"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-deep hover:text-[#1D63B0] mb-1.5"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Kembali ke Pengajuan Saya
+          </Link>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+            Buat Pengajuan Baru
+          </h1>
+          <p className="text-sm text-ink-muted mt-1">
+            Lengkapi detail pengajuan dan JENJARA akan menentukan jalur persetujuan secara otomatis.
+          </p>
+        </div>
+      </StaggerItem>
+
+      {/* 2. 3-Step Visual Progress Bar (matches reference design) */}
+      <StaggerItem>
+        <GlassCard variant="elevated" padding="sm">
+          <ol className="flex items-center justify-between max-w-2xl mx-auto px-2 py-1">
+            {stepsMeta.map((s, idx) => {
+              const isDone = step > s.num;
+              const isActive = step === s.num;
+              return (
+                <li key={s.num} className="flex items-center flex-1 last:flex-none">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center transition-all ${
+                        isDone
+                          ? 'bg-success text-white'
+                          : isActive
+                            ? 'bg-linear-to-br from-[#509FEB] to-primary text-white shadow-sm ring-4 ring-powder'
+                            : 'bg-[#EEF4FB] text-[#7D8EA3] border border-[#D4E4F7]'
+                      }`}
+                    >
+                      {isDone ? <CheckCircle2 className="w-4 h-4" /> : s.num}
+                    </span>
+                    <span
+                      className={`text-xs sm:text-sm font-semibold whitespace-nowrap ${
+                        isActive || isDone ? 'text-[#25354C]' : 'text-ink-subtle'
+                      }`}
+                    >
+                      {s.label}
+                    </span>
+                  </div>
+                  {idx < stepsMeta.length - 1 && (
+                    <div
+                      aria-hidden="true"
+                      className={`flex-1 h-0.5 mx-3 sm:mx-5 rounded-full ${
+                        step > s.num ? 'bg-success' : 'bg-powder'
+                      }`}
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </GlassCard>
+      </StaggerItem>
+
+      {/* Read-only Jury Notice in Demo Mode */}
+      {!canCreate && (
+        <StaggerItem>
+          <GlassCard variant="elevated" padding="sm" className="border-warning/75 bg-[#FFF9E8]/80">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-ink">
+                <strong className="text-warning-deep">Mode Juri / Pengunjung (Read-Only):</strong>{' '}
+                Peran ini hanya untuk observasi dalam Demo Mode dan tidak dapat membuat atau mengirim
+                pengajuan. Anda tetap dapat menguji pratinjau jalur otomatis di bawah ini.
+              </div>
+              {demoSwitcherEnabled && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setActivePersona('usr-app-01')}
+                  className="shrink-0"
+                >
+                  Demo: Beralih ke Pemohon
+                </Button>
+              )}
+            </div>
+          </GlassCard>
+        </StaggerItem>
+      )}
+
+      {/* 3. Main Form + Live Routing Preview */}
+      {step === 1 && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <StaggerItem className="lg:col-span-7">
+            <GlassCard variant="elevated" padding="lg">
+              <form onSubmit={handleValidateAndProceed} noValidate className="space-y-5">
+                <div className="flex items-center justify-between border-b border-[#E5EFFB] pb-3.5">
+                  <h2 className="font-display text-base font-bold text-[#25354C]">
+                    Informasi Pengajuan
+                  </h2>
+                  <span className="text-xs text-ink-muted">
+                    Pemohon: <strong className="text-[#25354C]">{activeUser.name}</strong>
+                  </span>
+                </div>
+
+                {/* Title */}
+                <div>
+                  <label
+                    htmlFor="sub-title"
+                    className="block text-xs font-semibold text-ink mb-1.5"
+                  >
+                    Judul Pengajuan <span className="text-[#E35970]">*</span>
+                  </label>
+                  <input
+                    id="sub-title"
+                    type="text"
+                    value={title}
+                    onChange={(e) => {
+                      setTitle(e.target.value);
+                      if (errors.title) setErrors((p) => ({ ...p, title: '' }));
+                    }}
+                    placeholder="Contoh: Pengadaan Perangkat Penunjang Kelas"
+                    aria-invalid={Boolean(errors.title)}
+                    aria-describedby={errors.title ? 'err-title' : undefined}
+                    className="glass-input w-full h-11 px-4 rounded-xl text-sm text-[#25354C]"
+                  />
+                  {errors.title && (
+                    <p id="err-title" className="mt-1.5 text-xs font-medium text-danger-deep">
+                      {errors.title}
+                    </p>
+                  )}
+                </div>
+
+                {/* Type & Unit */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="sub-type"
+                      className="block text-xs font-semibold text-ink mb-1.5"
+                    >
+                      Jenis Pengajuan <span className="text-[#E35970]">*</span>
+                    </label>
+                    <select
+                      id="sub-type"
+                      value={type}
+                      onChange={(e) => setType(e.target.value as SubmissionType)}
+                      className="glass-input w-full h-11 px-3.5 rounded-xl text-sm text-[#25354C]"
+                    >
+                      {SUBMISSION_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="sub-unit"
+                      className="block text-xs font-semibold text-ink mb-1.5"
+                    >
+                      Unit / Divisi <span className="text-[#E35970]">*</span>
+                    </label>
+                    <select
+                      id="sub-unit"
+                      value={unitId}
+                      onChange={(e) => setUnitId(e.target.value)}
+                      className="glass-input w-full h-11 px-3.5 rounded-xl text-sm text-[#25354C]"
+                    >
+                      {UNITS.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Amount */}
+                <div>
+                  <label
+                    htmlFor="sub-amount"
+                    className="block text-xs font-semibold text-ink mb-1.5"
+                  >
+                    Nominal Pengajuan (IDR) <span className="text-[#E35970]">*</span>
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-muted">
+                      Rp
+                    </span>
+                    <input
+                      id="sub-amount"
+                      type="text"
+                      inputMode="numeric"
+                      value={parsedAmount > 0 ? new Intl.NumberFormat('id-ID').format(parsedAmount) : ''}
+                      onChange={(e) => {
+                        setAmountInput(e.target.value);
+                        if (errors.amount) setErrors((p) => ({ ...p, amount: '' }));
+                      }}
+                      placeholder="0"
+                      aria-invalid={Boolean(errors.amount)}
+                      aria-describedby={errors.amount ? 'err-amount' : undefined}
+                      className="glass-input w-full h-11 pl-11 pr-4 rounded-xl text-sm font-display font-bold text-[#25354C]"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {QUICK_AMOUNTS.map((val) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => {
+                          setAmountInput(String(val));
+                          if (errors.amount) setErrors((p) => ({ ...p, amount: '' }));
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          parsedAmount === val
+                            ? 'bg-powder text-[#2166B3] border-primary'
+                            : 'bg-white/70 text-ink-muted border-[#E1ECF8] hover:bg-white'
+                        }`}
+                      >
+                        {formatRupiah(val)}
+                      </button>
+                    ))}
+                  </div>
+                  {errors.amount && (
+                    <p id="err-amount" className="mt-1.5 text-xs font-medium text-danger-deep">
+                      {errors.amount}
+                    </p>
+                  )}
+                </div>
+
+                {/* Description */}
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label
+                      htmlFor="sub-desc"
+                      className="block text-xs font-semibold text-ink"
+                    >
+                      Deskripsi & Justifikasi Kebutuhan <span className="text-[#E35970]">*</span>
+                    </label>
+                    <span
+                      className={`text-[11px] font-medium ${
+                        description.trim().length > DESCRIPTION_MAX_LENGTH
+                          ? 'text-danger-deep font-semibold'
+                          : 'text-[#70829A]'
+                      }`}
+                    >
+                      {description.trim().length} / {DESCRIPTION_MAX_LENGTH}
+                    </span>
+                  </div>
+                  <textarea
+                    id="sub-desc"
+                    rows={4}
+                    value={description}
+                    onChange={(e) => {
+                      setDescription(e.target.value);
+                      if (errors.description) setErrors((p) => ({ ...p, description: '' }));
+                    }}
+                    placeholder="Jelaskan latar belakang, rincian kebutuhan, dan manfaat pengajuan secara ringkas..."
+                    aria-invalid={Boolean(errors.description)}
+                    aria-describedby={errors.description ? 'err-desc' : undefined}
+                    className="glass-input w-full p-3.5 rounded-xl text-sm text-[#25354C] resize-y"
+                  />
+                  {errors.description && (
+                    <p id="err-desc" className="mt-1.5 text-xs font-medium text-danger-deep">
+                      {errors.description}
+                    </p>
+                  )}
+                </div>
+
+                {/* Optional Attachments */}
+                <div>
+                  <label
+                    htmlFor="sub-files"
+                    className="block text-xs font-semibold text-ink mb-1.5"
+                  >
+                    Lampiran Pendukung <span className="text-ink-subtle font-normal">(Opsional)</span>
+                  </label>
+                  <label
+                    htmlFor="sub-files"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#A7D3FA] bg-[#F5FAFF]/80 hover:bg-[#EAF4FF] px-4 py-3.5 text-xs font-semibold text-primary-deep cursor-pointer transition-colors"
+                  >
+                    <Paperclip className="w-4 h-4" />
+                    <span>Pilih berkas RAB / Proposal / Penawaran (maks. 5 berkas)</span>
+                    <input
+                      id="sub-files"
+                      type="file"
+                      multiple
+                      onChange={handleFileChange}
+                      className="sr-only"
+                    />
+                  </label>
+
+                  {attachments.length > 0 && (
+                    <ul className="mt-2.5 space-y-1.5">
+                      {attachments.map((att) => (
+                        <li
+                          key={att.id}
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/80 border border-[#E1EEFC] text-xs"
+                        >
+                          <span className="truncate font-medium text-[#25354C]">
+                            {att.name}{' '}
+                            <span className="text-ink-subtle">({formatFileSize(att.sizeBytes)})</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAttachments((prev) => prev.filter((a) => a.id !== att.id))
+                            }
+                            aria-label={`Hapus lampiran ${att.name}`}
+                            className="p-1 text-danger-deep hover:bg-[#FFECEF] rounded-lg cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5EFFB]">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    loading={isSubmitting}
+                    disabled={isSubmitting || !canCreate}
+                    leftIcon={<Save className="w-4 h-4" />}
+                    onClick={() => handleFinalSubmit(true)}
+                  >
+                    Simpan Draf
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    disabled={isSubmitting || !canCreate}
+                    rightIcon={<ArrowRight className="w-4 h-4" />}
+                  >
+                    Lanjut ke Konfirmasi
+                  </Button>
+                </div>
+              </form>
+            </GlassCard>
+          </StaggerItem>
+
+          {/* Live Routing Preview Panel */}
+          <StaggerItem className="lg:col-span-5 lg:sticky lg:top-24">
+            <GlassCard variant="elevated" padding="lg" className="space-y-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-linear-to-br from-powder to-lavender text-primary-deep flex items-center justify-center">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="font-display text-base font-bold text-[#25354C]">
+                    Jalur Persetujuan (Otomatis)
+                  </h2>
+                  <p className="text-xs text-ink-muted">
+                    Dihitung real-time dari Routing Engine terpusat
+                  </p>
+                </div>
+              </div>
+
+              {liveRoute ? (
+                <>
+                  <div className="rounded-2xl bg-linear-to-br from-[#F4F9FF] to-[#F5F2FF] border border-powder p-4">
+                    <ApprovalFlowStepper steps={liveRoute.steps} orientation="vertical" />
+                  </div>
+
+                  <div className="rounded-xl bg-[#F0F7FF] border border-[#C6E1FA] p-3.5 text-xs space-y-1">
+                    <div className="font-bold text-[#2166B3]">{liveRoute.rule.name}</div>
+                    <p className="text-[#4E6178] leading-relaxed">{liveRoute.rule.description}</p>
+                    <p className="text-[11px] text-[#70829A] pt-1">
+                      Aturan ambang nominal ini merupakan konfigurasi demonstrasi AXIS 2026 dan akan
+                      disimpan sebagai snapshot tetap saat dikirim.
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2ECF8] p-6 text-center text-xs text-[#70829A]">
+                  Masukkan nominal minimal Rp1.000 untuk melihat jalur persetujuan otomatis.
+                </div>
+              )}
+            </GlassCard>
+          </StaggerItem>
+        </div>
+      )}
+
+      {/* Step 2: Confirmation View */}
+      {step === 2 && liveRoute && (
+        <StaggerItem>
+          <GlassCard variant="elevated" padding="lg" className="max-w-3xl mx-auto space-y-6">
+            <div className="border-b border-[#E5EFFB] pb-4">
+              <h2 className="font-display text-lg font-bold text-[#25354C]">
+                Konfirmasi Detail Pengajuan
+              </h2>
+              <p className="text-xs text-ink-muted mt-1">
+                Periksa kembali seluruh data dan jalur persetujuan sebelum dokumen dikirim.
+              </p>
+            </div>
+
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5 sm:col-span-2">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                  Judul Pengajuan
+                </dt>
+                <dd className="font-bold text-[#25354C] mt-1">{title}</dd>
+              </div>
+              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                  Jenis & Unit
+                </dt>
+                <dd className="font-semibold text-[#25354C] mt-1">
+                  {type} • {selectedUnit?.name}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                  Nominal
+                </dt>
+                <dd className="font-display font-extrabold text-lg text-primary-deep mt-0.5">
+                  {formatRupiah(parsedAmount)}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5 sm:col-span-2">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                  Deskripsi
+                </dt>
+                <dd className="text-ink mt-1 leading-relaxed">{description}</dd>
+              </div>
+            </dl>
+
+            <div className="space-y-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-primary-deep">
+                Snapshot Jalur Persetujuan ({liveRoute.steps.length} Tingkat)
+              </div>
+              <div className="rounded-2xl bg-linear-to-r from-[#F4F9FF] to-[#F5F2FF] border border-powder p-4">
+                <ApprovalFlowStepper steps={liveRoute.steps} />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5EFFB]">
+              <Button
+                variant="secondary"
+                leftIcon={<ArrowLeft className="w-4 h-4" />}
+                onClick={() => setStep(1)}
+              >
+                Ubah Formulir
+              </Button>
+              <div className="flex items-center gap-2.5">
+                <Button
+                  variant="soft"
+                  loading={isSubmitting}
+                  disabled={isSubmitting || !canCreate}
+                  leftIcon={<Save className="w-4 h-4" />}
+                  onClick={() => handleFinalSubmit(true)}
+                >
+                  Simpan Draf
+                </Button>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  loading={isSubmitting}
+                  disabled={isSubmitting || !canCreate}
+                  leftIcon={<Send className="w-4 h-4" />}
+                  onClick={() => handleFinalSubmit(false)}
+                >
+                  Kirim Pengajuan
+                </Button>
+              </div>
+            </div>
+          </GlassCard>
+        </StaggerItem>
+      )}
+
+      {/* Step 3: Success State + Direct Redirect to Detail */}
+      {step === 3 && createdId && (
+        <StaggerItem>
+          <GlassCard variant="elevated" padding="lg" className="max-w-xl mx-auto text-center space-y-5 py-10">
+            <div className="w-16 h-16 rounded-3xl bg-linear-to-br from-[#DCF8E9] to-[#BCEFD4] text-[#1E7C4C] flex items-center justify-center mx-auto shadow-sm">
+              <FileCheck2 className="w-8 h-8" />
+            </div>
+            <div>
+              <span className="inline-flex px-3 py-1 rounded-full bg-powder text-primary-deep text-xs font-bold">
+                {createdNumber}
+              </span>
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] mt-3">
+                Pengajuan Berhasil Disimpan!
+              </h2>
+              <p className="text-sm text-ink-muted mt-2 leading-relaxed">
+                Jalur persetujuan otomatis telah dikunci dan aktivitas pertama tercatat pada audit
+                timeline.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Button
+                variant="primary"
+                size="lg"
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+                onClick={() => navigate(`/pengajuan/${createdId}`)}
+              >
+                Lihat Detail Pengajuan
+              </Button>
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={() => navigate('/pengajuan-saya')}
+              >
+                Daftar Pengajuan
+              </Button>
+            </div>
+          </GlassCard>
+        </StaggerItem>
+      )}
+    </PageTransition>
+  );
+}

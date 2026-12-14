@@ -1,0 +1,256 @@
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
+import {
+  dropdownVariants,
+  initialPageTransitionVariants,
+  loadingVariants,
+  modalContentVariants,
+  pageTransitionReducedVariants,
+  pageTransitionVariants,
+  sidebarIndicatorTransition,
+  staggerContainerVariants,
+  staggerItemReducedVariants,
+  staggerItemVariants,
+  toastVariants,
+} from './variants';
+
+interface BaseMotionProps extends HTMLMotionProps<'div'> {
+  children?: React.ReactNode;
+  className?: string;
+}
+
+const InitialLoadContext = createContext<boolean>(false);
+
+/**
+ * Tracks whether the app is currently performing its one-time Initial Page Load entrance.
+ * Flips to false as soon as the user navigates OR after the initial entrance finishes (~950ms),
+ * ensuring initial entrance never replays during page-to-page navigation.
+ */
+export function InitialLoadProvider({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const firstPathnameRef = useRef(pathname);
+
+  useEffect(() => {
+    if (pathname !== firstPathnameRef.current) {
+      setIsInitialLoad(false);
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setIsInitialLoad(false);
+    }, 950);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const effectiveInitialLoad = isInitialLoad && pathname === firstPathnameRef.current;
+
+  return (
+    <InitialLoadContext.Provider value={effectiveInitialLoad}>
+      {children}
+    </InitialLoadContext.Provider>
+  );
+}
+
+/**
+ * Shared layout active indicator for Global Sidebar navigation.
+ * Moves smoothly between items inside LayoutGroup without unmounting or jumping.
+ */
+export function NavigationIndicator({
+  layoutId = 'jenjara-sidebar-active-indicator',
+  className = '',
+}: {
+  layoutId?: string;
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  return (
+    <motion.span
+      layoutId={layoutId}
+      aria-hidden="true"
+      transition={prefersReduced ? { duration: 0.08 } : sidebarIndicatorTransition}
+      className={
+        className ||
+        'absolute inset-0 rounded-2xl bg-linear-to-r from-[#56A4F1]/95 via-[#6CB5F6]/95 to-[#85C4FA]/95 shadow-[0_8px_22px_-6px_rgba(74,154,232,0.52),inset_0_1px_0_rgba(255,255,255,0.55)] border border-white/45'
+      }
+    />
+  );
+}
+
+/**
+ * Mandatory Global Page Transition wrapper.
+ * Works inside <AnimatePresence mode="wait"> keyed by location.pathname.
+ * Uses pure opacity + translateY so glass panels keep their exact rectangular
+ * shape and backdrop-filter material during every transition.
+ */
+export function PageTransition({ children, className = '', ...rest }: BaseMotionProps) {
+  const prefersReduced = useReducedMotion();
+  const isInitialLoad = useContext(InitialLoadContext);
+  const [useInitialEntrance] = useState(() => isInitialLoad);
+
+  const variants = prefersReduced
+    ? pageTransitionReducedVariants
+    : useInitialEntrance
+      ? initialPageTransitionVariants
+      : pageTransitionVariants;
+
+  return (
+    <motion.div
+      variants={variants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className={className}
+      data-testid="page-transition"
+      data-entrance-mode={useInitialEntrance ? 'initial-load' : 'route-transition'}
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function PageEnter({ children, className = '', ...rest }: BaseMotionProps) {
+  const prefersReduced = useReducedMotion();
+  return (
+    <motion.div
+      initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+      animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+      transition={{ duration: prefersReduced ? 0.1 : 0.26, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function PageExit({ children, className = '', ...rest }: BaseMotionProps) {
+  const prefersReduced = useReducedMotion();
+  return (
+    <motion.div
+      exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+      transition={{ duration: prefersReduced ? 0.08 : 0.18 }}
+      className={className}
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Sequential Content Reveal Container.
+ * Reveals child StaggerItems smoothly without competing exit transforms.
+ */
+export function StaggerContainer({
+  children,
+  className = '',
+  staggerDelay,
+  ...rest
+}: BaseMotionProps & { staggerDelay?: number }) {
+  const prefersReduced = useReducedMotion();
+  const customVariants =
+    staggerDelay && !prefersReduced
+      ? {
+          initial: {},
+          animate: {
+            transition: {
+              staggerChildren: staggerDelay,
+              delayChildren: 0.02,
+            },
+          },
+        }
+      : staggerContainerVariants;
+
+  return (
+    <motion.div
+      variants={customVariants}
+      className={className}
+      data-testid="stagger-container"
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Individual sequential reveal group inside a PageTransition or StaggerContainer.
+ */
+export function StaggerItem({ children, className = '', ...rest }: BaseMotionProps) {
+  const prefersReduced = useReducedMotion();
+  return (
+    <motion.div
+      variants={prefersReduced ? staggerItemReducedVariants : staggerItemVariants}
+      className={className}
+      data-testid="stagger-item"
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function ModalTransition({ children, className = '', ...rest }: BaseMotionProps) {
+  return (
+    <motion.div
+      variants={modalContentVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className={className}
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function DropdownTransition({ children, className = '', ...rest }: BaseMotionProps) {
+  return (
+    <motion.div
+      variants={dropdownVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className={className}
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function ToastTransition({ children, className = '', ...rest }: BaseMotionProps) {
+  return (
+    <motion.div
+      layout
+      variants={toastVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className={className}
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function LoadingTransition({ children, className = '', ...rest }: BaseMotionProps) {
+  return (
+    <motion.div
+      variants={loadingVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className={className}
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  );
+}
