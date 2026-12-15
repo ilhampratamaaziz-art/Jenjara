@@ -31,10 +31,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         animate="animate"
       />
 
-      <div className="min-h-screen w-full px-3 sm:px-5 py-4 max-w-[1520px] mx-auto flex gap-4 lg:gap-6">
+      <div className="min-h-screen w-full px-3 sm:px-5 py-4 max-w-380 mx-auto flex gap-4 lg:gap-6">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#4A9AE8] focus:text-white focus:font-semibold"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-70 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-primary-strong focus:text-white focus:font-semibold"
         >
           Lewati ke konten utama
         </a>

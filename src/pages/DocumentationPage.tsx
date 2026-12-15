@@ -1,5 +1,4 @@
 import {
-  BookOpen,
   CheckCircle2,
   Database,
   GitBranch,
@@ -39,17 +38,12 @@ export function DocumentationPage() {
     <PageTransition className="space-y-6">
       {/* 1. Heading */}
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lavender text-[#5B4BB8] text-xs font-semibold mb-2">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Dokumentasi Sistem • JENJARA v2.0.0</span>
-          </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+        <div className="min-w-0">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
             Dokumentasi & Arsitektur
           </h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Ringkasan produk, alur kerja persetujuan, konfigurasi aturan demo, peran pengguna, dan
-            panduan penggunaan sistem.
+          <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+            Alur persetujuan, peran pengguna, dan aturan sistem.
           </p>
         </div>
 

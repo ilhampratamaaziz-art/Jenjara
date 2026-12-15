@@ -37,8 +37,6 @@ const VALID_CONTEXT: NonNullable<AuthContextValue['context']> = {
     avatarInitials: 'RW',
     avatarBg: 'from-primary to-[#5B9EE8]',
     isActive: true,
-    createdAt: '2026-12-14T00:00:00Z',
-    updatedAt: '2026-12-14T00:00:00Z',
   },
   unit: {
     id: '22222222-2222-4222-8222-222222222222',

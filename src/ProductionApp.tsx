@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ProductionGuard } from './components/auth/ProductionGuard';
 import { ProductionShell } from './components/auth/ProductionShell';
 import { AuthProvider } from './core/auth/AuthProvider';
@@ -13,29 +14,48 @@ import { ProductionMySubmissionsPage } from './pages/production/ProductionMySubm
 import { ProductionSubmissionDetailPage } from './pages/production/ProductionSubmissionDetailPage';
 import { RouteSimulatorPage } from './pages/RouteSimulatorPage';
 
+function AnimatedProductionRoutes() {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence
+      mode="wait"
+      onExitComplete={() => {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }}
+    >
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<ProductionDashboardPage />} />
+        <Route path="/pengajuan-saya" element={<ProductionMySubmissionsPage />} />
+        <Route path="/pengajuan-saya/baru" element={<ProductionCreateSubmissionPage />} />
+        <Route path="/pengajuan/:id" element={<ProductionSubmissionDetailPage />} />
+        <Route path="/approval-inbox" element={<ProductionApprovalInboxPage />} />
+        <Route path="/approval-inbox/:id" element={<ProductionApprovalDetailPage />} />
+        <Route path="/riwayat-persetujuan" element={<ProductionApprovalHistoryPage />} />
+        <Route path="/simulator-jalur" element={<RouteSimulatorPage />} />
+        <Route path="/bantuan" element={<HelpPage />} />
+        <Route path="/dokumentasi" element={<DocumentationPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AnimatePresence>
+  );
+}
+
+export interface ProductionAppProps {
+  onTryDemo?: () => void;
+}
+
 /**
  * Lazy-loaded Production Mode entry bundle.
  * Keeps Supabase Auth, typed services, and Production pages completely out of
  * the default Demo Mode initial JavaScript chunk.
  */
-export function ProductionApp() {
+export function ProductionApp({ onTryDemo }: ProductionAppProps = {}) {
   return (
     <AuthProvider>
-      <ProductionGuard>
+      <ProductionGuard onTryDemo={onTryDemo}>
         <ProductionShell>
-          <Routes>
-            <Route path="/" element={<ProductionDashboardPage />} />
-            <Route path="/pengajuan-saya" element={<ProductionMySubmissionsPage />} />
-            <Route path="/pengajuan-saya/baru" element={<ProductionCreateSubmissionPage />} />
-            <Route path="/pengajuan/:id" element={<ProductionSubmissionDetailPage />} />
-            <Route path="/approval-inbox" element={<ProductionApprovalInboxPage />} />
-            <Route path="/approval-inbox/:id" element={<ProductionApprovalDetailPage />} />
-            <Route path="/riwayat-persetujuan" element={<ProductionApprovalHistoryPage />} />
-            <Route path="/simulator-jalur" element={<RouteSimulatorPage />} />
-            <Route path="/bantuan" element={<HelpPage />} />
-            <Route path="/dokumentasi" element={<DocumentationPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <AnimatedProductionRoutes />
         </ProductionShell>
       </ProductionGuard>
     </AuthProvider>

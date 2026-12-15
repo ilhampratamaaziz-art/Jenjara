@@ -102,7 +102,12 @@ export interface AuditLog {
     | 'APPROVED_STEP'
     | 'APPROVED_FINAL'
     | 'REJECTED'
-    | 'CANCELLED';
+    | 'CANCELLED'
+    | 'DELEGATION_CREATED'
+    | 'DELEGATION_REVOKED'
+    | 'RULE_PROPOSED'
+    | 'RULE_APPROVED'
+    | 'RULE_REJECTED';
   oldStatus: SubmissionStatus | null;
   newStatus: SubmissionStatus;
   note: string;
@@ -141,6 +146,46 @@ export interface NotificationItem {
   tone: 'info' | 'success' | 'warning' | 'danger';
 }
 
+export interface DemoDelegation {
+  id: string;
+  delegatorId: string;
+  delegatorName: string;
+  delegateId: string;
+  delegateName: string;
+  approverLevel: ApproverLevel;
+  unitId: string;
+  unitName: string;
+  validFrom: string;
+  validUntil: string;
+  reason: string;
+  status: 'ACTIVE' | 'REVOKED' | 'EXPIRED';
+  createdAt: string;
+  revokedAt?: string;
+  revokedByName?: string;
+  revokeReason?: string;
+}
+
+export interface DemoRuleChangeRequest {
+  id: string;
+  ruleId: string;
+  ruleName: string;
+  currentVersion: number;
+  proposedVersion: number;
+  proposedMinAmount: number;
+  proposedMaxAmount: number;
+  summary: string;
+  reason: string;
+  makerId: string;
+  makerName: string;
+  makerRole: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  checkerId?: string;
+  checkerName?: string;
+  decisionNote?: string;
+  createdAt: string;
+  decidedAt?: string;
+}
+
 export interface PersistedWorkspaceState {
   schemaVersion: number;
   submissions: Submission[];
@@ -148,6 +193,8 @@ export interface PersistedWorkspaceState {
   notifications: NotificationItem[];
   activePersonaId: string;
   lastUpdatedAt: string;
+  delegations?: DemoDelegation[];
+  ruleChangeRequests?: DemoRuleChangeRequest[];
 }
 
 export interface CreateSubmissionInput {

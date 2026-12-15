@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   ChevronDown,
   FilePlus2,
-  HelpCircle,
   Inbox,
   SlidersHorizontal,
   XCircle,
@@ -78,17 +77,12 @@ export function HelpPage() {
     <PageTransition className="space-y-6">
       {/* 1. Heading */}
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-powder text-[#2166B3] text-xs font-semibold mb-2">
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>Pusat Bantuan Pengguna</span>
-          </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
-            Bantuan & Panduan Cepat
+        <div className="min-w-0">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+            Bantuan & Panduan
           </h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Pelajari cara membuat pengajuan, memproses persetujuan, memahami status, dan cara kerja
-            routing otomatis.
+          <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+            Panduan pengajuan, persetujuan, dan status dokumen.
           </p>
         </div>
         <LinkButton to="/dokumentasi" variant="secondary">

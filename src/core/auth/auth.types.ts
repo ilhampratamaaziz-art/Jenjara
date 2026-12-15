@@ -14,7 +14,8 @@ export type PolicyCapability = 'MAKER' | 'CHECKER';
 
 /**
  * Non-email projection of `public.profiles`.
- * `profiles.email` is REVOKED from `authenticated` at the database level;
+ * Database column-level ACL grants `authenticated` SELECT ONLY on these 7 columns.
+ * `email`, `created_at`, and `updated_at` are NOT selectable by `authenticated`;
  * email must come strictly from the Supabase Auth session (`session.user.email`).
  */
 export interface ProfileRecord {
@@ -25,8 +26,6 @@ export interface ProfileRecord {
   avatarInitials: string;
   avatarBg: string;
   isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface RoleAssignmentRecord {

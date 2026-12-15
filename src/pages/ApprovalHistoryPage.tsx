@@ -64,12 +64,12 @@ export function ApprovalHistoryPage() {
   return (
     <PageTransition className="space-y-5">
       {/* 1. Heading */}
-      <StaggerItem>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+      <StaggerItem className="min-w-0">
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
           Riwayat Persetujuan
         </h1>
-        <p className="text-sm text-ink-muted mt-1">
-          Catatan audit lengkap seluruh keputusan persetujuan, penolakan, dan catatan aktor.
+        <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+          Riwayat keputusan persetujuan dan penolakan.
         </p>
       </StaggerItem>
 
@@ -174,7 +174,7 @@ export function ApprovalHistoryPage() {
           <EmptyState
             icon={<History className="w-7 h-7" />}
             title="Riwayat tidak ditemukan"
-            description="Belum ada entri riwayat persetujuan yang cocok dengan kriteria filter Anda."
+            description="Tidak ada entri yang cocok dengan filter."
             action={
               hasActiveFilters ? (
                 <Button variant="secondary" size="sm" onClick={resetFilters}>

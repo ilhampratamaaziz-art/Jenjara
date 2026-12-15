@@ -72,20 +72,21 @@ export function ProductionMySubmissionsPage() {
   return (
     <PageTransition className="space-y-5">
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+        <div className="min-w-0">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
             Pengajuan Saya
           </h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Daftar pengajuan yang diizinkan oleh kebijakan keamanan server (RLS).
+          <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+            Daftar pengajuan.
           </p>
         </div>
         <LinkButton
           to="/pengajuan-saya/baru"
           variant="primary"
           leftIcon={<FilePlus2 className="w-4 h-4" />}
+          className="shrink-0"
         >
-          Buat Pengajuan Baru
+          Buat Pengajuan
         </LinkButton>
       </StaggerItem>
 
@@ -94,6 +95,8 @@ export function ProductionMySubmissionsPage() {
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-[#7892B0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
+              id="prod-submissions-search"
+              name="submissionsSearch"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -102,6 +105,8 @@ export function ProductionMySubmissionsPage() {
             />
           </div>
           <select
+            id="prod-submissions-status-filter"
+            name="statusFilter"
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
@@ -135,8 +140,8 @@ export function ProductionMySubmissionsPage() {
           </GlassCard>
         ) : filtered.length === 0 ? (
           <EmptyState
-            title="Tidak ada pengajuan ditemukan"
-            description="Belum ada data pengajuan yang sesuai filter atau dapat Anda akses."
+            title="Tidak ada pengajuan"
+            description="Tidak ada data yang cocok dengan filter saat ini."
           />
         ) : (
           <GlassCard variant="elevated" padding="none" className="overflow-hidden">

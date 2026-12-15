@@ -36,13 +36,13 @@ const variantStyles: Record<ButtonVariant, string> = {
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3.5 text-xs gap-1.5 rounded-xl',
-  md: 'h-10 px-4 text-sm gap-2 rounded-xl',
-  lg: 'h-11 px-5 text-sm gap-2 rounded-2xl',
+  sm: 'min-h-9 px-3.5 py-1.5 text-xs gap-1.5 rounded-xl',
+  md: 'min-h-10 px-4 py-2 text-sm gap-2 rounded-xl',
+  lg: 'min-h-11 px-5 py-2.5 text-sm gap-2 rounded-2xl',
 };
 
 const baseStyle =
-  'inline-flex items-center justify-center font-semibold tracking-[-0.01em] transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-55 disabled:pointer-events-none cursor-pointer select-none';
+  'inline-flex items-center justify-center font-semibold leading-snug text-center tracking-[-0.01em] max-w-full transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-55 disabled:pointer-events-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1';
 
 export function Button({
   variant = 'primary',
@@ -63,9 +63,13 @@ export function Button({
       className={`${baseStyle} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
       {...rest}
     >
-      {loading ? <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" /> : leftIcon}
-      <span>{children}</span>
-      {!loading && rightIcon}
+      {loading ? (
+        <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+      ) : (
+        leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>
+      )}
+      <span className="min-w-0 wrap-break-word">{children}</span>
+      {!loading && rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
     </button>
   );
 }
@@ -84,9 +88,9 @@ export function LinkButton({
       className={`${baseStyle} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
       {...rest}
     >
-      {leftIcon}
-      <span>{children}</span>
-      {rightIcon}
+      {leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>}
+      <span className="min-w-0 wrap-break-word">{children}</span>
+      {rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
     </Link>
   );
 }

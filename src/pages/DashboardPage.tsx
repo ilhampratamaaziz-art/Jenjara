@@ -8,7 +8,6 @@ import {
   FolderOpen,
   Hourglass,
   SlidersHorizontal,
-  Sparkles,
   XCircle,
   Zap,
 } from 'lucide-react';
@@ -132,13 +131,9 @@ export function DashboardPage() {
           </div>
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <StaggerContainer className="max-w-xl space-y-2.5" staggerDelay={0.055}>
+            <StaggerContainer className="max-w-xl space-y-1.5" staggerDelay={0.055}>
               <StaggerItem>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-powder/85 border border-white text-primary-deep text-xs font-semibold mb-1">
-                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Intelligent Approval Workspace</span>
-                </div>
-                <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight leading-snug">
+                <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
                   Selamat datang kembali,{' '}
                   <span className="bg-linear-to-r from-primary-deep via-primary-strong to-[#7B6EEB] bg-clip-text text-transparent">
                     {activeUser.name}!
@@ -146,9 +141,8 @@ export function DashboardPage() {
                 </h1>
               </StaggerItem>
               <StaggerItem>
-                <p className="text-sm sm:text-[15px] text-[#5C6E86] leading-relaxed">
-                  Kelola pengajuan, pantau progres persetujuan berjenjang, dan tinjau jejak audit
-                  secara transparan dalam satu ruang kerja.
+                <p className="text-sm text-[#5C6E86] leading-relaxed">
+                  Pantau pengajuan, progres persetujuan, dan riwayat audit.
                 </p>
               </StaggerItem>
             </StaggerContainer>
@@ -197,7 +191,7 @@ export function DashboardPage() {
                       {card.value}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold truncate max-w-[130px] ${card.badgeClass}`}
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold truncate max-w-32.5 ${card.badgeClass}`}
                     >
                       {card.badge}
                     </span>
@@ -352,7 +346,7 @@ export function DashboardPage() {
                             {sub.submissionNumber}
                           </Link>
                         </td>
-                        <td className="py-3 px-3 min-w-[180px]">
+                        <td className="py-3 px-3 min-w-45">
                           <Link
                             to={`/pengajuan/${sub.id}`}
                             className="font-semibold text-xs sm:text-sm text-[#25354C] group-hover:text-primary-deep line-clamp-1"
@@ -389,7 +383,7 @@ export function DashboardPage() {
                 </strong>{' '}
                 ({stats.approvalRate}% tingkat persetujuan)
               </span>
-              <div className="flex items-center gap-2 min-w-[140px]">
+              <div className="flex items-center gap-2 min-w-35">
                 <div className="flex-1 h-2 rounded-full bg-powder overflow-hidden">
                   <div
                     className="h-full rounded-full bg-linear-to-r from-[#509FEB] to-success transition-all duration-300"
@@ -443,7 +437,7 @@ export function DashboardPage() {
                     {!isLast && (
                       <span
                         aria-hidden="true"
-                        className="absolute left-[11px] top-6 bottom-[-18px] w-0.5 bg-linear-to-b from-powder to-lavender"
+                        className="absolute left-2.75 top-6 -bottom-4.5 w-0.5 bg-linear-to-b from-powder to-lavender"
                       />
                     )}
                     <span
@@ -485,7 +479,7 @@ export function DashboardPage() {
                 </strong>{' '}
                 ({stats.approvalRate}% tingkat persetujuan)
               </span>
-              <div className="flex items-center gap-2 min-w-[140px]">
+              <div className="flex items-center gap-2 min-w-35">
                 <div className="flex-1 h-2 rounded-full bg-powder overflow-hidden">
                   <div
                     className="h-full rounded-full bg-linear-to-r from-[#509FEB] to-success transition-all duration-300"

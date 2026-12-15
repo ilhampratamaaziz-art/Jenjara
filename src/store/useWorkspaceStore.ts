@@ -11,11 +11,15 @@ import {
   processStepRejection,
   submitDraftSubmission,
 } from '../core/routingEngine';
-import { DEMO_PERSONAS, UNITS } from '../core/seedData';
+import { SEED_DEMO_DELEGATIONS, SEED_DEMO_RULE_CHANGES } from '../core/governanceSeedData';
+import { DEFAULT_PERSONA_ID, DEMO_PERSONAS, UNITS } from '../core/seedData';
 import type {
   ApprovalRule,
+  ApproverLevel,
   AuditLog,
   CreateSubmissionInput,
+  DemoDelegation,
+  DemoRuleChangeRequest,
   NotificationItem,
   PersistedWorkspaceState,
   Submission,
@@ -34,6 +38,8 @@ interface WorkspaceStore {
   auditLogs: AuditLog[];
   notifications: NotificationItem[];
   rules: ApprovalRule[];
+  delegations: DemoDelegation[];
+  ruleChangeRequests: DemoRuleChangeRequest[];
   activePersonaId: string;
   toasts: ToastMessage[];
   sidebarCollapsed: boolean;
@@ -46,6 +52,7 @@ interface WorkspaceStore {
 
   // Actions
   setActivePersona: (personaId: string) => void;
+  resetDemoEntryPersona: () => void;
   toggleSidebarCollapsed: () => void;
   setMobileMenuOpen: (open: boolean) => void;
   setSearchModalOpen: (open: boolean) => void;
@@ -63,6 +70,29 @@ interface WorkspaceStore {
   markNotificationRead: (id: string) => void;
   pushToast: (toast: Omit<ToastMessage, 'id'>) => void;
   dismissToast: (id: string) => void;
+
+  // Demo Delegation & Maker-Checker Governance actions
+  createDemoDelegation: (input: {
+    delegateId: string;
+    approverLevel: ApproverLevel;
+    unitId: string;
+    validFrom: string;
+    validUntil: string;
+    reason: string;
+  }) => DemoDelegation;
+  revokeDemoDelegation: (delegationId: string, reason: string) => DemoDelegation;
+  createDemoRuleChangeRequest: (input: {
+    ruleId: string;
+    proposedMinAmount: number;
+    proposedMaxAmount: number;
+    summary: string;
+    reason: string;
+  }) => DemoRuleChangeRequest;
+  decideDemoRuleChangeRequest: (
+    requestId: string,
+    decision: 'APPROVED' | 'REJECTED',
+    note: string,
+  ) => DemoRuleChangeRequest;
 
   // Demo utilities
   resetDemoData: () => void;
@@ -90,6 +120,8 @@ function persistSlice(state: {
   auditLogs: AuditLog[];
   notifications: NotificationItem[];
   activePersonaId: string;
+  delegations?: DemoDelegation[];
+  ruleChangeRequests?: DemoRuleChangeRequest[];
 }) {
   localStoragePersistence.save({
     schemaVersion: SCHEMA_VERSION,
@@ -97,6 +129,8 @@ function persistSlice(state: {
     auditLogs: state.auditLogs,
     notifications: state.notifications,
     activePersonaId: state.activePersonaId,
+    delegations: state.delegations,
+    ruleChangeRequests: state.ruleChangeRequests,
     lastUpdatedAt: new Date().toISOString(),
   });
 }
@@ -106,6 +140,8 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   auditLogs: initialState.auditLogs,
   notifications: initialState.notifications,
   rules: DEFAULT_APPROVAL_RULES,
+  delegations: initialState.delegations ?? SEED_DEMO_DELEGATIONS,
+  ruleChangeRequests: initialState.ruleChangeRequests ?? SEED_DEMO_RULE_CHANGES,
   activePersonaId: initialState.activePersonaId,
   toasts: [],
   sidebarCollapsed: getInitialSidebarCollapsed(),
@@ -130,6 +166,11 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       description: `Aktif sebagai ${target.title}`,
       tone: 'info',
     });
+  },
+
+  resetDemoEntryPersona: () => {
+    set({ activePersonaId: DEFAULT_PERSONA_ID });
+    persistSlice(get());
   },
 
   toggleSidebarCollapsed: () =>
@@ -421,12 +462,272 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
   },
 
+  createDemoDelegation: (input) => {
+    const state = get();
+    const actor = state.getActiveUser();
+    if (actor.role !== 'approver') {
+      throw new Error('Hanya peran Approver yang dapat membuat delegasi kewenangan.');
+    }
+    const delegate = DEMO_PERSONAS.find((p) => p.id === input.delegateId);
+    if (!delegate || delegate.id === actor.id || delegate.role !== 'approver') {
+      throw new Error('Pilih penerima delegasi Approver yang berbeda.');
+    }
+    const unit = UNITS.find((u) => u.id === input.unitId);
+    if (!unit) {
+      throw new Error('Unit tidak valid.');
+    }
+    const fromTime = new Date(input.validFrom).getTime();
+    const untilTime = new Date(input.validUntil).getTime();
+    if (Number.isNaN(fromTime) || Number.isNaN(untilTime) || untilTime <= fromTime) {
+      throw new Error('Tanggal berakhir harus setelah tanggal mulai.');
+    }
+    const maxMs = 90 * 24 * 60 * 60 * 1000;
+    if (untilTime - fromTime > maxMs) {
+      throw new Error('Masa berlaku delegasi maksimal 90 hari.');
+    }
+    if (input.reason.trim().length < 5) {
+      throw new Error('Alasan delegasi minimal 5 karakter.');
+    }
+    const hasOverlap = state.delegations.some((d) => {
+      if (d.status !== 'ACTIVE') return false;
+      if (d.delegatorId !== actor.id || d.approverLevel !== input.approverLevel || d.unitId !== unit.id) {
+        return false;
+      }
+      const dStart = new Date(d.validFrom).getTime();
+      const dEnd = new Date(d.validUntil).getTime();
+      return fromTime <= dEnd && untilTime >= dStart;
+    });
+    if (hasOverlap) {
+      throw new Error('Sudah ada delegasi aktif yang tumpang tindih pada lingkup ini.');
+    }
+
+    const nowIso = new Date().toISOString();
+    const created: DemoDelegation = {
+      id: createUniqueId('dlg'),
+      delegatorId: actor.id,
+      delegatorName: actor.name,
+      delegateId: delegate.id,
+      delegateName: delegate.name,
+      approverLevel: input.approverLevel,
+      unitId: unit.id,
+      unitName: unit.name,
+      validFrom: new Date(fromTime).toISOString(),
+      validUntil: new Date(untilTime).toISOString(),
+      reason: input.reason.trim(),
+      status: 'ACTIVE',
+      createdAt: nowIso,
+    };
+
+    const auditLog: AuditLog = {
+      id: createUniqueId('aud'),
+      submissionId: created.id,
+      submissionNumber: 'DELEGASI',
+      submissionTitle: `${actor.name} → ${delegate.name} (${unit.name})`,
+      actorId: actor.id,
+      actorName: actor.name,
+      actorRole: actor.title,
+      action: 'DELEGATION_CREATED',
+      oldStatus: null,
+      newStatus: 'Approved',
+      note: created.reason,
+      timestamp: nowIso,
+    };
+
+    const nextDelegations = [created, ...state.delegations];
+    const nextLogs = [auditLog, ...state.auditLogs];
+    set({ delegations: nextDelegations, auditLogs: nextLogs });
+    persistSlice({ ...state, delegations: nextDelegations, auditLogs: nextLogs });
+    get().pushToast({
+      title: 'Delegasi dibuat',
+      description: `Kewenangan diteruskan ke ${delegate.name}.`,
+      tone: 'success',
+    });
+    return created;
+  },
+
+  revokeDemoDelegation: (delegationId, reason) => {
+    const state = get();
+    const actor = state.getActiveUser();
+    const target = state.delegations.find((d) => d.id === delegationId);
+    if (!target || target.status !== 'ACTIVE') {
+      throw new Error('Delegasi aktif tidak ditemukan.');
+    }
+    const isDirektur = actor.role === 'approver' && actor.approverLevel === 'direktur';
+    if (target.delegatorId !== actor.id && !isDirektur) {
+      throw new Error('Hanya pemberi delegasi atau Direktur yang dapat mencabut delegasi.');
+    }
+    if (reason.trim().length < 5) {
+      throw new Error('Alasan pencabutan minimal 5 karakter.');
+    }
+
+    const nowIso = new Date().toISOString();
+    const updated: DemoDelegation = {
+      ...target,
+      status: 'REVOKED',
+      revokedAt: nowIso,
+      revokedByName: actor.name,
+      revokeReason: reason.trim(),
+    };
+
+    const auditLog: AuditLog = {
+      id: createUniqueId('aud'),
+      submissionId: updated.id,
+      submissionNumber: 'DELEGASI',
+      submissionTitle: `${updated.delegatorName} → ${updated.delegateName}`,
+      actorId: actor.id,
+      actorName: actor.name,
+      actorRole: actor.title,
+      action: 'DELEGATION_REVOKED',
+      oldStatus: 'Approved',
+      newStatus: 'Cancelled',
+      note: reason.trim(),
+      timestamp: nowIso,
+    };
+
+    const nextDelegations = state.delegations.map((d) => (d.id === delegationId ? updated : d));
+    const nextLogs = [auditLog, ...state.auditLogs];
+    set({ delegations: nextDelegations, auditLogs: nextLogs });
+    persistSlice({ ...state, delegations: nextDelegations, auditLogs: nextLogs });
+    get().pushToast({
+      title: 'Delegasi dicabut',
+      description: `Akses delegasi ${updated.delegateName} dihentikan.`,
+      tone: 'warning',
+    });
+    return updated;
+  },
+
+  createDemoRuleChangeRequest: (input) => {
+    const state = get();
+    const actor = state.getActiveUser();
+    if (actor.role === 'jury') {
+      throw new Error('Mode Juri bersifat read-only. Beralih ke peran lain untuk mengusulkan perubahan.');
+    }
+    const rule = state.rules.find((r) => r.id === input.ruleId);
+    if (!rule) {
+      throw new Error('Aturan persetujuan tidak ditemukan.');
+    }
+    if (input.proposedMinAmount < 0 || input.proposedMaxAmount <= input.proposedMinAmount) {
+      throw new Error('Batas atas nominal harus lebih besar dari batas bawah.');
+    }
+    if (input.summary.trim().length < 5) {
+      throw new Error('Ringkasan perubahan minimal 5 karakter.');
+    }
+    if (input.reason.trim().length < 10) {
+      throw new Error('Alasan perubahan minimal 10 karakter.');
+    }
+
+    const existingForRule = state.ruleChangeRequests.filter((r) => r.ruleId === rule.id);
+    const highestVersion = existingForRule.reduce(
+      (max, r) => Math.max(max, r.status === 'APPROVED' ? r.proposedVersion : r.currentVersion),
+      1,
+    );
+    const nowIso = new Date().toISOString();
+    const created: DemoRuleChangeRequest = {
+      id: createUniqueId('rcr'),
+      ruleId: rule.id,
+      ruleName: rule.name,
+      currentVersion: highestVersion,
+      proposedVersion: highestVersion + 1,
+      proposedMinAmount: input.proposedMinAmount,
+      proposedMaxAmount: input.proposedMaxAmount,
+      summary: input.summary.trim(),
+      reason: input.reason.trim(),
+      makerId: actor.id,
+      makerName: actor.name,
+      makerRole: actor.title,
+      status: 'PENDING',
+      createdAt: nowIso,
+    };
+
+    const auditLog: AuditLog = {
+      id: createUniqueId('aud'),
+      submissionId: created.id,
+      submissionNumber: `RULE v${created.proposedVersion}`,
+      submissionTitle: created.ruleName,
+      actorId: actor.id,
+      actorName: actor.name,
+      actorRole: actor.title,
+      action: 'RULE_PROPOSED',
+      oldStatus: null,
+      newStatus: 'Pending',
+      note: created.summary,
+      timestamp: nowIso,
+    };
+
+    const nextRequests = [created, ...state.ruleChangeRequests];
+    const nextLogs = [auditLog, ...state.auditLogs];
+    set({ ruleChangeRequests: nextRequests, auditLogs: nextLogs });
+    persistSlice({ ...state, ruleChangeRequests: nextRequests, auditLogs: nextLogs });
+    get().pushToast({
+      title: 'Usulan aturan diajukan',
+      description: `Menunggu tinjauan Checker selain ${actor.name}.`,
+      tone: 'info',
+    });
+    return created;
+  },
+
+  decideDemoRuleChangeRequest: (requestId, decision, note) => {
+    const state = get();
+    const actor = state.getActiveUser();
+    const target = state.ruleChangeRequests.find((r) => r.id === requestId);
+    if (!target || target.status !== 'PENDING') {
+      throw new Error('Permintaan perubahan aturan yang menunggu tinjauan tidak ditemukan.');
+    }
+    if (actor.role !== 'approver') {
+      throw new Error('Hanya peran Approver (Checker) yang dapat memutuskan perubahan aturan.');
+    }
+    if (target.makerId === actor.id) {
+      throw new Error('Prinsip Maker-Checker: pembuat usulan tidak boleh menyetujui atau menolak usulannya sendiri.');
+    }
+    if (decision === 'REJECTED' && note.trim().length < 5) {
+      throw new Error('Alasan penolakan wajib diisi minimal 5 karakter.');
+    }
+
+    const nowIso = new Date().toISOString();
+    const updated: DemoRuleChangeRequest = {
+      ...target,
+      status: decision,
+      checkerId: actor.id,
+      checkerName: actor.name,
+      decisionNote: note.trim() || 'Disetujui sesuai hasil tinjauan Checker.',
+      decidedAt: nowIso,
+    };
+
+    const auditLog: AuditLog = {
+      id: createUniqueId('aud'),
+      submissionId: updated.id,
+      submissionNumber: `RULE v${updated.proposedVersion}`,
+      submissionTitle: updated.ruleName,
+      actorId: actor.id,
+      actorName: actor.name,
+      actorRole: actor.title,
+      action: decision === 'APPROVED' ? 'RULE_APPROVED' : 'RULE_REJECTED',
+      oldStatus: 'Pending',
+      newStatus: decision === 'APPROVED' ? 'Approved' : 'Rejected',
+      note: updated.decisionNote ?? '',
+      timestamp: nowIso,
+    };
+
+    const nextRequests = state.ruleChangeRequests.map((r) => (r.id === requestId ? updated : r));
+    const nextLogs = [auditLog, ...state.auditLogs];
+    set({ ruleChangeRequests: nextRequests, auditLogs: nextLogs });
+    persistSlice({ ...state, ruleChangeRequests: nextRequests, auditLogs: nextLogs });
+    get().pushToast({
+      title: decision === 'APPROVED' ? 'Perubahan aturan disetujui' : 'Perubahan aturan ditolak',
+      description: `${updated.ruleName} (v${updated.proposedVersion})`,
+      tone: decision === 'APPROVED' ? 'success' : 'danger',
+    });
+    return updated;
+  },
+
   resetDemoData: () => {
     const fresh = localStoragePersistence.reset();
     set({
       submissions: fresh.submissions,
       auditLogs: fresh.auditLogs,
       notifications: fresh.notifications,
+      delegations: SEED_DEMO_DELEGATIONS,
+      ruleChangeRequests: SEED_DEMO_RULE_CHANGES,
       activePersonaId: fresh.activePersonaId,
     });
     get().pushToast({

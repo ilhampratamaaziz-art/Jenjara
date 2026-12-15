@@ -65,12 +65,12 @@ export function ProductionApprovalHistoryPage() {
   return (
     <PageTransition className="space-y-5">
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+        <div className="min-w-0">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
             Riwayat Persetujuan
           </h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Ringkasan dokumen yang telah selesai diproses dari database produksi.
+          <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+            Pengajuan yang telah selesai diproses.
           </p>
         </div>
         <Button variant="secondary" leftIcon={<RefreshCw className="w-4 h-4" />} onClick={() => void loadHistory()}>
@@ -96,7 +96,7 @@ export function ProductionApprovalHistoryPage() {
           <EmptyState
             icon={<History className="w-7 h-7" />}
             title="Belum ada riwayat keputusan"
-            description="Belum terdapat pengajuan selesai yang dapat Anda akses."
+            description="Keputusan yang telah selesai akan tampil di sini."
           />
         ) : (
           <GlassCard variant="elevated" padding="none" className="overflow-hidden">

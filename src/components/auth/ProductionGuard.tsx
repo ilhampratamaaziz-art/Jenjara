@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { AlertTriangle, LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../core/auth/useAuth';
 import { BrandLogo } from '../ui/BrandLogo';
@@ -8,15 +8,26 @@ import { LoginPage } from '../../pages/LoginPage';
 
 export interface ProductionGuardProps {
   children: ReactNode;
+  onTryDemo?: () => void;
 }
 
 function StatusCard(props: {
   title: string;
   description: string;
   icon: 'warn' | 'error';
-  onRetry?: () => void;
-  onSignOut?: () => void;
+  onRetry?: () => Promise<void> | void;
+  onSignOut?: () => Promise<void> | void;
 }) {
+  const [retrying, setRetrying] = useState(false);
+
+  const handleRetry = () => {
+    if (!props.onRetry || retrying) return;
+    setRetrying(true);
+    void Promise.resolve(props.onRetry()).finally(() => {
+      setRetrying(false);
+    });
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-lg">
@@ -41,10 +52,11 @@ function StatusCard(props: {
             {props.onRetry && (
               <Button
                 variant="secondary"
-                leftIcon={<RefreshCw className="w-4 h-4" />}
-                onClick={props.onRetry}
+                disabled={retrying}
+                leftIcon={<RefreshCw className={`w-4 h-4 ${retrying ? 'animate-spin' : ''}`} />}
+                onClick={handleRetry}
               >
-                Muat Ulang
+                {retrying ? 'Memuat Ulang...' : 'Muat Ulang'}
               </Button>
             )}
             {props.onSignOut && (
@@ -68,7 +80,7 @@ function StatusCard(props: {
  * has an active profile, unit, and active role assignment from the server.
  * NOTE: UX guard only — Supabase RLS and RPC remain the enforcement boundary.
  */
-export function ProductionGuard({ children }: ProductionGuardProps) {
+export function ProductionGuard({ children, onTryDemo }: ProductionGuardProps) {
   const { status, context, error, signOut, refreshContext } = useAuth();
 
   if (status === 'loading') {
@@ -85,7 +97,7 @@ export function ProductionGuard({ children }: ProductionGuardProps) {
   }
 
   if (status === 'unauthenticated') {
-    return <LoginPage />;
+    return <LoginPage onTryDemo={onTryDemo} />;
   }
 
   if (status === 'error') {

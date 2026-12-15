@@ -78,13 +78,13 @@ export function ProductionDashboardPage() {
   return (
     <PageTransition className="space-y-6">
       <StaggerItem>
-        <GlassCard variant="elevated" padding="lg" className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+        <GlassCard variant="elevated" padding="md" className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
               Selamat datang, {context?.profile?.fullName ?? context?.email}
             </h1>
-            <p className="text-sm text-ink-muted mt-1">
-              Data pada tampilan ini dimuat langsung dari Supabase sesuai hak akses server (RLS).
+            <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+              Pantau pengajuan dan persetujuan.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -153,10 +153,10 @@ export function ProductionDashboardPage() {
           ) : submissions.length === 0 ? (
             <EmptyState
               title="Belum ada pengajuan"
-              description="Belum terdapat data pengajuan yang dapat Anda akses pada database produksi."
+              description="Buat pengajuan untuk mulai memproses persetujuan."
               action={
                 <LinkButton to="/pengajuan-saya/baru" variant="primary" size="sm">
-                  Buat Pengajuan Pertama
+                  Buat Pengajuan
                 </LinkButton>
               }
             />

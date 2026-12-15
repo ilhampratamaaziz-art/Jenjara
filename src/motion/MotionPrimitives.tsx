@@ -21,29 +21,50 @@ interface BaseMotionProps extends HTMLMotionProps<'div'> {
 }
 
 const InitialLoadContext = createContext<boolean>(false);
+export const OPENING_SEEN_STORAGE_KEY = 'jenjara_opening_seen_v1';
+
+function hasSeenOpeningAnimation(): boolean {
+  try {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem(OPENING_SEEN_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markOpeningAnimationSeen(): void {
+  try {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(OPENING_SEEN_STORAGE_KEY, '1');
+  } catch {
+    // Ignore storage errors in restricted browsing contexts.
+  }
+}
 
 /**
  * Tracks whether the app is currently performing its one-time Initial Page Load entrance.
- * Flips to false as soon as the user navigates OR after the initial entrance finishes (~950ms),
- * ensuring initial entrance never replays during page-to-page navigation.
+ * Persists completion in localStorage so repeat visits and role switches never replay it.
  */
 export function InitialLoadProvider({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState<boolean>(() => !hasSeenOpeningAnimation());
   const firstPathnameRef = useRef(pathname);
 
   useEffect(() => {
-    if (pathname !== firstPathnameRef.current) {
+    if (pathname !== firstPathnameRef.current && isInitialLoad) {
+      markOpeningAnimationSeen();
       setIsInitialLoad(false);
     }
-  }, [pathname]);
+  }, [pathname, isInitialLoad]);
 
   useEffect(() => {
+    if (!isInitialLoad) return;
     const timer = window.setTimeout(() => {
+      markOpeningAnimationSeen();
       setIsInitialLoad(false);
     }, 950);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [isInitialLoad]);
 
   const effectiveInitialLoad = isInitialLoad && pathname === firstPathnameRef.current;
 

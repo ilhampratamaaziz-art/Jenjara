@@ -91,7 +91,7 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     // Navigate to Bantuan
     await user.click(within(nav).getByRole('link', { name: /Bantuan/i }));
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Bantuan & Panduan Cepat/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /Bantuan & Panduan/i })).toBeInTheDocument();
     });
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
 

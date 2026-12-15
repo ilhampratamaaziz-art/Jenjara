@@ -82,11 +82,11 @@ export function ProductionCreateSubmissionPage() {
           <ArrowLeft className="w-3.5 h-3.5" />
           Kembali ke Pengajuan Saya
         </Link>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
-          Buat Pengajuan Baru
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+          Buat Pengajuan
         </h1>
-        <p className="text-sm text-ink-muted mt-1">
-          Unit pengaju ditentukan otomatis oleh server berdasarkan profil resmi Anda.
+        <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+          Lengkapi rincian pengajuan.
         </p>
       </StaggerItem>
 
@@ -102,11 +102,11 @@ export function ProductionCreateSubmissionPage() {
             </div>
           )}
 
-          <div className="rounded-xl bg-[#F4F9FF] border border-[#D4E6FA] p-3.5 text-xs text-[#4E6178] flex items-start gap-2.5">
+          <div className="rounded-xl bg-[#F4F9FF] border border-[#D4E6FA] p-3.5 text-xs text-[#4E6178] flex items-start gap-2.5 leading-relaxed">
             <Info className="w-4 h-4 text-primary-deep shrink-0 mt-0.5" />
             <div>
-              Unit pengaju (server-side): <strong className="text-[#25354C]">{context?.unit?.name}</strong>.
-              Unggah lampiran dinonaktifkan sementara hingga RPC registrasi lampiran tersedia.
+              Unit: <strong className="text-[#25354C]">{context?.unit?.name}</strong>.
+              Lampiran (PDF, JPG, PNG, DOCX, XLSX; maks. 10 MB) dapat diunggah setelah draf disimpan.
             </div>
           </div>
 

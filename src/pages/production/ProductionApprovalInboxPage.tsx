@@ -37,12 +37,12 @@ export function ProductionApprovalInboxPage() {
   return (
     <PageTransition className="space-y-5">
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+        <div className="min-w-0">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
             Approval Inbox
           </h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Tahap persetujuan aktif yang dapat Anda akses berdasarkan otorisasi server (RLS).
+          <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+            Antrean persetujuan aktif.
           </p>
         </div>
         <Button variant="secondary" leftIcon={<RefreshCw className="w-4 h-4" />} onClick={() => void loadInbox()}>
@@ -66,8 +66,8 @@ export function ProductionApprovalInboxPage() {
           </GlassCard>
         ) : items.length === 0 ? (
           <EmptyState
-            title="Antrean persetujuan kosong"
-            description="Tidak ada tahap persetujuan aktif yang menunggu tindakan Anda saat ini."
+            title="Tidak ada persetujuan menunggu"
+            description="Semua tugas persetujuan Anda telah selesai."
           />
         ) : (
           <GlassCard variant="elevated" padding="none" className="overflow-hidden">

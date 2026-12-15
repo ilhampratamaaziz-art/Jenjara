@@ -43,7 +43,7 @@ export function ApprovalFlowStepper({
       ? 'flex flex-row items-center gap-2 overflow-x-auto pb-1'
       : orientation === 'vertical'
         ? 'flex flex-col gap-3'
-        : 'flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-2';
+        : 'flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-2 max-w-full sm:overflow-x-auto pb-1';
 
   return (
     <div className={containerLayout} role="list" aria-label="Jalur persetujuan berjenjang">
@@ -53,7 +53,7 @@ export function ApprovalFlowStepper({
             role="listitem"
             className={`flex ${
               isVertical ? 'flex-row items-center gap-3' : 'flex-row sm:flex-col items-center gap-3 sm:gap-1.5'
-            } ${compact ? 'min-w-[78px]' : 'min-w-[92px]'}`}
+            } ${compact ? 'min-w-19.5' : 'min-w-23'}`}
           >
             <div className="w-11 h-11 rounded-2xl bg-linear-to-br from-powder to-[#EBF5FF] border border-[#B9DCFA] text-primary-deep flex items-center justify-center shadow-sm shrink-0">
               <UserCircle2 className="w-5 h-5" aria-hidden="true" />
@@ -105,7 +105,7 @@ export function ApprovalFlowStepper({
             <div
               className={`flex ${
                 isVertical ? 'flex-row items-center gap-3' : 'flex-row sm:flex-col items-center gap-3 sm:gap-1.5'
-              } ${compact ? 'min-w-[90px]' : 'min-w-[108px]'}`}
+              } ${compact ? 'min-w-22.5' : 'min-w-27'}`}
             >
               <div className="relative shrink-0">
                 <div

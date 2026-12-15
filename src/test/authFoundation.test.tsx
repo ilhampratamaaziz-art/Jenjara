@@ -57,8 +57,6 @@ function createMockAuthClient(options?: {
               avatar_initials: 'BS',
               avatar_bg: 'from-primary to-[#5B9EE8]',
               is_active: true,
-              created_at: '2026-12-14T00:00:00Z',
-              updated_at: '2026-12-14T00:00:00Z',
             },
             error: null,
           };
@@ -184,8 +182,43 @@ describe('Auth Foundation (Tahap C)', () => {
 
     const profileCall = selectSpy.mock.calls.find(([table]) => table === 'profiles');
     expect(profileCall?.[1]).toBe(PROFILE_SELF_COLUMNS);
+    expect(profileCall?.[1]).toBe('id, full_name, job_title, unit_id, avatar_initials, avatar_bg, is_active');
     expect(profileCall?.[1]).not.toContain('email');
+    expect(profileCall?.[1]).not.toContain('created_at');
+    expect(profileCall?.[1]).not.toContain('updated_at');
     expect(profileCall?.[1]).not.toContain('*');
+  });
+
+  it('deduplicates concurrent/repeated auth events for the same session token', async () => {
+    const session = makeMockSession('dedupe@jenjara.id');
+    const { client, selectSpy, emitAuthEvent } = createMockAuthClient({
+      initialSession: session,
+    });
+
+    render(
+      <AuthProvider clientOverride={client}>
+        <AuthConsumer />
+      </AuthProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('status')).toHaveTextContent('authenticated');
+    });
+
+    const beforeCount = selectSpy.mock.calls.filter(([table]) => table === 'profiles').length;
+    expect(beforeCount).toBe(1);
+
+    act(() => {
+      emitAuthEvent('INITIAL_SESSION', session);
+      emitAuthEvent('SIGNED_IN', session);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('status')).toHaveTextContent('authenticated');
+    });
+
+    const afterCount = selectSpy.mock.calls.filter(([table]) => table === 'profiles').length;
+    expect(afterCount).toBe(1);
   });
 
   it('stays unauthenticated and unconfigured when Supabase client is null (Demo Mode isolation)', async () => {

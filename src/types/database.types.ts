@@ -1320,6 +1320,16 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      jenjara_register_attachment: {
+        Args: {
+          p_file_name: string
+          p_mime_type: string
+          p_size_bytes: number
+          p_storage_path: string
+          p_submission_id: string
+        }
+        Returns: string
+      }
       jenjara_request_break_glass: {
         Args: {
           p_reason: string

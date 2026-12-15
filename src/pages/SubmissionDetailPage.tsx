@@ -99,8 +99,8 @@ export function SubmissionDetailPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             Kembali ke Daftar Pengajuan
           </Link>
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+          <div className="flex items-center gap-3 flex-wrap min-w-0">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
               Detail Pengajuan
             </h1>
             <StatusBadge status={submission.status} />
@@ -181,7 +181,7 @@ export function SubmissionDetailPage() {
               <span className="font-semibold text-[#5B7290]">
                 Progres Persetujuan: {approvedStepsCount} dari {totalStepsCount} tahap selesai
               </span>
-              <div className="flex items-center gap-2.5 min-w-[140px]">
+              <div className="flex items-center gap-2.5 min-w-35">
                 <div className="flex-1 h-2 rounded-full bg-powder overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
@@ -396,7 +396,7 @@ export function SubmissionDetailPage() {
                     {!isLast && (
                       <span
                         aria-hidden="true"
-                        className="absolute left-[9px] top-5 bottom-[-18px] w-0.5 bg-powder"
+                        className="absolute left-2.25 top-5 -bottom-4.5 w-0.5 bg-powder"
                       />
                     )}
                     <span

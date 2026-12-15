@@ -61,11 +61,11 @@ export function ProductionApprovalDetailPage() {
           <ArrowLeft className="w-3.5 h-3.5" />
           Kembali ke Approval Inbox
         </Link>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
           Keputusan Persetujuan
         </h1>
-        <p className="text-sm text-ink-muted mt-1">
-          Keputusan diproses langsung melalui transaksi server `jenjara_decide_submission`.
+        <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+          Tinjau dan tetapkan keputusan untuk tahap ini.
         </p>
       </StaggerItem>
 
@@ -89,7 +89,7 @@ export function ProductionApprovalDetailPage() {
 
           <div>
             <label htmlFor="prod-decision-note" className="block text-xs font-semibold text-ink mb-1.5">
-              Catatan Keputusan (Wajib minimal 5 karakter untuk penolakan)
+              Catatan Keputusan
             </label>
             <textarea
               id="prod-decision-note"
@@ -97,8 +97,11 @@ export function ProductionApprovalDetailPage() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               className="glass-input w-full p-3.5 rounded-xl text-sm text-[#25354C]"
-              placeholder="Tuliskan catatan persetujuan atau alasan penolakan..."
+              placeholder="Tuliskan catatan atau alasan keputusan..."
             />
+            <p className="text-[11px] text-ink-subtle mt-1.5">
+              Wajib minimal 5 karakter jika menolak.
+            </p>
           </div>
 
           <div className="flex flex-wrap gap-3">

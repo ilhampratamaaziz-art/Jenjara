@@ -118,8 +118,8 @@ export function ApprovalDetailPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             Kembali ke Approval Inbox
           </Link>
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+          <div className="flex items-center gap-3 flex-wrap min-w-0">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
               Detail Approval
             </h1>
             <StatusBadge status={submission.status} />
@@ -242,7 +242,7 @@ export function ApprovalDetailPage() {
                   {idx < auditLogs.length - 1 && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-[9px] top-5 bottom-[-18px] w-0.5 bg-powder"
+                      className="absolute left-2.25 top-5 -bottom-4.5 w-0.5 bg-powder"
                     />
                   )}
                   <span

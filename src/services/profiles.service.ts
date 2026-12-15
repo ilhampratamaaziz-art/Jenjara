@@ -33,7 +33,10 @@ export interface UpdateProfileDisplayInput {
 }
 
 function mapProfile(
-  row: Omit<Database['public']['Tables']['profiles']['Row'], 'email'>,
+  row: Pick<
+    Database['public']['Tables']['profiles']['Row'],
+    'id' | 'full_name' | 'job_title' | 'unit_id' | 'avatar_initials' | 'avatar_bg' | 'is_active'
+  >,
 ): ProfileRecord {
   return {
     id: row.id,
@@ -43,8 +46,6 @@ function mapProfile(
     avatarInitials: row.avatar_initials,
     avatarBg: row.avatar_bg,
     isActive: row.is_active,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
   };
 }
 

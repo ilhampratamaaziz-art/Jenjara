@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
-import { AlertCircle, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../core/auth/useAuth';
 import { validateLoginCredentials } from '../core/accessControl';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { Button } from '../components/ui/Button';
 import { GlassCard } from '../components/ui/GlassCard';
 
-export function LoginPage() {
+export interface LoginPageProps {
+  /** Opens the isolated Demo Mode workspace directly without requiring authentication. */
+  onTryDemo?: () => void;
+}
+
+export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
   const { signIn, status, error, clearError } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -56,6 +61,34 @@ export function LoginPage() {
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{error.message}</span>
+            </div>
+          )}
+
+          {onTryDemo && (
+            <div className="rounded-2xl bg-powder/55 border border-[#C6E2FD] p-4 space-y-2.5 text-center">
+              <Button
+                type="button"
+                variant="primary"
+                size="lg"
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+                onClick={onTryDemo}
+                className="w-full"
+              >
+                Coba Demo
+              </Button>
+              <p className="text-xs text-[#4A617B] leading-relaxed">
+                Langsung masuk ke simulasi tanpa akun atau kata sandi.
+              </p>
+            </div>
+          )}
+
+          {onTryDemo && (
+            <div className="relative flex items-center py-0.5" aria-hidden="true">
+              <div className="flex-1 border-t border-[#E2ECF8]" />
+              <span className="px-3 text-[11px] font-medium text-ink-subtle">
+                atau masuk dengan akun resmi
+              </span>
+              <div className="flex-1 border-t border-[#E2ECF8]" />
             </div>
           )}
 
@@ -129,7 +162,7 @@ export function LoginPage() {
 
             <Button
               type="submit"
-              variant="primary"
+              variant={onTryDemo ? 'secondary' : 'primary'}
               size="lg"
               loading={isLoading}
               disabled={isLoading}

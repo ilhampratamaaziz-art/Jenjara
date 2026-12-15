@@ -128,12 +128,12 @@ export function ApprovalInboxPage() {
     <PageTransition className="space-y-5">
       {/* 1. Heading */}
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+        <div className="min-w-0">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
             Approval Inbox
           </h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Daftar pengajuan yang menunggu tinjauan dan keputusan sesuai jenjang kewenangan.
+          <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+            Pengajuan yang menunggu keputusan Anda.
           </p>
         </div>
       </StaggerItem>
@@ -373,7 +373,7 @@ export function ApprovalInboxPage() {
                             {sub.submissionNumber}
                           </Link>
                         </td>
-                        <td className="py-4 px-4 min-w-[210px]">
+                        <td className="py-4 px-4 min-w-52.5">
                           <Link
                             to={`/approval-inbox/${sub.id}`}
                             className="font-semibold text-[#25354C] hover:text-primary-deep line-clamp-1"

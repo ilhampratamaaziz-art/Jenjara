@@ -78,17 +78,55 @@ export function CreateSubmissionPage() {
 
   const selectedUnit = UNITS.find((u) => u.id === unitId);
 
+  const ALLOWED_DEMO_EXTENSIONS = new Set(['.pdf', '.jpg', '.jpeg', '.png', '.docx', '.xlsx']);
+  const MAX_DEMO_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+  const MAX_DEMO_FILES = 5;
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
-    const added: Attachment[] = Array.from(files).map((file, idx) => ({
-      id: `att-${Date.now()}-${idx}`,
-      name: file.name,
-      sizeBytes: file.size || 128_000,
-      mimeType: file.type || 'application/octet-stream',
-      uploadedAt: new Date().toISOString(),
-    }));
-    setAttachments((prev) => [...prev, ...added].slice(0, 5));
+
+    const validFiles: Attachment[] = [];
+    const rejectedMessages: string[] = [];
+
+    for (const [idx, file] of Array.from(files).entries()) {
+      const extMatch = /\.[^.]+$/.exec(file.name.toLowerCase());
+      const ext = extMatch ? extMatch[0] : '';
+      if (!ALLOWED_DEMO_EXTENSIONS.has(ext)) {
+        rejectedMessages.push(`Format "${file.name}" tidak didukung (gunakan PDF, JPG, PNG, DOCX, atau XLSX).`);
+        continue;
+      }
+      if (file.size > MAX_DEMO_FILE_SIZE_BYTES) {
+        rejectedMessages.push(`Ukuran "${file.name}" melebihi batas maksimal 10 MB.`);
+        continue;
+      }
+      validFiles.push({
+        id: `att-${Date.now()}-${idx}`,
+        name: file.name,
+        sizeBytes: file.size || 128_000,
+        mimeType: file.type || 'application/octet-stream',
+        uploadedAt: new Date().toISOString(),
+      });
+    }
+
+    if (attachments.length + validFiles.length > MAX_DEMO_FILES) {
+      rejectedMessages.push(`Maksimal ${MAX_DEMO_FILES} berkas lampiran per pengajuan.`);
+    }
+
+    if (validFiles.length > 0) {
+      setAttachments((prev) => [...prev, ...validFiles].slice(0, MAX_DEMO_FILES));
+    }
+
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (rejectedMessages.length > 0) {
+        next.attachments = rejectedMessages[0];
+      } else {
+        delete next.attachments;
+      }
+      return next;
+    });
+
     e.target.value = '';
   };
 
@@ -166,11 +204,11 @@ export function CreateSubmissionPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             Kembali ke Pengajuan Saya
           </Link>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
             Buat Pengajuan Baru
           </h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Lengkapi detail pengajuan dan JENJARA akan menentukan jalur persetujuan secara otomatis.
+          <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+            Lengkapi rincian pengajuan untuk menentukan jalur persetujuan.
           </p>
         </div>
       </StaggerItem>
@@ -440,12 +478,19 @@ export function CreateSubmissionPage() {
                     <span>Pilih berkas RAB / Proposal / Penawaran (maks. 5 berkas)</span>
                     <input
                       id="sub-files"
+                      name="attachments"
                       type="file"
                       multiple
+                      accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,application/pdf,image/jpeg,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                       onChange={handleFileChange}
                       className="sr-only"
                     />
                   </label>
+                  {errors.attachments && (
+                    <p role="alert" className="mt-1.5 text-xs font-medium text-danger-deep">
+                      {errors.attachments}
+                    </p>
+                  )}
 
                   {attachments.length > 0 && (
                     <ul className="mt-2.5 space-y-1.5">

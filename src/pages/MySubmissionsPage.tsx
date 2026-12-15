@@ -91,12 +91,12 @@ export function MySubmissionsPage() {
     <PageTransition className="space-y-5">
       {/* 1. Heading + Primary CTA */}
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#25354C] tracking-tight">
+        <div className="min-w-0">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
             Pengajuan Saya
           </h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Pantau seluruh pengajuan dokumen, penyetuju yang sedang bertugas, dan riwayat status.
+          <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+            Daftar pengajuan dan status persetujuan.
           </p>
         </div>
         <LinkButton
@@ -249,7 +249,7 @@ export function MySubmissionsPage() {
         {filtered.length === 0 ? (
           <EmptyState
             title="Tidak ada pengajuan ditemukan"
-            description="Coba ubah filter status atau kata kunci pencarian, atau buat pengajuan dokumen baru."
+            description="Ubah filter pencarian atau buat pengajuan baru."
             action={
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Button
@@ -296,7 +296,7 @@ export function MySubmissionsPage() {
                     const currentStep = getCurrentApproverStep(sub);
                     return (
                       <tr key={sub.id} className="hover:bg-[#F3F9FF]/75 transition-colors">
-                        <td className="py-4 px-5 max-w-[290px]">
+                        <td className="py-4 px-5 max-w-72.5">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-primary-deep">
                               {sub.submissionNumber}

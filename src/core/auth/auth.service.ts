@@ -14,11 +14,12 @@ import type {
 export type TypedSupabaseClient = SupabaseClient<Database>;
 
 /**
- * Explicit non-email column projection for `public.profiles`.
- * Never use `profiles.select('*')` or request `profiles.email`.
+ * Explicit column projection matching the exact 7 columns granted SELECT
+ * to `authenticated` on `public.profiles`.
+ * Never use `profiles.select('*')` or request `email`, `created_at`, or `updated_at`.
  */
 export const PROFILE_SELF_COLUMNS =
-  'id, full_name, job_title, unit_id, avatar_initials, avatar_bg, is_active, created_at, updated_at' as const;
+  'id, full_name, job_title, unit_id, avatar_initials, avatar_bg, is_active' as const;
 
 export const ROLE_ASSIGNMENT_COLUMNS =
   'id, user_id, role, policy_capability, unit_id, is_active, assigned_by, created_at, revoked_at' as const;
@@ -103,7 +104,10 @@ export function mapAuthError(rawError: unknown, fallbackCode: AuthError['code'] 
 }
 
 function mapProfileRow(
-  row: Omit<Database['public']['Tables']['profiles']['Row'], 'email'>,
+  row: Pick<
+    Database['public']['Tables']['profiles']['Row'],
+    'id' | 'full_name' | 'job_title' | 'unit_id' | 'avatar_initials' | 'avatar_bg' | 'is_active'
+  >,
 ): ProfileRecord {
   return {
     id: row.id,
@@ -113,8 +117,6 @@ function mapProfileRow(
     avatarInitials: row.avatar_initials,
     avatarBg: row.avatar_bg,
     isActive: row.is_active,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
   };
 }
 
