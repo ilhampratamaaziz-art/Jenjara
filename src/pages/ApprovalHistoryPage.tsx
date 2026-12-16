@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, History, RotateCcw, Search, User } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, History, RotateCcw, Search, User } from 'lucide-react';
 import { formatDateTimeID } from '../core/formatters';
 import type { SubmissionStatus } from '../core/types';
 import { PageTransition, StaggerItem } from '../motion';
@@ -10,6 +10,8 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { GlassCard } from '../components/ui/GlassCard';
 import { StatusBadge } from '../components/ui/StatusBadge';
 
+const HISTORY_PAGE_SIZE = 10;
+
 export function ApprovalHistoryPage() {
   const auditLogs = useWorkspaceStore((s) => s.auditLogs);
 
@@ -17,6 +19,7 @@ export function ApprovalHistoryPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | SubmissionStatus>('ALL');
   const [actionFilter, setActionFilter] = useState<string>('ALL');
   const [actorFilter, setActorFilter] = useState<string>('ALL');
+  const [page, setPage] = useState(1);
 
   const hasActiveFilters =
     query.trim() !== '' || statusFilter !== 'ALL' || actionFilter !== 'ALL' || actorFilter !== 'ALL';
@@ -26,7 +29,12 @@ export function ApprovalHistoryPage() {
     setStatusFilter('ALL');
     setActionFilter('ALL');
     setActorFilter('ALL');
+    setPage(1);
   };
+
+  useEffect(() => {
+    setPage(1);
+  }, [query, statusFilter, actionFilter, actorFilter]);
 
   const actors = useMemo(() => {
     const unique = new Set(auditLogs.map((l) => l.actorName));
@@ -51,6 +59,14 @@ export function ApprovalHistoryPage() {
       })
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   }, [auditLogs, query, statusFilter, actionFilter, actorFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / HISTORY_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * HISTORY_PAGE_SIZE;
+  const visibleLogs = useMemo(
+    () => filtered.slice(startIdx, startIdx + HISTORY_PAGE_SIZE),
+    [filtered, startIdx],
+  );
 
   const actionLabels: Record<string, string> = {
     CREATED: 'Draf Dibuat',
@@ -186,7 +202,7 @@ export function ApprovalHistoryPage() {
         ) : (
           <GlassCard variant="elevated" padding="none" className="overflow-hidden">
             <div className="divide-y divide-[#EBF3FC]">
-              {filtered.map((log) => (
+              {visibleLogs.map((log) => (
                 <div
                   key={log.id}
                   className="p-4 sm:p-5 hover:bg-[#F3F9FF]/70 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
@@ -236,6 +252,42 @@ export function ApprovalHistoryPage() {
                 </div>
               ))}
             </div>
+            {filtered.length > HISTORY_PAGE_SIZE && (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-t border-[#EBF3FC] text-xs">
+                <span className="text-ink-muted">
+                  Menampilkan{' '}
+                  <strong className="text-[#25354C]">
+                    {startIdx + 1}–{Math.min(startIdx + HISTORY_PAGE_SIZE, filtered.length)}
+                  </strong>{' '}
+                  dari <strong className="text-[#25354C]">{filtered.length}</strong> catatan
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    leftIcon={<ChevronLeft className="w-3.5 h-3.5" />}
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    aria-label="Halaman sebelumnya"
+                  >
+                    Sebelumnya
+                  </Button>
+                  <span className="px-2 font-semibold text-[#25354C] tabular-nums">
+                    {safePage} / {totalPages}
+                  </span>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    rightIcon={<ChevronRight className="w-3.5 h-3.5" />}
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    aria-label="Halaman berikutnya"
+                  >
+                    Berikutnya
+                  </Button>
+                </div>
+              </div>
+            )}
           </GlassCard>
         )}
       </StaggerItem>

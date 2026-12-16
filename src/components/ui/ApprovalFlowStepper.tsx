@@ -17,7 +17,7 @@ const levelIconMap: Record<ApproverLevel, typeof UserCheck> = {
 };
 
 const levelTintMap: Record<ApproverLevel, string> = {
-  kepala_unit: 'from-powder to-[#C8E4FF] text-primary-deep border-[#A7D3FA]',
+  kepala_unit: 'from-powder to-sky-200 text-primary-deep border-sky-300',
   manajer: 'from-lavender to-[#DBD3FF] text-[#6656CC] border-[#C6B9FF]',
   direktur: 'from-[#EFE6FF] to-powder text-[#5B4BB8] border-[#C9BDFA]',
 };
@@ -43,7 +43,7 @@ export function ApprovalFlowStepper({
       ? 'flex flex-row items-center gap-2 overflow-x-auto pb-1'
       : orientation === 'vertical'
         ? 'flex flex-col gap-3'
-        : 'flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-2 max-w-full sm:overflow-x-auto pb-1';
+        : 'flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap sm:items-center gap-3 sm:gap-y-4 sm:gap-x-1.5 max-w-full sm:overflow-x-auto pb-1';
 
   return (
     <div className={containerLayout} role="list" aria-label="Jalur persetujuan berjenjang">

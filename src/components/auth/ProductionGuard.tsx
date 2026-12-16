@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AlertTriangle, LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../core/auth/useAuth';
 import { BrandLogo } from '../ui/BrandLogo';
@@ -75,6 +75,24 @@ function StatusCard(props: {
   );
 }
 
+function hasStoredSupabaseAuthToken(): boolean {
+  try {
+    if (typeof window === 'undefined') return false;
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (k && /^sb-[a-z0-9]+-auth-token$/i.test(k)) {
+        const val = window.localStorage.getItem(k);
+        if (val && val !== 'null' && val !== '{}') {
+          return true;
+        }
+      }
+    }
+  } catch {
+    // Ignore storage read errors in restricted browsing contexts.
+  }
+  return false;
+}
+
 /**
  * Protects Production Mode routes and validates that the authenticated user
  * has an active profile, unit, and active role assignment from the server.
@@ -82,8 +100,23 @@ function StatusCard(props: {
  */
 export function ProductionGuard({ children, onTryDemo }: ProductionGuardProps) {
   const { status, context, error, signOut, refreshContext } = useAuth();
+  const [loginEngaged, setLoginEngaged] = useState(false);
+
+  useEffect(() => {
+    if (status === 'unauthenticated') {
+      setLoginEngaged(true);
+    } else if (status === 'authenticated' || status === 'error') {
+      setLoginEngaged(false);
+    }
+  }, [status]);
 
   if (status === 'loading') {
+    // Keep LoginPage mounted while user is actively signing in OR when no token
+    // exists in storage, preventing an unprompted "Memverifikasi sesi" flash after Intro.
+    if (loginEngaged || !hasStoredSupabaseAuthToken()) {
+      return <LoginPage onTryDemo={onTryDemo} />;
+    }
+
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
         <GlassCard variant="elevated" padding="lg" className="text-center space-y-3">

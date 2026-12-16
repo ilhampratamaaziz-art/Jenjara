@@ -1,10 +1,8 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import {
-  initialShellBgVariants,
-  initialShellReducedVariants,
-  initialTopbarVariants,
-} from '../../motion';
+import { useInitialLoad } from '../../motion';
+import { useTheme } from '../../core/theme/themeContext';
+import { DayNightBackdrop } from '../theme/DayNightBackdrop';
+import { DashboardRevealWave } from '../intro/CinematicBurst';
 import { ToastContainer } from '../ui/ToastContainer';
 import { GlobalSearchModal } from './GlobalSearchModal';
 import { SettingsModal } from './SettingsModal';
@@ -18,20 +16,16 @@ import { Topbar } from './Topbar';
  * Orchestrates Stage 1 (Initial Application Shell Entrance) once on mount.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const prefersReduced = useReducedMotion();
+  const isInitialReveal = useInitialLoad();
+  const { hasManagedBackdrop } = useTheme();
 
   return (
     <>
-      {/* Stage 1a — Ambient Pastel Glass Environment */}
-      <motion.div
-        aria-hidden="true"
-        className="jenjara-ambient-bg"
-        variants={prefersReduced ? initialShellReducedVariants : initialShellBgVariants}
-        initial="initial"
-        animate="animate"
-      />
+      {/* Stage 1a — Persistent Cinematic Day/Night Glass Environment */}
+      {!hasManagedBackdrop && <DayNightBackdrop />}
+      <DashboardRevealWave active={isInitialReveal} />
 
-      <div className="min-h-screen w-full px-3 sm:px-5 py-4 max-w-380 mx-auto flex gap-4 lg:gap-6">
+      <div className="relative z-10 min-h-screen w-full px-3 sm:px-6 lg:px-10 py-4 sm:py-5 max-w-360 mx-auto flex gap-4 lg:gap-6">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-70 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-primary-strong focus:text-white focus:font-semibold"
@@ -42,18 +36,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Stage 1b — Sidebar Entrance */}
         <Sidebar />
 
-        <div className="flex-1 min-w-0 flex flex-col gap-5">
-          {/* Stage 1c — Topbar Entrance */}
-          <motion.div
-            variants={prefersReduced ? initialShellReducedVariants : initialTopbarVariants}
-            initial="initial"
-            animate="animate"
-            className="sticky top-4 z-30"
-          >
-            <Topbar />
-          </motion.div>
+        <div className="flex-1 min-w-0 w-full flex flex-col gap-5">
+          {/* Stage 1c — Topbar Entrance (glass-topbar directly on motion.header) */}
+          <Topbar />
 
-          <main id="main-content" className="flex-1 min-w-0 pb-10">
+          <main id="main-content" className="flex-1 min-w-0 w-full pb-10">
             {children}
           </main>
         </div>

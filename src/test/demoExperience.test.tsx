@@ -51,7 +51,7 @@ describe('Final Demo Experience & One-Time Opening Animation', () => {
     expect(window.localStorage.getItem(OPENING_SEEN_STORAGE_KEY)).toBeNull();
 
     act(() => {
-      vi.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1400);
     });
     expect(window.localStorage.getItem(OPENING_SEEN_STORAGE_KEY)).toBe('1');
     unmount();

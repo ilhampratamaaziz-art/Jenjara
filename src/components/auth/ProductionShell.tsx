@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { LayoutGroup } from 'framer-motion';
+import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import {
   BookOpen,
@@ -15,9 +15,20 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../core/auth/useAuth';
-import { NavigationIndicator } from '../../motion';
+import { useTheme } from '../../core/theme/themeContext';
+import { useIsDesktopMd } from '../../core/theme/useIsDesktopMd';
+import {
+  MOTION_EASE,
+  NavigationIndicator,
+  initialTopbarVariants,
+  initialShellReducedVariants,
+  useInitialLoad,
+} from '../../motion';
 import { isProductionNavItemActive } from './navMatch';
-import { BrandLogo } from '../ui/BrandLogo';
+import { CinematicLogoBurst, DashboardRevealWave } from '../intro/CinematicBurst';
+import { DayNightBackdrop } from '../theme/DayNightBackdrop';
+import { ThemeToggle } from '../theme/ThemeToggle';
+import { BRAND_EMBLEM_LAYOUT_ID, BrandLogo, BrandLogoMark } from '../ui/BrandLogo';
 import { Button } from '../ui/Button';
 
 const NAV_ITEMS = [
@@ -56,6 +67,10 @@ export function ProductionShell({ children }: { children: ReactNode }) {
   const { context, signOut } = useAuth();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const isDesktopMd = useIsDesktopMd();
+  const prefersReduced = useReducedMotion();
+  const isInitialReveal = useInitialLoad();
+  const { hasManagedBackdrop } = useTheme();
 
   const rolesLabel = context?.roleAssignments.map((r) => formatServerRoleLabel(r.role)).join(', ') ?? '';
   const displayName = context?.profile?.fullName ?? context?.email ?? 'Pengguna';
@@ -81,7 +96,7 @@ export function ProductionShell({ children }: { children: ReactNode }) {
               {active && (
                 <NavigationIndicator
                   layoutId="jenjara-production-sidebar-indicator"
-                  className="absolute inset-0 rounded-2xl bg-linear-to-r from-[#509FEB] to-primary shadow-xs"
+                  className="absolute inset-0 rounded-2xl bg-linear-to-r from-primary-strong via-primary to-accent shadow-[0_10px_24px_-6px_rgba(14,165,233,0.52)] border border-white/35"
                 />
               )}
               <Icon className="relative z-10 w-4.5 h-4.5 shrink-0" aria-hidden="true" />
@@ -96,8 +111,9 @@ export function ProductionShell({ children }: { children: ReactNode }) {
   const sidebarContent = (
     <div className="flex flex-col h-full p-3 gap-4">
       <div className="flex items-center justify-between px-2 pt-2">
-        <Link to="/" onClick={() => setMobileOpen(false)}>
-          <BrandLogo size="md" />
+        <Link to="/" onClick={() => setMobileOpen(false)} className="relative inline-flex items-center">
+          {isDesktopMd && <CinematicLogoBurst active={isInitialReveal} />}
+          <BrandLogo size="md" emblemLayoutId={isDesktopMd ? BRAND_EMBLEM_LAYOUT_ID : undefined} />
         </Link>
         <button
           type="button"
@@ -132,10 +148,21 @@ export function ProductionShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen w-full flex gap-4 p-3 sm:p-4 max-w-400 mx-auto">
-      <aside className="hidden md:flex flex-col w-65 shrink-0 sticky top-4 h-[calc(100vh-2rem)] glass-sidebar rounded-3xl overflow-hidden">
+    <>
+      {!hasManagedBackdrop && <DayNightBackdrop />}
+      <DashboardRevealWave active={isInitialReveal} />
+      <div className="relative z-10 min-h-screen w-full flex gap-4 p-3 sm:p-5 lg:px-10 max-w-360 mx-auto">
+      <motion.aside
+        initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: -24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{
+          opacity: { duration: prefersReduced ? 0.12 : 0.28, delay: prefersReduced ? 0 : 0.12 },
+          x: { duration: 0.48, delay: 0.16, ease: MOTION_EASE },
+        }}
+        className="hidden md:flex flex-col w-65 shrink-0 sticky top-4 h-[calc(100vh-2rem)] glass-sidebar rounded-3xl overflow-hidden"
+      >
         {sidebarContent}
-      </aside>
+      </motion.aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
@@ -153,7 +180,12 @@ export function ProductionShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex-1 min-w-0 flex flex-col gap-4">
-        <header className="sticky top-4 z-30 glass-topbar rounded-2xl px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+        <motion.header
+          variants={prefersReduced ? initialShellReducedVariants : initialTopbarVariants}
+          initial="initial"
+          animate="animate"
+          className="sticky top-4 z-30 glass-topbar rounded-2xl px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3"
+        >
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -163,6 +195,12 @@ export function ProductionShell({ children }: { children: ReactNode }) {
             >
               <Menu className="w-5 h-5" />
             </button>
+            {!isDesktopMd && (
+              <span className="relative inline-flex items-center justify-center md:hidden shrink-0">
+                <CinematicLogoBurst active={isInitialReveal} />
+                <BrandLogoMark sizePx={28} layoutId={BRAND_EMBLEM_LAYOUT_ID} className="relative z-10" />
+              </span>
+            )}
             <div className="min-w-0">
               <div className="text-xs font-bold text-[#25354C] truncate">{displayName}</div>
               <div className="text-[11px] text-ink-muted truncate">{context?.email}</div>
@@ -170,7 +208,8 @@ export function ProductionShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="w-8 h-8 rounded-xl bg-linear-to-br from-primary to-[#5B9EE8] text-white font-display font-bold text-xs flex items-center justify-center">
+            <ThemeToggle compact />
+            <div className="w-8 h-8 rounded-xl bg-linear-to-br from-primary to-primary-strong text-white font-display font-bold text-xs flex items-center justify-center">
               {initials}
             </div>
             <Button
@@ -182,12 +221,13 @@ export function ProductionShell({ children }: { children: ReactNode }) {
               Keluar
             </Button>
           </div>
-        </header>
+        </motion.header>
 
         <main id="main-content" className="flex-1 min-w-0">
           {children}
         </main>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

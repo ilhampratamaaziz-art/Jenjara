@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Bell,
   CheckCheck,
@@ -15,8 +15,17 @@ import {
 } from 'lucide-react';
 import { formatRelativeTimeID } from '../../core/formatters';
 import { DEMO_PERSONAS } from '../../core/seedData';
-import { DropdownTransition } from '../../motion';
+import {
+  DropdownTransition,
+  initialShellReducedVariants,
+  initialTopbarVariants,
+  useInitialLoad,
+} from '../../motion';
+import { useIsDesktopMd } from '../../core/theme/useIsDesktopMd';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
+import { CinematicLogoBurst } from '../intro/CinematicBurst';
+import { ThemeToggle } from '../theme/ThemeToggle';
+import { BRAND_EMBLEM_LAYOUT_ID, BrandLogoMark } from '../ui/BrandLogo';
 
 export function Topbar() {
   const navigate = useNavigate();
@@ -31,6 +40,9 @@ export function Topbar() {
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [roleOpen, setRoleOpen] = useState(false);
+  const isDesktopMd = useIsDesktopMd();
+  const prefersReduced = useReducedMotion();
+  const isInitialReveal = useInitialLoad();
 
   const notifRef = useRef<HTMLDivElement>(null);
   const roleRef = useRef<HTMLDivElement>(null);
@@ -68,42 +80,56 @@ export function Topbar() {
   }, [setSearchModalOpen]);
 
   return (
-    <header className="glass-topbar rounded-2xl px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+    <motion.header
+      variants={prefersReduced ? initialShellReducedVariants : initialTopbarVariants}
+      initial="initial"
+      animate="animate"
+      className="sticky top-4 z-30 glass-topbar rounded-2xl px-2.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3"
+    >
       {/* Left: Mobile Menu + Global Search Trigger */}
-      <div className="flex items-center gap-2.5 flex-1 min-w-0">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 flex-1 min-w-0">
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
           aria-label="Buka menu navigasi"
-          className="md:hidden p-2 rounded-xl text-[#4A5A71] hover:bg-powder/70 hover:text-[#25354C] transition-colors cursor-pointer shrink-0"
+          className="md:hidden p-1.5 sm:p-2 rounded-xl text-[#4A5A71] hover:bg-powder/70 hover:text-[#25354C] transition-colors cursor-pointer shrink-0"
         >
           <Menu className="w-5 h-5" />
         </button>
 
+        {!isDesktopMd && (
+          <span className="relative inline-flex items-center justify-center md:hidden shrink-0">
+            <CinematicLogoBurst active={isInitialReveal} />
+            <BrandLogoMark sizePx={26} layoutId={BRAND_EMBLEM_LAYOUT_ID} className="relative z-10" />
+          </span>
+        )}
+
         <button
           type="button"
           onClick={() => setSearchModalOpen(true)}
-          className="group flex items-center justify-between gap-2 sm:gap-3 flex-1 min-w-0 max-w-md h-10 px-3 sm:px-3.5 rounded-xl bg-white/75 border border-[#D4E6FA] hover:border-primary hover:bg-white text-left transition-all duration-150 cursor-pointer overflow-hidden"
+          className="group flex items-center justify-center sm:justify-between gap-2 sm:gap-3 w-8.5 sm:w-auto sm:flex-1 min-w-0 sm:max-w-md h-8.5 sm:h-10 px-0 sm:px-3.5 rounded-xl glass-subtle hover:border-primary text-left transition-all duration-150 cursor-pointer overflow-hidden shrink-0 sm:shrink"
           aria-label="Cari pengajuan, nomor, atau pemohon (Ctrl+K)"
         >
-          <span className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+          <span className="flex items-center justify-center sm:justify-start gap-2 min-w-0 sm:flex-1 overflow-hidden">
             <Search
               className="w-4 h-4 text-[#7892B0] group-hover:text-primary-strong shrink-0 transition-colors"
               aria-hidden="true"
             />
-            <span className="text-sm text-[#7E8FA5] truncate sm:hidden">Cari pengajuan...</span>
-            <span className="text-sm text-[#7E8FA5] truncate hidden sm:inline">
+            <span className="text-sm text-[#7E8FA5] truncate hidden sm:inline xl:hidden">
+              Cari pengajuan...
+            </span>
+            <span className="text-sm text-[#7E8FA5] truncate hidden xl:inline">
               Cari pengajuan, nomor, atau pemohon...
             </span>
           </span>
-          <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-semibold text-ink-muted bg-[#F1F6FC] border border-powder rounded-md shrink-0">
+          <kbd className="hidden lg:inline-flex items-center px-2 py-0.5 text-[11px] font-semibold text-ink-muted bg-[#F1F6FC] border border-powder rounded-md shrink-0">
             Ctrl K
           </kbd>
         </button>
       </div>
 
       {/* Right: Notification, Settings, Profile + Role Switcher */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         {/* Notifications */}
         <div className="relative" ref={notifRef}>
           <button
@@ -114,7 +140,7 @@ export function Topbar() {
             }}
             aria-label={`Notifikasi${unreadCount > 0 ? `, ${unreadCount} belum dibaca` : ''}`}
             aria-expanded={notifOpen}
-            className="relative p-2.5 rounded-xl text-[#4A5A71] hover:text-[#25354C] hover:bg-powder/65 transition-colors cursor-pointer"
+            className="relative p-1.5 sm:p-2.5 rounded-xl text-[#4A5A71] hover:text-[#25354C] hover:bg-powder/65 transition-colors cursor-pointer"
           >
             <Bell className="w-4.75 h-4.75" />
             {unreadCount > 0 && (
@@ -199,13 +225,16 @@ export function Topbar() {
           </AnimatePresence>
         </div>
 
+        {/* Signature Day/Night Theme Toggle */}
+        <ThemeToggle />
+
         {/* Settings Trigger */}
         <button
           type="button"
           onClick={() => setSettingsModalOpen(true)}
           aria-label="Pengaturan dan kontrol demo"
           title="Pengaturan & Reset Demo"
-          className="p-2.5 rounded-xl text-[#4A5A71] hover:text-[#25354C] hover:bg-powder/65 transition-colors cursor-pointer"
+          className="p-1.5 sm:p-2.5 rounded-xl text-[#4A5A71] hover:text-[#25354C] hover:bg-powder/65 transition-colors cursor-pointer"
         >
           <Settings className="w-4.75 h-4.75" />
         </button>
@@ -223,10 +252,10 @@ export function Topbar() {
             }}
             aria-expanded={roleOpen}
             aria-label="Ganti peran demonstrasi dan profil pengguna"
-            className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-2xl bg-white/75 border border-[#D7E8FB] hover:border-primary hover:bg-white transition-all cursor-pointer"
+            className="flex items-center gap-1 sm:gap-2.5 pl-1 pr-1 sm:pl-1.5 sm:pr-2.5 py-1 rounded-2xl glass-subtle hover:border-primary transition-all cursor-pointer"
           >
             <div
-              className={`w-8 h-8 rounded-xl bg-linear-to-br ${activeUser.avatarBg} text-white font-display font-bold text-xs flex items-center justify-center shadow-xs shrink-0`}
+              className={`w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-xl bg-linear-to-br ${activeUser.avatarBg} text-white font-display font-bold text-xs flex items-center justify-center shadow-xs shrink-0`}
             >
               {activeUser.avatarInitials}
             </div>
@@ -312,6 +341,6 @@ export function Topbar() {
           </AnimatePresence>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }

@@ -22,15 +22,15 @@ interface LinkButtonProps extends LinkProps {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-linear-to-r from-[#509FEB] to-[#72B9F6] text-white shadow-[0_8px_20px_-6px_rgba(74,154,232,0.55)] hover:from-[#3F91E3] hover:to-[#63AEF3] border border-white/40',
+    'bg-linear-to-r from-primary to-secondary text-white shadow-[0_8px_22px_-6px_rgba(14,165,233,0.55)] hover:from-primary-strong hover:to-cyan-600 border border-white/40',
   secondary:
-    'bg-white/85 text-ink border border-[#C6DCF5] hover:bg-white hover:border-primary shadow-[0_4px_14px_-6px_rgba(102,146,204,0.22)]',
+    'bg-white/80 text-ink border border-sky-200 hover:bg-white hover:border-primary shadow-[0_4px_14px_-6px_rgba(14,165,233,0.20)]',
   soft:
-    'bg-powder/80 text-[#266BB5] border border-[#B9DCFA] hover:bg-powder hover:border-primary',
+    'bg-powder/80 text-primary-deep border border-sky-300 hover:bg-powder hover:border-primary',
   success:
-    'bg-linear-to-r from-[#45BC7E] to-success text-white shadow-[0_8px_20px_-6px_rgba(69,188,126,0.5)] hover:from-[#39AA6F] hover:to-[#56C086] border border-white/30',
+    'bg-linear-to-r from-[#179E62] to-[#29C27B] text-white shadow-[0_8px_20px_-6px_rgba(16,185,129,0.48)] hover:from-[#128954] hover:to-[#20B26E] border border-white/30',
   danger:
-    'bg-linear-to-r from-[#F06B80] to-danger text-white shadow-[0_8px_20px_-6px_rgba(240,107,128,0.45)] hover:from-[#E35970] hover:to-[#F7788B] border border-white/30',
+    'bg-linear-to-r from-[#E64D66] to-[#F47284] text-white shadow-[0_8px_20px_-6px_rgba(230,77,102,0.45)] hover:from-[#D43F58] hover:to-[#EC6074] border border-white/30',
   ghost:
     'bg-transparent text-[#4D5D73] hover:bg-powder/55 hover:text-[#25354C] border border-transparent',
 };

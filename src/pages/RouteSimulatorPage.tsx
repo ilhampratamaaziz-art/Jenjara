@@ -126,7 +126,7 @@ export function RouteSimulatorPage() {
                   aria-label="Slider nominal simulasi jalur"
                   className="jenjara-slider w-full"
                   style={{
-                    background: `linear-gradient(to right, #509FEB 0%, #78BDF5 ${sliderPct}%, #DCEEFF ${sliderPct}%, #DCEEFF 100%)`,
+                    background: `linear-gradient(to right, #0284C7 0%, #22D3EE ${sliderPct}%, rgba(125, 211, 252, 0.34) ${sliderPct}%, rgba(125, 211, 252, 0.34) 100%)`,
                   }}
                 />
                 <div className="flex items-center justify-between text-xs font-medium text-[#70829A]">

@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../core/auth/useAuth';
 import { validateLoginCredentials } from '../core/accessControl';
-import { BrandLogo } from '../components/ui/BrandLogo';
+import { DayNightBackdrop } from '../components/theme/DayNightBackdrop';
+import { ThemeToggle } from '../components/theme/ThemeToggle';
+import { BrandLogo, BRAND_EMBLEM_LAYOUT_ID } from '../components/ui/BrandLogo';
 import { Button } from '../components/ui/Button';
 import { GlassCard } from '../components/ui/GlassCard';
 
@@ -39,11 +41,15 @@ export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md">
+    <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6">
+      <DayNightBackdrop />
+      <div className="fixed top-4 right-4 z-20">
+        <ThemeToggle />
+      </div>
+      <div className="relative z-10 w-full max-w-md">
         <GlassCard variant="elevated" padding="lg" className="space-y-6">
           <div className="flex flex-col items-center text-center space-y-3">
-            <BrandLogo size="lg" />
+            <BrandLogo size="lg" emblemLayoutId={BRAND_EMBLEM_LAYOUT_ID} />
             <div>
               <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-tight">
                 Masuk ke JENJARA

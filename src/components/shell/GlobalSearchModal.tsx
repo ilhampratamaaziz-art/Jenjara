@@ -107,7 +107,7 @@ export function GlobalSearchModal() {
                   key={sub.id}
                   type="button"
                   onClick={() => goTo(`/pengajuan/${sub.id}`)}
-                  className="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-white/80 hover:bg-powder/60 border border-[#E2ECF8] hover:border-[#9CCDF9] text-left transition-all cursor-pointer"
+                  className="w-full flex items-center justify-between gap-3 p-3 rounded-xl glass-subtle hover:border-primary text-left transition-all cursor-pointer"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -141,7 +141,7 @@ export function GlobalSearchModal() {
                     key={r.to}
                     type="button"
                     onClick={() => goTo(r.to)}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F6FAFF] hover:bg-powder/75 border border-[#E2ECF8] text-left transition-colors cursor-pointer"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl glass-subtle hover:border-primary text-left transition-colors cursor-pointer"
                   >
                     <span className="flex items-center gap-2.5 text-xs font-semibold text-ink">
                       <Icon className="w-4 h-4 text-primary-strong" />

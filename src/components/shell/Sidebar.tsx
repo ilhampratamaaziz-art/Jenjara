@@ -16,9 +16,11 @@ import {
   X,
 } from 'lucide-react';
 import { canApproverActOnSubmission } from '../../core/routingEngine';
-import { MOTION_EASE, MOTION_TIMINGS, NavigationIndicator } from '../../motion';
+import { MOTION_EASE, MOTION_TIMINGS, NavigationIndicator, useInitialLoad } from '../../motion';
+import { useIsDesktopMd } from '../../core/theme/useIsDesktopMd';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
-import { BrandLogo } from '../ui/BrandLogo';
+import { CinematicLogoBurst } from '../intro/CinematicBurst';
+import { BRAND_EMBLEM_LAYOUT_ID, BrandLogo } from '../ui/BrandLogo';
 
 interface NavItemConfig {
   id: string;
@@ -47,6 +49,8 @@ export function Sidebar() {
 
   const asideRef = useRef<HTMLElement | null>(null);
   const [tooltip, setTooltip] = useState<FloatingTooltipState | null>(null);
+  const isDesktopMd = useIsDesktopMd();
+  const isInitialReveal = useInitialLoad();
 
   const inboxCount = React.useMemo(() => {
     if (activeUser.role === 'approver') {
@@ -182,7 +186,7 @@ export function Sidebar() {
               <span className="relative z-10 shrink-0 flex items-center justify-center">
                 <Icon
                   className={`w-4.75 h-4.75 transition-colors duration-200 ${
-                    active ? 'text-white' : 'text-[#6A82A3] group-hover:text-[#3A8CE4]'
+                    active ? 'text-white' : 'text-[#5A7A9A] group-hover:text-primary-strong'
                   }`}
                   aria-hidden="true"
                 />
@@ -191,7 +195,7 @@ export function Sidebar() {
                     className={`absolute -top-1.5 -right-2 min-w-4 h-4 px-1 rounded-full text-[9px] font-bold flex items-center justify-center ${
                       active
                         ? 'bg-white text-primary-deep'
-                        : 'bg-[#5BA8F3] text-white ring-2 ring-white/80'
+                        : 'bg-primary text-white ring-2 ring-white/80'
                     }`}
                     aria-hidden="true"
                   >
@@ -226,7 +230,7 @@ export function Sidebar() {
                     className={`relative z-10 min-w-5.5 h-5.5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
                       active
                         ? 'bg-white/25 text-white border border-white/40'
-                        : 'bg-[#5BA8F3] text-white shadow-xs'
+                        : 'bg-primary text-white shadow-xs'
                     }`}
                   >
                     {item.badge}
@@ -260,9 +264,14 @@ export function Sidebar() {
               showCollapsedTooltip(e.currentTarget, 'JENJARA', 'Approval Workspace')
             }
             onMouseLeave={hideCollapsedTooltip}
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-strong rounded-xl min-w-0"
+            className="relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-strong rounded-xl min-w-0"
           >
-            <BrandLogo collapsed={isCollapsedView} size={isCollapsedView ? 'sm' : 'md'} />
+            {!isMobileDrawer && isDesktopMd && <CinematicLogoBurst active={isInitialReveal} />}
+            <BrandLogo
+              collapsed={isCollapsedView}
+              size={isCollapsedView ? 'sm' : 'md'}
+              emblemLayoutId={!isMobileDrawer && isDesktopMd ? BRAND_EMBLEM_LAYOUT_ID : undefined}
+            />
           </Link>
 
           {isMobileDrawer ? (
@@ -309,7 +318,7 @@ export function Sidebar() {
               }
               onBlur={hideCollapsedTooltip}
               aria-label={`Peran aktif: ${activeUser.name} (${activeUser.title})`}
-              className="mx-auto w-11 h-11 rounded-2xl bg-white/55 border border-white/85 flex items-center justify-center relative shadow-2xs cursor-default"
+              className="mx-auto w-11 h-11 rounded-2xl glass-subtle flex items-center justify-center relative shadow-2xs cursor-default"
             >
               <div
                 className={`w-7 h-7 rounded-xl bg-linear-to-br ${activeUser.avatarBg} text-white font-display font-bold text-[10px] flex items-center justify-center`}
@@ -332,7 +341,7 @@ export function Sidebar() {
               initial={prefersReduced ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.2 }}
-              className="rounded-xl bg-linear-to-r from-powder/65 to-lavender/55 border border-white/85 px-3 py-2 flex items-center justify-between gap-2 backdrop-blur-sm"
+              className="rounded-xl glass-subtle px-3 py-2 flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5B7290]">
@@ -384,12 +393,12 @@ export function Sidebar() {
               initial={prefersReduced ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.2 }}
-              className="relative overflow-hidden rounded-2xl bg-linear-to-br from-white/75 via-[#EFF6FF]/65 to-[#F1ECFF]/70 border border-white/90 p-4 shadow-[0_8px_22px_-10px_rgba(95,142,204,0.22)] backdrop-blur-md"
+              className="relative overflow-hidden rounded-2xl glass-subtle p-4 shadow-[0_8px_22px_-10px_rgba(14,116,184,0.20)]"
             >
               <div className="relative h-14 mb-2.5 flex items-center justify-center" aria-hidden="true">
                 <div className="w-12 h-11 rounded-xl bg-secondary/35 border border-white/80 -rotate-10 -translate-x-2 backdrop-blur-sm" />
                 <div className="absolute w-12 h-11 rounded-xl bg-primary/35 border border-white/90 rotate-6 translate-x-2 backdrop-blur-sm" />
-                <div className="absolute w-11 h-11 rounded-xl bg-white/90 border border-powder shadow-sm flex items-center justify-center text-[#3D8CE5]">
+                <div className="absolute w-11 h-11 rounded-xl bg-white/90 border border-powder shadow-sm flex items-center justify-center text-primary-deep">
                   <FilePlus2 className="w-5 h-5" />
                 </div>
               </div>
@@ -399,7 +408,7 @@ export function Sidebar() {
               <Link
                 to={activeUser.role === 'approver' ? '/approval-inbox' : '/pengajuan-saya/baru'}
                 onClick={() => setMobileOpen(false)}
-                className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-linear-to-r from-[#509FEB] to-primary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:from-[#3F91E3] hover:to-[#63AEF3] transition-all"
+                className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-linear-to-r from-primary to-secondary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:from-primary-strong hover:to-cyan-600 transition-all"
               >
                 <span>
                   {activeUser.role === 'approver' ? 'Buka Antrean Inbox' : 'Buat Pengajuan'}
@@ -421,7 +430,7 @@ export function Sidebar() {
                 aria-label={
                   activeUser.role === 'approver' ? 'Buka Antrean Inbox' : 'Buat Pengajuan Baru'
                 }
-                className="w-11 h-11 rounded-2xl bg-linear-to-br from-[#509FEB] to-primary text-white flex items-center justify-center shadow-md hover:scale-105 transition-transform"
+                className="w-11 h-11 rounded-2xl bg-linear-to-br from-primary to-secondary text-white flex items-center justify-center shadow-md hover:scale-105 transition-transform"
               >
                 <FilePlus2 className="w-5 h-5" />
               </Link>
@@ -440,20 +449,20 @@ export function Sidebar() {
         initial={
           prefersReduced
             ? { opacity: 0, width: collapsed ? 88 : 260 }
-            : { opacity: 0, x: -16, width: collapsed ? 88 : 260 }
+            : { opacity: 0, x: -24, width: collapsed ? 88 : 260 }
         }
         animate={{ opacity: 1, x: 0, width: collapsed ? 88 : 260 }}
         transition={{
-          opacity: { duration: prefersReduced ? 0.12 : 0.32, delay: prefersReduced ? 0 : 0.05 },
-          x: { duration: 0.32, delay: 0.05, ease: MOTION_EASE },
+          opacity: { duration: prefersReduced ? 0.12 : 0.28, delay: prefersReduced ? 0 : 0.12 },
+          x: { duration: 0.48, delay: 0.16, ease: MOTION_EASE },
           width: {
             duration: prefersReduced ? 0.08 : MOTION_TIMINGS.sidebarResize,
             ease: MOTION_EASE,
           },
         }}
-        className="hidden md:flex flex-col shrink-0 sticky top-4 h-[calc(100vh-2rem)] z-20"
+        className="hidden md:flex flex-col shrink-0 sticky top-4 h-[calc(100vh-2rem)] z-20 glass-sidebar rounded-3xl"
       >
-        <div className="glass-sidebar rounded-3xl h-full overflow-hidden">
+        <div className="rounded-3xl h-full overflow-hidden">
           {sidebarInner(false)}
         </div>
 

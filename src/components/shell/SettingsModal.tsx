@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Database, RotateCcw, ShieldAlert, Sparkles } from 'lucide-react';
 import { SCHEMA_VERSION, STORAGE_KEY } from '../../core/persistence';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
+import { ThemeToggle } from '../theme/ThemeToggle';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 
@@ -32,32 +33,44 @@ export function SettingsModal() {
       description="Kelola preferensi tampilan dan konfigurasi data demonstrasi JENJARA."
       size="md"
     >
-      <div className="space-y-5">
+      <div className="space-y-3.5">
         {/* Display Preferences */}
-        <div className="rounded-2xl bg-[#F6FAFF] border border-powder p-4 flex items-center justify-between gap-4">
-          <div>
-            <div className="text-sm font-bold text-[#25354C]">Mode Sidebar Ringkas</div>
-            <div className="text-xs text-ink-muted mt-0.5">
-              Tampilkan sidebar ikon saja di layar desktop untuk ruang kerja lebih luas.
+        <div className="rounded-2xl glass-subtle p-4 space-y-3.5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <div className="text-sm font-bold text-[#25354C]">Tema Siang / Malam</div>
+              <div className="text-xs text-ink-muted mt-0.5">
+                Ubah pencahayaan dashboard antara Light Mode dan Dark Mode secara halus.
+              </div>
             </div>
+            <ThemeToggle />
           </div>
-          <Button variant="secondary" size="sm" onClick={toggleSidebarCollapsed}>
-            {sidebarCollapsed ? 'Perluas' : 'Ringkas'}
-          </Button>
+          <div className="h-px bg-powder/80" />
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <div className="text-sm font-bold text-[#25354C]">Mode Sidebar Ringkas</div>
+              <div className="text-xs text-ink-muted mt-0.5">
+                Tampilkan sidebar ikon saja di layar desktop untuk ruang kerja lebih luas.
+              </div>
+            </div>
+            <Button variant="secondary" size="sm" onClick={toggleSidebarCollapsed}>
+              {sidebarCollapsed ? 'Perluas' : 'Ringkas'}
+            </Button>
+          </div>
         </div>
 
         {/* Persistence Summary */}
-        <div className="rounded-2xl bg-white/85 border border-powder p-4 space-y-2.5">
+        <div className="rounded-2xl glass-subtle p-4 space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-deep">
             <Database className="w-4 h-4" />
             Penyimpanan Lokal (Prototype)
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl bg-[#F8FAFC] p-2.5 border border-[#E5EFFB]">
+            <div className="rounded-xl glass-subtle p-2.5">
               <div className="text-ink-subtle">Total Pengajuan</div>
               <div className="text-base font-bold text-[#25354C] mt-0.5">{submissions.length}</div>
             </div>
-            <div className="rounded-xl bg-[#F8FAFC] p-2.5 border border-[#E5EFFB]">
+            <div className="rounded-xl glass-subtle p-2.5">
               <div className="text-ink-subtle">Entri Audit Log</div>
               <div className="text-base font-bold text-[#25354C] mt-0.5">{auditLogs.length}</div>
             </div>

@@ -19,10 +19,16 @@ import {
 } from '../core/routingEngine';
 import { PageTransition, StaggerContainer, StaggerItem } from '../motion';
 import { useWorkspaceStore } from '../store/useWorkspaceStore';
+import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 import { ApprovalFlowStepper } from '../components/ui/ApprovalFlowStepper';
 import { LinkButton } from '../components/ui/Button';
 import { GlassCard } from '../components/ui/GlassCard';
 import { StatusBadge } from '../components/ui/StatusBadge';
+
+const formatInteger = (n: number) => Math.round(n).toLocaleString('id-ID');
+const formatPercent = (n: number) => `${Math.round(n)}%`;
+const formatApprovalRateBadge = (n: number) => `${Math.round(n)}% disetujui`;
+const formatCurrencyBadge = (n: number) => formatRupiah(Math.round(n));
 
 export function DashboardPage() {
   const submissions = useWorkspaceStore((s) => s.submissions);
@@ -62,15 +68,15 @@ export function DashboardPage() {
     {
       label: 'Total Pengajuan',
       value: stats.total,
-      badge: `${stats.approvalRate}% disetujui`,
+      badgeNode: <AnimatedCounter value={stats.approvalRate} format={formatApprovalRateBadge} />,
       badgeClass: 'bg-[#E5F9EE] text-[#1F7A4A]',
-      iconBg: 'from-powder to-[#C8E4FF] text-primary-deep',
+      iconBg: 'from-powder to-sky-200 text-primary-deep',
       Icon: FolderOpen,
     },
     {
       label: 'Dalam Proses',
       value: stats.inProgress,
-      badge: 'Aktif berjalan',
+      badgeNode: 'Aktif berjalan',
       badgeClass: 'bg-[#FFF6DB] text-warning-deep',
       iconBg: 'from-[#FFF4D1] to-[#FDE7A8] text-[#B37E0D]',
       Icon: Hourglass,
@@ -78,7 +84,7 @@ export function DashboardPage() {
     {
       label: 'Disetujui',
       value: stats.approved,
-      badge: formatRupiah(stats.totalApprovedAmount),
+      badgeNode: <AnimatedCounter value={stats.totalApprovedAmount} format={formatCurrencyBadge} />,
       badgeClass: 'bg-[#E5F9EE] text-[#1F7A4A]',
       iconBg: 'from-[#DCF8E9] to-[#BCEFD4] text-[#1E7C4C]',
       Icon: CheckCircle2,
@@ -86,7 +92,7 @@ export function DashboardPage() {
     {
       label: 'Ditolak',
       value: stats.rejected,
-      badge: stats.draft > 0 ? `${stats.draft} draf` : 'Terdokumentasi',
+      badgeNode: stats.draft > 0 ? `${stats.draft} draf` : 'Terdokumentasi',
       badgeClass: 'bg-[#FFECEF] text-danger-deep',
       iconBg: 'from-[#FFE5E9] to-[#FFD0D8] text-danger-deep',
       Icon: XCircle,
@@ -95,120 +101,87 @@ export function DashboardPage() {
 
   return (
     <PageTransition className="space-y-6">
-      {/* 1. Heading & Welcome Banner (with subtle bright glass architectural art) */}
-      <StaggerItem>
-        <div className="relative overflow-hidden rounded-3xl glass-card-elevated px-6 sm:px-8 py-6 sm:py-7">
-          {/* Subtle architectural bright frosted backdrop graphic on right */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-0 bottom-0 w-1/2 hidden lg:block overflow-hidden"
-          >
-            <svg
-              viewBox="0 0 420 200"
-              fill="none"
-              className="w-full h-full object-cover opacity-75"
-              preserveAspectRatio="xMaxYMid slice"
-            >
-              <defs>
-                <linearGradient id="hero-sky" x1="0" y1="0" x2="420" y2="200" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#DCEEFF" stopOpacity="0" />
-                  <stop offset="55%" stopColor="#DCEEFF" stopOpacity="0.65" />
-                  <stop offset="100%" stopColor="#E9E4FF" stopOpacity="0.85" />
-                </linearGradient>
-                <linearGradient id="hero-glass-1" x1="210" y1="20" x2="380" y2="180" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#CBE4FC" stopOpacity="0.45" />
-                </linearGradient>
-              </defs>
-              <rect width="420" height="200" fill="url(#hero-sky)" />
-              <circle cx="330" cy="48" r="56" fill="#FFFFFF" fillOpacity="0.55" />
-              <rect x="215" y="42" width="76" height="158" rx="14" fill="url(#hero-glass-1)" stroke="#FFFFFF" strokeOpacity="0.85" />
-              <rect x="280" y="66" width="88" height="134" rx="16" fill="url(#hero-glass-1)" stroke="#FFFFFF" strokeOpacity="0.9" />
-              <rect x="346" y="28" width="58" height="172" rx="14" fill="#E9E4FF" fillOpacity="0.55" stroke="#FFFFFF" />
-              <path d="M228 74H276M228 94H276M228 114H260" stroke="#78BDF5" strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" />
-              <path d="M296 96H352M296 116H340M296 136H348" stroke="#8EBDF2" strokeOpacity="0.5" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-          </div>
-
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <StaggerContainer className="max-w-xl space-y-1.5" staggerDelay={0.055}>
-              <StaggerItem>
-                <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
-                  Selamat datang kembali,{' '}
-                  <span className="bg-linear-to-r from-primary-deep via-primary-strong to-[#7B6EEB] bg-clip-text text-transparent">
-                    {activeUser.name}!
-                  </span>
-                </h1>
-              </StaggerItem>
-              <StaggerItem>
-                <p className="text-sm text-[#5C6E86] leading-relaxed">
-                  Pantau pengajuan, progres persetujuan, dan riwayat audit.
-                </p>
-              </StaggerItem>
-            </StaggerContainer>
-
-            <StaggerItem className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <LinkButton
-                to="/pengajuan-saya/baru"
-                variant="primary"
-                size="lg"
-                leftIcon={<FilePlus2 className="w-4 h-4" />}
-              >
-                Buat Pengajuan
-              </LinkButton>
-              <LinkButton
-                to="/approval-inbox"
-                variant="secondary"
-                size="lg"
-                rightIcon={<ArrowRight className="w-4 h-4" />}
-              >
-                Buka Inbox
-              </LinkButton>
+      {/* 1. Heading & Welcome Banner (transparent glass letting Day/Night environment shine) */}
+      <StaggerItem className="relative overflow-hidden rounded-3xl glass-card-elevated min-w-0 w-full px-4 sm:px-8 py-5 sm:py-7">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <StaggerContainer className="max-w-xl min-w-0 space-y-1.5" staggerDelay={0.055}>
+            <StaggerItem>
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+                Selamat datang kembali,{' '}
+                <span className="text-primary-deep">
+                  {activeUser.name}!
+                </span>
+              </h1>
             </StaggerItem>
-          </div>
+            <StaggerItem>
+              <p className="text-sm text-[#5C6E86] leading-relaxed">
+                Pantau pengajuan, progres persetujuan, dan riwayat audit.
+              </p>
+            </StaggerItem>
+          </StaggerContainer>
+
+          <StaggerItem className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <LinkButton
+              to="/pengajuan-saya/baru"
+              variant="primary"
+              size="lg"
+              leftIcon={<FilePlus2 className="w-4 h-4" />}
+            >
+              Buat Pengajuan
+            </LinkButton>
+            <LinkButton
+              to="/approval-inbox"
+              variant="secondary"
+              size="lg"
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+            >
+              Buka Inbox
+            </LinkButton>
+          </StaggerItem>
         </div>
       </StaggerItem>
 
-      {/* 2. KPI Summary Cards (Staggered Reveal) */}
+      {/* 2. KPI Summary Cards (Staggered Reveal — backdrop-filter directly on animated card) */}
       <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" staggerDelay={0.065}>
         {statCards.map((card) => {
           const Icon = card.Icon;
           return (
-            <StaggerItem key={card.label}>
-              <GlassCard
-                variant="elevated"
-                padding="md"
-                className="h-full flex items-center gap-4 hover:-translate-y-0.5 transition-transform duration-200"
+            <GlassCard
+              key={card.label}
+              stagger
+              variant="elevated"
+              padding="md"
+              className="h-full flex items-center gap-4 hover:-translate-y-0.5 transition-transform duration-200"
+            >
+              <div
+                className={`w-13 h-13 rounded-2xl bg-linear-to-br ${card.iconBg} flex items-center justify-center shadow-xs shrink-0`}
               >
-                <div
-                  className={`w-13 h-13 rounded-2xl bg-linear-to-br ${card.iconBg} flex items-center justify-center shadow-xs shrink-0`}
-                >
-                  <Icon className="w-6 h-6" aria-hidden="true" />
+                <Icon className="w-6 h-6" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <AnimatedCounter
+                    value={card.value}
+                    format={formatInteger}
+                    className="font-display text-2xl sm:text-[28px] font-extrabold text-[#25354C] leading-none"
+                  />
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold truncate max-w-32.5 ${card.badgeClass}`}
+                  >
+                    {card.badgeNode}
+                  </span>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-display text-2xl sm:text-[28px] font-extrabold text-[#25354C] leading-none">
-                      {card.value}
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold truncate max-w-32.5 ${card.badgeClass}`}
-                    >
-                      {card.badge}
-                    </span>
-                  </div>
-                  <p className="text-xs font-medium text-ink-muted mt-1.5">{card.label}</p>
-                </div>
-              </GlassCard>
-            </StaggerItem>
+                <p className="text-xs font-medium text-ink-muted mt-1.5">{card.label}</p>
+              </div>
+            </GlassCard>
           );
         })}
       </StaggerContainer>
 
       {/* 3. Embedded Approval Route Simulator Preview */}
-      <StaggerItem>
-        <GlassCard variant="elevated" padding="lg">
+      <GlassCard stagger variant="elevated" padding="lg">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-5 space-y-4 lg:pr-6 lg:border-r lg:border-powder">
+            <div className="lg:col-span-5 min-w-0 space-y-4 lg:pr-6 lg:border-r lg:border-powder">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-[#6BB6F6] to-primary-strong text-white flex items-center justify-center shadow-sm shrink-0">
@@ -233,7 +206,7 @@ export function DashboardPage() {
                   >
                     Nominal Pengajuan
                   </label>
-                  <div className="px-3.5 py-1.5 rounded-xl bg-white/90 border border-[#C6DCF5] font-display font-bold text-sm text-[#25354C]">
+                  <div className="px-3.5 py-1.5 rounded-xl glass-subtle font-display font-bold text-sm text-[#25354C]">
                     {formatRupiahSpaced(simAmount)}
                   </div>
                 </div>
@@ -249,7 +222,7 @@ export function DashboardPage() {
                   aria-label="Simulasi nominal pengajuan"
                   className="jenjara-slider w-full"
                   style={{
-                    background: `linear-gradient(to right, #5BA8F3 0%, #78BDF5 ${sliderPercent}%, #DCEEFF ${sliderPercent}%, #DCEEFF 100%)`,
+                    background: `linear-gradient(to right, #0284C7 0%, #22D3EE ${sliderPercent}%, rgba(125, 211, 252, 0.34) ${sliderPercent}%, rgba(125, 211, 252, 0.34) 100%)`,
                   }}
                 />
 
@@ -262,7 +235,7 @@ export function DashboardPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 flex flex-col gap-4">
+            <div className="lg:col-span-7 min-w-0 flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary-deep">
@@ -279,19 +252,17 @@ export function DashboardPage() {
                 </Link>
               </div>
 
-              <div className="rounded-2xl bg-linear-to-r from-[#F6FAFF]/90 via-white/85 to-[#F6F3FF]/85 border border-[#E1EEFC] p-4">
+              <div className="rounded-2xl glass-subtle p-4">
                 <ApprovalFlowStepper steps={simPreview.steps} compact />
               </div>
             </div>
           </div>
-        </GlassCard>
-      </StaggerItem>
+      </GlassCard>
 
       {/* 4. Bottom Two-Column Section: Pengajuan Terbaru & Aktivitas Terbaru */}
       <StaggerContainer className="grid grid-cols-1 xl:grid-cols-12 gap-5" staggerDelay={0.08}>
         {/* Recent Submissions Table */}
-        <StaggerItem className="xl:col-span-7">
-          <GlassCard variant="elevated" padding="md" className="h-full flex flex-col">
+        <GlassCard stagger variant="elevated" padding="md" className="xl:col-span-7 h-full flex flex-col">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-powder text-primary-deep flex items-center justify-center">
@@ -315,7 +286,7 @@ export function DashboardPage() {
               </Link>
             </div>
 
-            <div className="overflow-x-auto -mx-2 px-2">
+            <div className="overflow-x-auto w-full">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#E3EEFA] text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
@@ -386,19 +357,21 @@ export function DashboardPage() {
               <div className="flex items-center gap-2 min-w-35">
                 <div className="flex-1 h-2 rounded-full bg-powder overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-linear-to-r from-[#509FEB] to-success transition-all duration-300"
+                    className="h-full rounded-full bg-linear-to-r from-primary to-accent transition-all duration-300"
                     style={{ width: `${completionPct}%` }}
                   />
                 </div>
-                <span className="font-bold text-[#25354C] w-9 text-right">{completionPct}%</span>
+                <AnimatedCounter
+                  value={completionPct}
+                  format={formatPercent}
+                  className="font-bold text-[#25354C] w-10 text-right"
+                />
               </div>
             </div>
           </GlassCard>
-        </StaggerItem>
 
         {/* Recent Activities Timeline */}
-        <StaggerItem className="xl:col-span-5">
-          <GlassCard variant="elevated" padding="md" className="h-full flex flex-col">
+        <GlassCard stagger variant="elevated" padding="md" className="xl:col-span-5 h-full flex flex-col">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-lavender text-[#6656CC] flex items-center justify-center">
@@ -471,26 +444,20 @@ export function DashboardPage() {
                 );
               })}
             </ol>
-            <div className="mt-4 pt-3.5 border-t border-[#E5EFFB] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="mt-4 pt-3.5 border-t border-[#E5EFFB] flex items-center justify-between gap-2 text-xs">
               <span className="text-[#5B7290] font-medium">
-                Progres penyelesaian keseluruhan:{' '}
-                <strong className="text-[#25354C]">
-                  {completedCount}/{stats.total} pengajuan selesai
-                </strong>{' '}
-                ({stats.approvalRate}% tingkat persetujuan)
+                Total tercatat:{' '}
+                <strong className="text-[#25354C]">{auditLogs.length} aktivitas audit</strong>
               </span>
-              <div className="flex items-center gap-2 min-w-35">
-                <div className="flex-1 h-2 rounded-full bg-powder overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-linear-to-r from-[#509FEB] to-success transition-all duration-300"
-                    style={{ width: `${completionPct}%` }}
-                  />
-                </div>
-                <span className="font-bold text-[#25354C] w-9 text-right">{completionPct}%</span>
-              </div>
+              <Link
+                to="/audit-trail"
+                className="inline-flex items-center gap-1 font-semibold text-primary-deep hover:text-[#1D63B0]"
+              >
+                Buka Audit Trail
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </GlassCard>
-        </StaggerItem>
       </StaggerContainer>
     </PageTransition>
   );

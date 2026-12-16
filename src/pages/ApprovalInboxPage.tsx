@@ -235,7 +235,7 @@ export function ApprovalInboxPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative w-full sm:w-56">
+              <div className="relative w-full sm:w-64 lg:w-72">
                 <Search
                   className="w-4 h-4 text-[#7892B0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
@@ -246,7 +246,7 @@ export function ApprovalInboxPage() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Cari pengajuan atau pemohon..."
+                  placeholder="Cari pengajuan, pemohon..."
                   aria-label="Cari di Approval Inbox"
                   className="glass-input w-full h-9 pl-9 pr-3 rounded-xl text-xs text-[#25354C]"
                 />

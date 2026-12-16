@@ -7,15 +7,18 @@ import { useWorkspaceStore } from '../store/useWorkspaceStore';
 describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.sessionStorage.clear();
+    window.sessionStorage.setItem('jenjara_intro_seen_v1', '1');
+    window.sessionStorage.setItem('jenjara_demo_entry_v1', '1');
     useWorkspaceStore.getState().resetDemoData();
     useWorkspaceStore.setState({ toasts: [], sidebarCollapsed: true });
     window.localStorage.removeItem('jenjara_sidebar_collapsed_v1');
     window.history.pushState({}, '', '/');
   });
 
-  it('renders Dashboard with live stats, initial-load entrance mode, and global motion wrappers', () => {
+  it('renders Dashboard with live stats, initial-load entrance mode, and global motion wrappers', async () => {
     render(<App />);
-    expect(screen.getByText(/Selamat datang kembali/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Selamat datang kembali/i)).toBeInTheDocument();
     const pageTransition = screen.getByTestId('page-transition');
     expect(pageTransition).toBeInTheDocument();
     expect(pageTransition).toHaveAttribute('data-entrance-mode', 'initial-load');
@@ -28,7 +31,7 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     render(<App />);
 
     // jsdom defaults innerWidth to 1024px (tablet range), so sidebar starts collapsed by default
-    const expandBtn = screen.getByRole('button', { name: /Perluas sidebar/i });
+    const expandBtn = await screen.findByRole('button', { name: /Perluas sidebar/i });
     expect(expandBtn).toHaveAttribute('aria-expanded', 'false');
 
     await user.click(expandBtn);
@@ -48,13 +51,16 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const nav = screen.getByRole('navigation', { name: /Navigasi utama/i });
+    const nav = await screen.findByRole('navigation', { name: /Navigasi utama/i });
 
     // Navigate to Pengajuan Saya — must switch to standard route-transition (never replay initial load)
     await user.click(within(nav).getByRole('link', { name: /Pengajuan Saya/i }));
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Pengajuan Saya/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /Pengajuan Saya/i })).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
     const nextTransition = screen.getByTestId('page-transition');
     expect(nextTransition).toBeInTheDocument();
     expect(nextTransition).toHaveAttribute('data-entrance-mode', 'route-transition');
@@ -62,25 +68,34 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
 
     // Navigate to Approval Inbox
     await user.click(within(nav).getByRole('link', { name: /Approval Inbox/i }));
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Approval Inbox/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /Approval Inbox/i })).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
 
     // Navigate to Riwayat Persetujuan
     await user.click(within(nav).getByRole('link', { name: /Riwayat Persetujuan/i }));
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Riwayat Persetujuan/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /Riwayat Persetujuan/i })).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
 
     // Navigate to Simulator Jalur
     await user.click(within(nav).getByRole('link', { name: /Simulator Jalur/i }));
-    await waitFor(() => {
-      expect(
-        screen.getByRole('heading', { name: /Simulator Jalur Persetujuan/i }),
-      ).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole('heading', { name: /Simulator Jalur Persetujuan/i }),
+        ).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
 
     // Click Rp500.000 preset in Simulator and confirm 1-tier route updates live
@@ -111,7 +126,7 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
   it('supports repeated multi-route navigation (Dashboard -> Pengajuan Saya -> Approval Inbox -> Simulator -> Dashboard) preserving sidebar and glass transitions', async () => {
     const user = userEvent.setup();
     render(<App />);
-    const nav = screen.getByRole('navigation', { name: /Navigasi utama/i });
+    const nav = await screen.findByRole('navigation', { name: /Navigasi utama/i });
 
     const steps: Array<{ link: RegExp; heading: RegExp }> = [
       { link: /Pengajuan Saya/i, heading: /Pengajuan Saya/i },
@@ -154,9 +169,12 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     window.history.pushState({}, '', '/pengajuan-saya');
     render(<App />);
 
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Pengajuan Saya/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /Pengajuan Saya/i })).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
 
     // Switch scope to Semua Unit to filter across all 12 items
     await user.click(screen.getByRole('button', { name: /Semua Unit/i }));
@@ -175,9 +193,12 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     // Navigate to Approval Inbox as Applicant -> shows 0 actionable tasks
     const nav = screen.getByRole('navigation', { name: /Navigasi utama/i });
     await user.click(within(nav).getByRole('link', { name: /Approval Inbox/i }));
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Approval Inbox/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /Approval Inbox/i })).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
     expect(screen.getByText(/Tugas Persetujuan \(0\)/i)).toBeInTheDocument();
 
     // Switch to Kepala Unit inside Approval Inbox -> shows only Kepala Unit turn items (PJ-2026-011 & PJ-2026-010)
@@ -222,9 +243,12 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     window.history.pushState({}, '', '/riwayat-persetujuan');
     render(<App />);
 
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Riwayat Persetujuan/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /Riwayat Persetujuan/i })).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
 
     const historySearch = screen.getByLabelText(/Cari riwayat persetujuan/i);
     await user.type(historySearch, 'zzzzzz');
@@ -237,9 +261,12 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     // Check Approval Inbox empty search state
     const nav = screen.getByRole('navigation', { name: /Navigasi utama/i });
     await user.click(within(nav).getByRole('link', { name: /Approval Inbox/i }));
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Approval Inbox/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /Approval Inbox/i })).toBeInTheDocument();
+      },
+      { timeout: 4000 },
+    );
     await user.click(screen.getByRole('button', { name: /Kepala Unit/i }));
     await user.type(screen.getByLabelText(/Cari di Approval Inbox/i), 'zzzzzz');
     expect(screen.getByText(/Tidak ada antrean yang cocok/i)).toBeInTheDocument();

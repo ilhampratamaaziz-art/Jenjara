@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
+import { InitialLoadContext, useInitialLoad } from './initialLoadContext';
 import {
   dropdownVariants,
   initialPageTransitionVariants,
@@ -20,7 +21,6 @@ interface BaseMotionProps extends HTMLMotionProps<'div'> {
   className?: string;
 }
 
-const InitialLoadContext = createContext<boolean>(false);
 export const OPENING_SEEN_STORAGE_KEY = 'jenjara_opening_seen_v1';
 
 function hasSeenOpeningAnimation(): boolean {
@@ -43,11 +43,20 @@ function markOpeningAnimationSeen(): void {
 
 /**
  * Tracks whether the app is currently performing its one-time Initial Page Load entrance.
- * Persists completion in localStorage so repeat visits and role switches never replay it.
+ * When `forceReveal` is true (fresh transition from FirstEntryIntro "Masuk"),
+ * the cinematic logo burst and dashboard reveal always play regardless of prior localStorage state.
  */
-export function InitialLoadProvider({ children }: { children: React.ReactNode }) {
+export function InitialLoadProvider({
+  children,
+  forceReveal = false,
+}: {
+  children: React.ReactNode;
+  forceReveal?: boolean;
+}) {
   const { pathname } = useLocation();
-  const [isInitialLoad, setIsInitialLoad] = useState<boolean>(() => !hasSeenOpeningAnimation());
+  const [isInitialLoad, setIsInitialLoad] = useState<boolean>(
+    () => forceReveal || !hasSeenOpeningAnimation(),
+  );
   const firstPathnameRef = useRef(pathname);
 
   useEffect(() => {
@@ -62,7 +71,7 @@ export function InitialLoadProvider({ children }: { children: React.ReactNode })
     const timer = window.setTimeout(() => {
       markOpeningAnimationSeen();
       setIsInitialLoad(false);
-    }, 950);
+    }, 1350);
     return () => window.clearTimeout(timer);
   }, [isInitialLoad]);
 
@@ -76,7 +85,7 @@ export function InitialLoadProvider({ children }: { children: React.ReactNode })
 }
 
 /**
- * Shared layout active indicator for Global Sidebar navigation.
+ * Shared layoutId navigation pill indicator.
  * Moves smoothly between items inside LayoutGroup without unmounting or jumping.
  */
 export function NavigationIndicator({
@@ -94,7 +103,7 @@ export function NavigationIndicator({
       transition={prefersReduced ? { duration: 0.08 } : sidebarIndicatorTransition}
       className={
         className ||
-        'absolute inset-0 rounded-2xl bg-linear-to-r from-[#56A4F1]/95 via-[#6CB5F6]/95 to-[#85C4FA]/95 shadow-[0_8px_22px_-6px_rgba(74,154,232,0.52),inset_0_1px_0_rgba(255,255,255,0.55)] border border-white/45'
+        'absolute inset-0 rounded-2xl bg-linear-to-r from-primary-strong/95 via-primary/95 to-accent/95 shadow-[0_10px_26px_-6px_rgba(14,165,233,0.52),inset_0_1px_0_rgba(255,255,255,0.48)] border border-white/35'
       }
     />
   );
@@ -108,7 +117,7 @@ export function NavigationIndicator({
  */
 export function PageTransition({ children, className = '', ...rest }: BaseMotionProps) {
   const prefersReduced = useReducedMotion();
-  const isInitialLoad = useContext(InitialLoadContext);
+  const isInitialLoad = useInitialLoad();
   const [useInitialEntrance] = useState(() => isInitialLoad);
 
   const variants = prefersReduced
