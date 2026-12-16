@@ -94,7 +94,7 @@ export function SubmissionDetailPage() {
         <div>
           <Link
             to="/pengajuan-saya"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-deep hover:text-[#1D63B0] mb-1.5"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-subtle text-xs font-semibold text-primary-deep hover:border-primary transition-all mb-2.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Kembali ke Daftar Pengajuan

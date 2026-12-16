@@ -142,7 +142,7 @@ export function Sidebar() {
     layoutIdSuffix: string,
     isCollapsedView: boolean,
   ) => (
-    <ul className="space-y-1.5" role="list">
+    <ul className="space-y-1" role="list">
       {items.map((item) => {
         const active = isRouteActive(item);
         const Icon = item.icon;
@@ -174,7 +174,7 @@ export function Sidebar() {
               onBlur={hideCollapsedTooltip}
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
-              className={`group relative flex items-center gap-3 rounded-2xl pl-5.5 pr-3.5 py-2.5 text-sm font-medium transition-colors duration-200 select-none ${
+              className={`group relative flex items-center gap-3 rounded-2xl pl-5 pr-3 py-2 text-sm font-medium transition-colors duration-200 select-none ${
                 active
                   ? 'text-white font-semibold'
                   : 'text-[#4A5A71] hover:text-[#25354C] hover:bg-white/55'
@@ -365,9 +365,9 @@ export function Sidebar() {
 
         {/* Navigation Links (isolated LayoutGroup keeps active indicator motion independent of page transitions) */}
         <LayoutGroup id={`jenjara-nav-group-${layoutSuffix}`}>
-          <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-2 space-y-5">
+          <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-1.5 space-y-3.5">
             {renderNavList(primaryItems, layoutSuffix, isCollapsedView)}
-            <div className="border-t border-white/70 pt-4">
+            <div className="border-t border-white/70 pt-3">
               <AnimatePresence initial={false}>
                 {!isCollapsedView && (
                   <motion.div
@@ -375,7 +375,7 @@ export function Sidebar() {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.16 }}
-                    className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#7A8DA4] whitespace-nowrap"
+                    className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7A8DA4] whitespace-nowrap"
                   >
                     Panduan
                   </motion.div>
@@ -386,29 +386,27 @@ export function Sidebar() {
           </nav>
         </LayoutGroup>
 
-        {/* Bottom Glass Promo Card */}
-        <div className="p-3 pt-2">
+        {/* Bottom Glass Promo Card (compact so all nav items including Dokumentasi fit above fold) */}
+        <div className="p-3 pt-1.5">
           {!isCollapsedView ? (
             <motion.div
               initial={prefersReduced ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.2 }}
-              className="relative overflow-hidden rounded-2xl glass-subtle p-4 shadow-[0_8px_22px_-10px_rgba(14,116,184,0.20)]"
+              className="relative overflow-hidden rounded-2xl glass-subtle p-3 shadow-[0_8px_22px_-10px_rgba(14,116,184,0.20)]"
             >
-              <div className="relative h-14 mb-2.5 flex items-center justify-center" aria-hidden="true">
-                <div className="w-12 h-11 rounded-xl bg-secondary/35 border border-white/80 -rotate-10 -translate-x-2 backdrop-blur-sm" />
-                <div className="absolute w-12 h-11 rounded-xl bg-primary/35 border border-white/90 rotate-6 translate-x-2 backdrop-blur-sm" />
-                <div className="absolute w-11 h-11 rounded-xl bg-white/90 border border-powder shadow-sm flex items-center justify-center text-primary-deep">
-                  <FilePlus2 className="w-5 h-5" />
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-white/90 border border-powder shadow-xs flex items-center justify-center text-primary-deep shrink-0">
+                  <FilePlus2 className="w-4 h-4" />
                 </div>
+                <p className="text-[11px] font-semibold text-ink leading-snug">
+                  Persetujuan lebih terstruktur, transparan, dan cepat.
+                </p>
               </div>
-              <p className="text-xs font-semibold text-ink leading-relaxed text-center">
-                Proses Persetujuan Lebih Terstruktur, Transparan, dan Cepat.
-              </p>
               <Link
                 to={activeUser.role === 'approver' ? '/approval-inbox' : '/pengajuan-saya/baru'}
                 onClick={() => setMobileOpen(false)}
-                className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-linear-to-r from-primary to-secondary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:from-primary-strong hover:to-cyan-600 transition-all"
+                className="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-linear-to-r from-primary to-secondary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:from-primary-strong hover:to-cyan-600 transition-all"
               >
                 <span>
                   {activeUser.role === 'approver' ? 'Buka Antrean Inbox' : 'Buat Pengajuan'}

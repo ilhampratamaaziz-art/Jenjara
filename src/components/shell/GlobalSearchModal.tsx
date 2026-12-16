@@ -10,7 +10,9 @@ import {
   Home,
   Inbox,
   Search,
+  Shield,
   SlidersHorizontal,
+  UserCheck,
 } from 'lucide-react';
 import { formatRupiah } from '../../core/formatters';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
@@ -24,6 +26,9 @@ const QUICK_ROUTES = [
   { label: 'Approval Inbox', to: '/approval-inbox', icon: Inbox, keywords: 'antrean setuju tolak' },
   { label: 'Riwayat Persetujuan', to: '/riwayat-persetujuan', icon: History, keywords: 'log audit keputusan' },
   { label: 'Simulator Jalur', to: '/simulator-jalur', icon: SlidersHorizontal, keywords: 'simulasi nominal routing' },
+  { label: 'Audit Trail', to: '/audit-trail', icon: History, keywords: 'audit jejak log sistem' },
+  { label: 'Delegasi Persetujuan', to: '/delegasi', icon: UserCheck, keywords: 'delegasi wewenang pengganti' },
+  { label: 'Tata Kelola Aturan', to: '/governance', icon: Shield, keywords: 'governance maker checker aturan' },
   { label: 'Bantuan', to: '/bantuan', icon: HelpCircle, keywords: 'faq panduan cara' },
   { label: 'Dokumentasi', to: '/dokumentasi', icon: BookOpen, keywords: 'arsitektur aturan peran' },
 ];

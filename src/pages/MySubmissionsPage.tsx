@@ -125,7 +125,7 @@ export function MySubmissionsPage() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari nomor pengajuan, judul, jenis, atau unit..."
+                placeholder="Cari nomor, judul, atau unit..."
                 aria-label="Cari daftar pengajuan"
                 className="glass-input w-full h-10 pl-10 pr-4 rounded-xl text-sm text-[#25354C] placeholder:text-ink-subtle"
               />

@@ -210,7 +210,7 @@ export function RouteSimulatorPage() {
                 </span>
               </div>
 
-              <div className="rounded-3xl bg-linear-to-br from-[#F4F9FF] via-white/90 to-[#F3F0FF] border border-powder p-6">
+              <div className="rounded-3xl glass-subtle p-4 sm:p-5">
                 <ApprovalFlowStepper steps={result.steps} />
               </div>
 

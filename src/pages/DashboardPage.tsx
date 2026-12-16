@@ -317,7 +317,7 @@ export function DashboardPage() {
                             {sub.submissionNumber}
                           </Link>
                         </td>
-                        <td className="py-3 px-3 min-w-45">
+                        <td className="py-3 px-3 min-w-36">
                           <Link
                             to={`/pengajuan/${sub.id}`}
                             className="font-semibold text-xs sm:text-sm text-[#25354C] group-hover:text-primary-deep line-clamp-1"

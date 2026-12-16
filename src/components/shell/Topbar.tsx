@@ -107,15 +107,15 @@ export function Topbar() {
         <button
           type="button"
           onClick={() => setSearchModalOpen(true)}
-          className="group flex items-center justify-center sm:justify-between gap-2 sm:gap-3 w-8.5 sm:w-auto sm:flex-1 min-w-0 sm:max-w-md h-8.5 sm:h-10 px-0 sm:px-3.5 rounded-xl glass-subtle hover:border-primary text-left transition-all duration-150 cursor-pointer overflow-hidden shrink-0 sm:shrink"
+          className="group flex items-center justify-center lg:justify-between gap-2 lg:gap-3 w-9 lg:w-auto lg:flex-1 min-w-0 lg:max-w-md h-9 sm:h-10 px-0 lg:px-3.5 rounded-xl glass-subtle hover:border-primary text-left transition-all duration-150 cursor-pointer overflow-hidden shrink-0 lg:shrink"
           aria-label="Cari pengajuan, nomor, atau pemohon (Ctrl+K)"
         >
-          <span className="flex items-center justify-center sm:justify-start gap-2 min-w-0 sm:flex-1 overflow-hidden">
+          <span className="flex items-center justify-center lg:justify-start gap-2 min-w-0 lg:flex-1 overflow-hidden">
             <Search
               className="w-4 h-4 text-[#7892B0] group-hover:text-primary-strong shrink-0 transition-colors"
               aria-hidden="true"
             />
-            <span className="text-sm text-[#7E8FA5] truncate hidden sm:inline xl:hidden">
+            <span className="text-sm text-[#7E8FA5] truncate hidden lg:inline xl:hidden">
               Cari pengajuan...
             </span>
             <span className="text-sm text-[#7E8FA5] truncate hidden xl:inline">
@@ -153,7 +153,7 @@ export function Topbar() {
 
           <AnimatePresence>
             {notifOpen && (
-              <DropdownTransition className="absolute right-0 mt-2.5 w-80 sm:w-90 glass-floating rounded-2xl overflow-hidden z-40">
+              <DropdownTransition className="absolute right-0 mt-2.5 w-80 sm:w-90 glass-dropdown rounded-2xl overflow-hidden z-40">
                 <div className="flex items-center justify-between px-4 py-3 border-b border-powder/80">
                   <div>
                     <h3 className="font-display text-sm font-bold text-[#25354C]">Notifikasi</h3>
@@ -275,7 +275,7 @@ export function Topbar() {
 
           <AnimatePresence>
             {roleOpen && (
-              <DropdownTransition className="absolute right-0 mt-2.5 w-72.5 sm:w-80 glass-floating rounded-2xl overflow-hidden z-40">
+              <DropdownTransition className="absolute right-0 mt-2.5 w-72.5 sm:w-80 glass-dropdown rounded-2xl overflow-hidden z-40">
                 <div className="px-4 py-3 border-b border-powder/80 bg-linear-to-r from-[#F0F7FF]/90 to-[#F5F2FF]/80">
                   <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary-deep">
                     <Sparkles className="w-3.5 h-3.5" />
