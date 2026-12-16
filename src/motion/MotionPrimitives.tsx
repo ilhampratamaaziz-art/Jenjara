@@ -2,11 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import { InitialLoadContext, useInitialLoad } from './initialLoadContext';
+import { useIsDesktopMd } from '../core/theme/useIsDesktopMd';
 import {
   dropdownVariants,
   initialPageTransitionVariants,
   loadingVariants,
   modalContentVariants,
+  pageTransitionMobileVariants,
   pageTransitionReducedVariants,
   pageTransitionVariants,
   sidebarIndicatorTransition,
@@ -118,13 +120,16 @@ export function NavigationIndicator({
 export function PageTransition({ children, className = '', ...rest }: BaseMotionProps) {
   const prefersReduced = useReducedMotion();
   const isInitialLoad = useInitialLoad();
+  const isDesktopMd = useIsDesktopMd();
   const [useInitialEntrance] = useState(() => isInitialLoad);
 
   const variants = prefersReduced
     ? pageTransitionReducedVariants
     : useInitialEntrance
       ? initialPageTransitionVariants
-      : pageTransitionVariants;
+      : isDesktopMd
+        ? pageTransitionVariants
+        : pageTransitionMobileVariants;
 
   return (
     <motion.div

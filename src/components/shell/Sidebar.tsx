@@ -52,6 +52,20 @@ export function Sidebar() {
   const isDesktopMd = useIsDesktopMd();
   const isInitialReveal = useInitialLoad();
 
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    // Warm lazy route chunks while mobile drawer opens so navigation feels instant.
+    void import('../../pages/HelpPage');
+    void import('../../pages/MySubmissionsPage');
+    void import('../../pages/ApprovalInboxPage');
+    void import('../../pages/ApprovalHistoryPage');
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
   const inboxCount = React.useMemo(() => {
     if (activeUser.role === 'approver') {
       return submissions.filter((sub) => canApproverActOnSubmission(sub, activeUser)).length;
@@ -180,9 +194,15 @@ export function Sidebar() {
                   : 'text-[#4A5A71] hover:text-[#25354C] hover:bg-white/55'
               }`}
             >
-              {active && (
-                <NavigationIndicator layoutId={`jenjara-sidebar-active-${layoutIdSuffix}`} />
-              )}
+              {active &&
+                (layoutIdSuffix === 'mobile' ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-2xl bg-linear-to-r from-primary-strong/95 via-primary/95 to-accent/95 shadow-[0_10px_26px_-6px_rgba(14,165,233,0.52),inset_0_1px_0_rgba(255,255,255,0.48)] border border-white/35"
+                  />
+                ) : (
+                  <NavigationIndicator layoutId={`jenjara-sidebar-active-${layoutIdSuffix}`} />
+                ))}
               <span className="relative z-10 shrink-0 flex items-center justify-center">
                 <Icon
                   className={`w-4.75 h-4.75 transition-colors duration-200 ${
@@ -363,28 +383,35 @@ export function Sidebar() {
           )}
         </div>
 
-        {/* Navigation Links (isolated LayoutGroup keeps active indicator motion independent of page transitions) */}
-        <LayoutGroup id={`jenjara-nav-group-${layoutSuffix}`}>
-          <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-1.5 space-y-3.5">
-            {renderNavList(primaryItems, layoutSuffix, isCollapsedView)}
-            <div className="border-t border-white/70 pt-3">
-              <AnimatePresence initial={false}>
-                {!isCollapsedView && (
-                  <motion.div
-                    initial={prefersReduced ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.16 }}
-                    className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7A8DA4] whitespace-nowrap"
-                  >
-                    Panduan
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              {renderNavList(supportItems, layoutSuffix, isCollapsedView)}
-            </div>
-          </nav>
-        </LayoutGroup>
+        {/* Navigation Links (Desktop uses LayoutGroup for layoutId indicator; Mobile skips LayoutGroup to avoid measureScroll reflow) */}
+        {(() => {
+          const navEl = (
+            <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-1.5 space-y-3.5">
+              {renderNavList(primaryItems, layoutSuffix, isCollapsedView)}
+              <div className="border-t border-white/70 pt-3">
+                <AnimatePresence initial={false}>
+                  {!isCollapsedView && (
+                    <motion.div
+                      initial={prefersReduced ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.16 }}
+                      className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7A8DA4] whitespace-nowrap"
+                    >
+                      Panduan
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                {renderNavList(supportItems, layoutSuffix, isCollapsedView)}
+              </div>
+            </nav>
+          );
+          return layoutSuffix === 'mobile' ? (
+            navEl
+          ) : (
+            <LayoutGroup id={`jenjara-nav-group-${layoutSuffix}`}>{navEl}</LayoutGroup>
+          );
+        })()}
 
         {/* Bottom Glass Promo Card (compact so all nav items including Dokumentasi fit above fold) */}
         <div className="p-3 pt-1.5">
@@ -493,16 +520,16 @@ export function Sidebar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.16 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-ink/22 backdrop-blur-[5px]"
+              className="fixed inset-0 bg-ink/38"
               aria-hidden="true"
             />
             <motion.aside
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
-              transition={{ duration: 0.26, ease: MOTION_EASE }}
+              transition={{ duration: 0.2, ease: MOTION_EASE }}
               className="relative z-10 w-70 max-w-[85vw] h-full p-3"
               aria-label="Menu navigasi seluler"
             >

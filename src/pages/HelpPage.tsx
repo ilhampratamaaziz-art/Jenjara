@@ -9,7 +9,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { SubmissionStatus } from '../core/types';
-import { PageTransition, StaggerContainer, StaggerItem } from '../motion';
+import { PageTransition } from '../motion';
 import { LinkButton } from '../components/ui/Button';
 import { GlassCard } from '../components/ui/GlassCard';
 import { StatusBadge } from '../components/ui/StatusBadge';
@@ -76,7 +76,7 @@ export function HelpPage() {
   return (
     <PageTransition className="space-y-6">
       {/* 1. Heading */}
-      <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
             Bantuan & Panduan
@@ -88,10 +88,10 @@ export function HelpPage() {
         <LinkButton to="/dokumentasi" variant="secondary">
           Lihat Dokumentasi Teknis
         </LinkButton>
-      </StaggerItem>
+      </div>
 
       {/* 2. Quick Action Cards */}
-      <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-4" staggerDelay={0.07}>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
           {
             title: 'Coba Buat Pengajuan',
@@ -117,7 +117,7 @@ export function HelpPage() {
         ].map((card) => {
           const Icon = card.icon;
           return (
-            <StaggerItem key={card.title}>
+            <div key={card.title}>
               <Link to={card.to} className="block h-full">
                 <GlassCard
                   variant="elevated"
@@ -131,14 +131,14 @@ export function HelpPage() {
                   <p className="text-xs text-ink-muted leading-relaxed">{card.desc}</p>
                 </GlassCard>
               </Link>
-            </StaggerItem>
+            </div>
           );
         })}
-      </StaggerContainer>
+      </div>
 
       {/* 3. Accordion Guides + Status Legend */}
-      <StaggerContainer className="grid grid-cols-1 lg:grid-cols-12 gap-5" staggerDelay={0.08}>
-        <StaggerItem className="lg:col-span-7 space-y-3">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 space-y-3">
           <h2 className="font-display text-lg font-bold text-[#25354C]">Panduan Langkah demi Langkah</h2>
           {GUIDE_ITEMS.map((item) => {
             const expanded = openId === item.id;
@@ -179,10 +179,10 @@ export function HelpPage() {
               </GlassCard>
             );
           })}
-        </StaggerItem>
+        </div>
 
         {/* Status Explanations */}
-        <StaggerItem className="lg:col-span-5 space-y-3">
+        <div className="lg:col-span-5 space-y-3">
           <h2 className="font-display text-lg font-bold text-[#25354C]">Penjelasan Status Dokumen</h2>
           <GlassCard variant="elevated" padding="md" className="space-y-3.5">
             {STATUS_EXPLANATIONS.map((item) => (
@@ -203,8 +203,8 @@ export function HelpPage() {
               </span>
             </div>
           </GlassCard>
-        </StaggerItem>
-      </StaggerContainer>
+        </div>
+      </div>
     </PageTransition>
   );
 }

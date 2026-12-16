@@ -136,6 +136,28 @@ export const pageTransitionVariants: Variants = {
   },
 };
 
+export const pageTransitionMobileVariants: Variants = {
+  initial: {
+    opacity: 0,
+    y: 4,
+  },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.14,
+      ease: MOTION_EASE,
+    },
+  },
+  exit: {
+    opacity: 0,
+    transition: {
+      duration: 0.08,
+      ease: MOTION_EXIT_EASE,
+    },
+  },
+};
+
 export const pageTransitionReducedVariants: Variants = {
   initial: { opacity: 0 },
   animate: {
