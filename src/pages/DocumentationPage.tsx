@@ -11,7 +11,7 @@ import {
   ROLE_PERMISSION_SPECS,
   type PermissionKey,
 } from '../core/accessControl';
-import { canUseDemoRoleSwitcher, isDemoMode, resolveAuthRuntimeConfig } from '../core/authConfig';
+import { resolveAppMode } from '../core/appMode';
 import { formatRupiah } from '../core/formatters';
 import { ROLE_DEFINITIONS } from '../core/seedData';
 import { PageTransition, StaggerContainer, StaggerItem } from '../motion';
@@ -21,9 +21,15 @@ import { GlassCard } from '../components/ui/GlassCard';
 
 export function DocumentationPage() {
   const rules = useWorkspaceStore((s) => s.rules);
-  const authConfig = resolveAuthRuntimeConfig();
-  const demoActive = isDemoMode();
-  const demoSwitcherActive = canUseDemoRoleSwitcher();
+  const appMode = resolveAppMode();
+  const activeModeLabel =
+    appMode.mode === 'production'
+      ? 'production'
+      : appMode.mode === 'production_misconfigured'
+        ? 'production (konfigurasi belum lengkap)'
+        : 'demo';
+  const demoSwitcherActive = appMode.mode === 'demo';
+  const supabaseConfigured = appMode.mode === 'production';
 
   const matrixRows: Array<{ key: PermissionKey; label: string }> = [
     { key: 'submission:create', label: 'Buat pengajuan' },
@@ -210,10 +216,10 @@ export function DocumentationPage() {
               <p className="text-xs text-ink-muted mt-0.5">
                 Mode aktif saat ini:{' '}
                 <strong className="text-primary-deep uppercase">
-                  {demoActive ? 'demo' : authConfig.mode}
+                  {activeModeLabel}
                 </strong>{' '}
                 (Role Switcher {demoSwitcherActive ? 'aktif untuk demo' : 'dinonaktifkan'};
-                koneksi Supabase {authConfig.supabaseConfigured ? 'terkonfigurasi' : 'belum dikonfigurasi'}).
+                koneksi Supabase {supabaseConfigured ? 'terkonfigurasi' : 'belum dikonfigurasi'}).
                 Peran Juri/Pengunjung hanya berlaku di Demo Mode (read-only).
               </p>
             </div>

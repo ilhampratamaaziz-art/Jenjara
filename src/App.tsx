@@ -30,14 +30,6 @@ function WorkspaceFallback() {
 
 export function App() {
   const appMode = resolveAppMode();
-  const [demoOverride, setDemoOverride] = useState<boolean>(() => {
-    try {
-      if (typeof window === 'undefined') return false;
-      return window.sessionStorage.getItem(DEMO_ENTRY_SESSION_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
   const [introSeen, setIntroSeen] = useState<boolean>(() => readIntroSeenFlag());
   const [freshIntroEntry, setFreshIntroEntry] = useState<boolean>(false);
 
@@ -54,13 +46,12 @@ export function App() {
   }, [introSeen, appMode.mode]);
 
   const handlePrefetchWorkspace = useCallback(() => {
-    const isDemoTarget = appMode.mode === 'demo' || demoOverride;
-    if (isDemoTarget) {
+    if (appMode.mode === 'demo') {
       void import('./DemoWorkspace');
     } else if (appMode.mode === 'production') {
       void import('./ProductionApp');
     }
-  }, [appMode.mode, demoOverride]);
+  }, [appMode.mode]);
 
   const handleEnterDemo = useCallback(async () => {
     const { useWorkspaceStore } = await import('./store/useWorkspaceStore');
@@ -78,7 +69,6 @@ export function App() {
     }
     setFreshIntroEntry(true);
     setIntroSeen(true);
-    setDemoOverride(true);
   }, []);
 
   const handleEnterProductionIntro = useCallback(() => {
@@ -89,7 +79,7 @@ export function App() {
 
   const renderWorkspace = () => {
     if (!introSeen) {
-      const isDemoTarget = appMode.mode === 'demo' || demoOverride;
+      const isDemoTarget = appMode.mode === 'demo';
       return (
         <FirstEntryIntro
           onInitializeAndEnter={isDemoTarget ? handleEnterDemo : handleEnterProductionIntro}
@@ -98,7 +88,7 @@ export function App() {
       );
     }
 
-    if (appMode.mode === 'production_misconfigured' && !demoOverride) {
+    if (appMode.mode === 'production_misconfigured') {
       return (
         <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
           <div className="w-full max-w-lg">
@@ -121,12 +111,12 @@ export function App() {
       );
     }
 
-    if (appMode.mode === 'production' && !demoOverride) {
+    if (appMode.mode === 'production') {
       return (
         <BrowserRouter>
           <InitialLoadProvider forceReveal={freshIntroEntry}>
             <Suspense fallback={<WorkspaceFallback />}>
-              <LazyProductionApp onTryDemo={handleEnterDemo} />
+              <LazyProductionApp />
             </Suspense>
           </InitialLoadProvider>
         </BrowserRouter>

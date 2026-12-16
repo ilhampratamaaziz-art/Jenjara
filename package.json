@@ -4,6 +4,9 @@
   "version": "2.0.0",
   "description": "JENJARA — Intelligent Approval Workspace (Bright Premium Glassmorphism)",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "dev:demo": "vite --mode demo",
