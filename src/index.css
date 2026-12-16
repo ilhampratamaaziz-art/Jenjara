@@ -730,9 +730,35 @@ html[data-theme="light"] .text-\[\#5B7290\] {
   color: #243E5C;
 }
 
+html[data-theme="light"] main > div > div:first-child:not(.glass-card-elevated):has(h1) {
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 1rem;
+  padding: 0.9rem 1.25rem;
+  box-shadow: 0 8px 24px -14px rgba(11, 59, 96, 0.16);
+}
+
+html[data-theme="dark"] main > div > div:first-child:not(.glass-card-elevated):has(h1) {
+  background: rgba(6, 17, 36, 0.54);
+  border: 1px solid rgba(125, 211, 252, 0.16);
+  border-radius: 1rem;
+  padding: 0.9rem 1.25rem;
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="light"] .glass-card-elevated table {
+  background: rgba(255, 255, 255, 0.28);
+}
+
 html[data-theme="light"] main h1,
 html[data-theme="light"] main h2 {
   text-shadow: 0 1px 10px rgba(255, 255, 255, 0.72);
+}
+
+html[data-theme="dark"] main h1,
+html[data-theme="dark"] main h1 + p,
+html[data-theme="dark"] main div + p.text-ink-muted {
+  text-shadow: 0 2px 12px rgba(4, 12, 26, 0.88);
 }
 
 html[data-theme="light"] main h1 + p,
@@ -978,6 +1004,20 @@ html[data-theme="dark"] select option {
 }
 
 /* Respect prefers-reduced-motion globally */
+@media (max-width: 767px) {
+  :root {
+    --glass-blur-sm: 4px;
+    --glass-blur-md: 6px;
+    --glass-blur-bar: 8px;
+    --glass-blur-lg: 10px;
+    --glass-saturate: 135%;
+  }
+
+  .jenjara-city-lights.is-active {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -279,7 +279,7 @@ export function MySubmissionsPage() {
         ) : (
           <GlassCard variant="elevated" padding="none" className="overflow-hidden">
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-[#F4F9FF]/80 border-b border-[#E1EEFC] text-[11px] font-bold uppercase tracking-wider text-[#6F829B]">
@@ -373,8 +373,8 @@ export function MySubmissionsPage() {
               </table>
             </div>
 
-            {/* Mobile Responsive Card List */}
-            <div className="md:hidden divide-y divide-[#EBF3FC]">
+            {/* Mobile & Tablet Responsive Card List */}
+            <div className="lg:hidden divide-y divide-[#EBF3FC]">
               {filtered.map((sub) => {
                 const currentStep = getCurrentApproverStep(sub);
                 return (

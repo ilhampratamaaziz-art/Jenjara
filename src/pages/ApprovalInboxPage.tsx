@@ -161,7 +161,7 @@ export function ApprovalInboxPage() {
             </div>
 
             {demoSwitcherEnabled && (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap xl:flex-nowrap items-center gap-1.5 xl:shrink-0">
                 {approverPersonas.map((p) => {
                   const isSelected = activeUser.id === p.id;
                   const countForLevel = submissions.filter((s) =>
@@ -172,7 +172,7 @@ export function ApprovalInboxPage() {
                       key={p.id}
                       type="button"
                       onClick={() => setActivePersona(p.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow] duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
                         isSelected
                           ? 'bg-linear-to-r from-[#509FEB] to-primary text-white border-white/40 shadow-xs'
                           : 'bg-white/80 text-ink border-[#D6E6F9] hover:border-primary'
@@ -199,8 +199,8 @@ export function ApprovalInboxPage() {
       {/* 3. Tabs + Search */}
       <StaggerItem>
         <GlassCard variant="elevated" padding="sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="Filter antrean persetujuan">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 flex-wrap xl:flex-nowrap" role="tablist" aria-label="Filter antrean persetujuan">
               {[
                 {
                   id: 'waiting' as InboxTab,
@@ -222,7 +222,7 @@ export function ApprovalInboxPage() {
                     aria-selected={active}
                     type="button"
                     onClick={() => setTab(t.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 cursor-pointer ${
                       active
                         ? 'bg-powder text-[#2166B3] shadow-2xs'
                         : 'text-ink-muted hover:bg-[#F3F8FF] hover:text-[#25354C]'
@@ -234,8 +234,8 @@ export function ApprovalInboxPage() {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative w-full sm:w-64 lg:w-72">
+            <div className="flex flex-wrap xl:flex-nowrap items-center gap-2">
+              <div className="relative w-full sm:w-52 xl:w-56">
                 <Search
                   className="w-4 h-4 text-[#7892B0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"

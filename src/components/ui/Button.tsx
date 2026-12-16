@@ -22,7 +22,7 @@ interface LinkButtonProps extends LinkProps {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-linear-to-r from-primary to-secondary text-white shadow-[0_8px_22px_-6px_rgba(14,165,233,0.55)] hover:from-primary-strong hover:to-cyan-600 border border-white/40',
+    'bg-linear-to-r from-sky-600 to-cyan-600 text-white shadow-[0_8px_22px_-6px_rgba(2,132,199,0.52)] hover:from-sky-700 hover:to-cyan-700 border border-white/40',
   secondary:
     'bg-white/80 text-ink border border-sky-200 hover:bg-white hover:border-primary shadow-[0_4px_14px_-6px_rgba(14,165,233,0.20)]',
   soft:
@@ -42,7 +42,7 @@ const sizeStyles: Record<ButtonSize, string> = {
 };
 
 const baseStyle =
-  'inline-flex items-center justify-center font-semibold leading-snug text-center tracking-[-0.01em] max-w-full transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-55 disabled:pointer-events-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1';
+  'inline-flex items-center justify-center font-semibold leading-snug text-center tracking-[-0.01em] max-w-full transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] disabled:opacity-55 disabled:pointer-events-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1';
 
 export function Button({
   variant = 'primary',
