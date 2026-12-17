@@ -1,5 +1,6 @@
 import type { Database } from '../types/database.types';
 import type { ProfileRecord, RoleAssignmentRecord, UnitRecord } from '../core/auth/auth.types';
+import { getOrLoadReference } from '../core/referenceCache';
 import {
   PROFILE_SELF_COLUMNS,
   ROLE_ASSIGNMENT_COLUMNS,
@@ -155,16 +156,18 @@ export async function getActiveRoleAssignments(
 export async function getUnits(client: TypedSupabaseClient | null): Promise<UnitRecord[]> {
   const sb = requireSupabaseClient(client);
 
-  const { data, error } = await sb
-    .from('units')
-    .select(UNIT_COLUMNS)
-    .eq('is_active', true)
-    .order('name', { ascending: true });
+  return getOrLoadReference(sb, 'units:active', async () => {
+    const { data, error } = await sb
+      .from('units')
+      .select(UNIT_COLUMNS)
+      .eq('is_active', true)
+      .order('name', { ascending: true });
 
-  if (error) {
-    throw normalizePostgrestError(error, 'Gagal memuat daftar unit.');
-  }
-  return (data ?? []).map(mapUnit);
+    if (error) {
+      throw normalizePostgrestError(error, 'Gagal memuat daftar unit.');
+    }
+    return (data ?? []).map(mapUnit);
+  });
 }
 
 export async function getUnitById(

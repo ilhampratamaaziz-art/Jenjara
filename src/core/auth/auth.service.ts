@@ -69,6 +69,13 @@ export function mapAuthError(rawError: unknown, fallbackCode: AuthError['code'] 
         ? (rawError as { message: string }).message.toLowerCase()
         : '';
 
+  if (message.includes('failed to fetch') || message.includes('networkerror') || message.includes('network request failed')) {
+    return {
+      code: fallbackCode,
+      message: 'Tidak dapat terhubung ke server autentikasi. Periksa koneksi jaringan atau konfigurasi Supabase Anda.',
+    };
+  }
+
   if (message.includes('invalid login credentials') || message.includes('invalid credentials')) {
     return {
       code: 'INVALID_CREDENTIALS',

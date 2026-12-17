@@ -1,4 +1,5 @@
 import type { Database, Json } from '../types/database.types';
+import { getOrLoadReference, invalidateReferenceCache } from '../core/referenceCache';
 import {
   assertNonEmptyText,
   assertValidUuid,
@@ -129,23 +130,76 @@ function mapRuleChangeRequest(
 
 /**
  * Fetches official active non-demo approval rules (`is_active = true`, `is_demo_assumption = false`).
+ * Cached per-client for 5 minutes; automatically invalidated when a rule change is approved.
  */
 export async function listPublishedApprovalRules(
   client: TypedSupabaseClient | null,
 ): Promise<ApprovalRuleRecord[]> {
   const sb = requireSupabaseClient(client);
 
+  return getOrLoadReference(sb, 'rules:published', async () => {
+    const { data, error } = await sb
+      .from('approval_rules')
+      .select(APPROVAL_RULE_COLUMNS)
+      .eq('is_active', true)
+      .eq('is_demo_assumption', false)
+      .order('min_amount', { ascending: true });
+
+    if (error) {
+      throw normalizePostgrestError(error, 'Gagal memuat aturan persetujuan resmi.');
+    }
+    return (data ?? []).map(mapRule);
+  });
+}
+
+/**
+ * Batched step loader eliminating N+1 queries across multiple rules.
+ */
+export async function listApprovalRuleStepsByRuleIds(
+  client: TypedSupabaseClient | null,
+  ruleIds: string[],
+): Promise<Record<string, ApprovalRuleStepRecord[]>> {
+  const sb = requireSupabaseClient(client);
+  if (ruleIds.length === 0) return {};
+
+  const validIds = Array.from(new Set(ruleIds.map((id) => assertValidUuid(id, 'Rule ID'))));
   const { data, error } = await sb
-    .from('approval_rules')
-    .select(APPROVAL_RULE_COLUMNS)
-    .eq('is_active', true)
-    .eq('is_demo_assumption', false)
-    .order('min_amount', { ascending: true });
+    .from('approval_rule_steps')
+    .select(APPROVAL_RULE_STEP_COLUMNS)
+    .in('rule_id', validIds)
+    .order('step_order', { ascending: true });
 
   if (error) {
-    throw normalizePostgrestError(error, 'Gagal memuat aturan persetujuan resmi.');
+    throw normalizePostgrestError(error, 'Gagal memuat tahapan aturan persetujuan.');
   }
-  return (data ?? []).map(mapRule);
+
+  const grouped: Record<string, ApprovalRuleStepRecord[]> = {};
+  for (const row of data ?? []) {
+    const mapped = mapRuleStep(row);
+    if (!grouped[mapped.ruleId]) {
+      grouped[mapped.ruleId] = [];
+    }
+    grouped[mapped.ruleId].push(mapped);
+  }
+  return grouped;
+}
+
+export async function listPublishedApprovalRulesWithSteps(
+  client: TypedSupabaseClient | null,
+): Promise<Array<ApprovalRuleRecord & { steps: ApprovalRuleStepRecord[] }>> {
+  const sb = requireSupabaseClient(client);
+
+  return getOrLoadReference(sb, 'rules:published_with_steps', async () => {
+    const rules = await listPublishedApprovalRules(sb);
+    const stepsMap = await listApprovalRuleStepsByRuleIds(
+      sb,
+      rules.map((r) => r.id),
+    );
+    return rules.map((r) => ({
+      ...r,
+      steps: stepsMap[r.id] ?? [],
+    }));
+  });
 }
 
 export async function listApprovalRuleSteps(
@@ -250,5 +304,6 @@ export async function decideRuleChangeRequest(
   if (error) {
     throw normalizePostgrestError(error, 'Gagal memproses keputusan perubahan aturan.');
   }
+  invalidateReferenceCache(sb, 'rules:');
   return data;
 }
