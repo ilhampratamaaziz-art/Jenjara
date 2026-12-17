@@ -75,14 +75,18 @@ export function AnimatedCounter({
       return;
     }
 
-    const startTime = performance.now();
+    let startTime: number | null = null;
 
     const step = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / durationMs);
+      if (startTime === null) {
+        startTime = now;
+      }
+      const elapsed = Math.max(0, now - startTime);
+      const progress = Math.min(1, Math.max(0, elapsed / durationMs));
       // Smooth cubic ease-out (subtle, calm deceleration, no bounce)
       const eased = 1 - Math.pow(1 - progress, 3);
-      const next = from + (value - from) * eased;
+      const rawNext = from + (value - from) * eased;
+      const next = Object.is(rawNext, -0) ? 0 : rawNext;
       currentValueRef.current = next;
       node.textContent = formatRef.current(next);
 

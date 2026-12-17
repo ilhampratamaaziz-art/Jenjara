@@ -48,6 +48,10 @@ describe('AnimatedCounter', () => {
     expect(visual).toHaveAttribute('aria-hidden', 'true');
     expect(visual.textContent).toBe('0%');
 
+    // First animation frame anchors start time at t=0
+    flushToTime(0);
+    expect(visual.textContent).toBe('0%');
+
     // Midpoint (400ms / 800ms -> eased > 50% due to cubic ease-out)
     flushToTime(400);
     expect(visual.textContent).not.toBe('0%');
@@ -61,6 +65,7 @@ describe('AnimatedCounter', () => {
   it('does not restart animation on unrelated re-renders when value is unchanged', () => {
     const rafSpy = vi.mocked(window.requestAnimationFrame);
     const { rerender } = render(<AnimatedCounter value={42} durationMs={500} />);
+    flushToTime(0);
     flushToTime(500);
 
     const callsAfterComplete = rafSpy.mock.calls.length;
@@ -70,6 +75,7 @@ describe('AnimatedCounter', () => {
 
   it('animates smoothly to updated value when stats change (e.g. after approval/rejection)', () => {
     const { container, rerender } = render(<AnimatedCounter value={10} durationMs={600} />);
+    flushToTime(0);
     flushToTime(600);
     const visual = container.querySelector('[aria-hidden="true"]') as HTMLElement;
     const srOnly = container.querySelector('.sr-only') as HTMLElement;
@@ -78,8 +84,27 @@ describe('AnimatedCounter', () => {
 
     rerender(<AnimatedCounter value={11} durationMs={600} />);
     expect(srOnly.textContent).toBe('11');
+    flushToTime(600);
     flushToTime(1200);
     expect(visual.textContent).toBe('11');
+  });
+
+  it('never renders negative values when rAF timestamp precedes performance.now()', () => {
+    nowMs = 1000;
+    const { container } = render(<AnimatedCounter value={12} durationMs={820} />);
+    const visual = container.querySelector('[aria-hidden="true"]') as HTMLElement;
+
+    // Simulate Chrome vsync callback timestamp earlier than mount performance.now()
+    const firstPending = [...rafCallbacks];
+    rafCallbacks = [];
+    for (const cb of firstPending) {
+      cb(880);
+    }
+    expect(visual.textContent).toBe('0');
+    expect(visual.textContent).not.toContain('-');
+
+    flushToTime(1700);
+    expect(visual.textContent).toBe('12');
   });
 
   it('renders final value immediately with zero rAF when prefers-reduced-motion is enabled', () => {
