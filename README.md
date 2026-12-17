@@ -1,56 +1,43 @@
-# JENJARA — Intelligent Approval Workspace
+# JENJARA — Sistem Persetujuan Organisasi
 
-**Bright Premium Glassmorphism | Global Motion System | Full Interactive Application**  
-Versi `2.0.0` • Target: **AXIS 2026 Competition** • Bahasa Indonesia
+**Dark Luxury Gold — Soft Executive | Enterprise Multi-Tier Approval & Governance**
+Bahasa Indonesia
 
 ---
 
 ## Ringkasan Produk
 
-**JENJARA** adalah aplikasi web pengelolaan pengajuan dan persetujuan dokumen secara berjenjang. Sistem mengubah proses administrasi manual menjadi workflow digital yang terstruktur, otomatis, transparan, dan akuntabel.
+**JENJARA** adalah aplikasi untuk mengelola pengajuan, proses persetujuan bertingkat, delegasi wewenang, dan riwayat aktivitas organisasi dalam satu sistem terintegrasi.
 
 ### Fitur Utama
-- **Dashboard Analitik Aktual**: Menampilkan statistik *Total Pengajuan*, *Dalam Proses*, *Disetujui*, dan *Ditolak* yang dihitung langsung dari data real-time, lengkap dengan *Simulasi Jalur Persetujuan*, *Pengajuan Terbaru*, dan *Aktivitas Terbaru*.
-- **Pengajuan Saya**: Pencarian, filter 6 status (`Draft`, `Pending`, `In Review`, `Approved`, `Rejected`, `Cancelled`), cakupan unit, dan tampilan tabel responsif (berubah menjadi daftar kartu pada layar seluler).
-- **Buat Pengajuan (3 Tahap)**: Panduan langkah `Isi Formulir → Konfirmasi → Selesai`, validasi menyeluruh, unggah metadata lampiran opsional, simpan draf, serta pratinjau **Jalur Persetujuan (Otomatis)** secara real-time.
-- **Approval Inbox & Detail Approval**: Antrean persetujuan berbasis giliran jenjang (`Kepala Unit`, `Manajer`, `Direktur`), aksi *Setujui* dan *Tolak* (wajib alasan minimal 5 karakter), pencegahan persetujuan ganda & lompatan tahap, serta panel keputusan interaktif.
-- **Detail Pengajuan & Audit Timeline**: Visualisasi stepper jalur persetujuan, status setiap tahap, catatan penyetuju, pembatalan pengajuan, dan jejak audit kronologis.
-- **Riwayat Persetujuan**: Rekap seluruh keputusan dan perubahan status lengkap dengan filter status hasil, filter aktor, dan pencarian.
-- **Simulator Jalur**: Eksplorasi nominal pengajuan dengan input angka, slider interaktif, dan tombol uji cepat tanpa memodifikasi data pengajuan asli.
-- **Bantuan & Dokumentasi**: Panduan interaktif langkah demi langkah, legenda status, dokumentasi arsitektur, tabel aturan persetujuan, dan matriks peran.
-- **Global Search (`Ctrl+K`) & Notifikasi**: Pencarian cepat lintas pengajuan & halaman, popover notifikasi, pengaturan tampilan, dan tombol **Reset Data Demo**.
+- **Dashboard Analitik Aktual**: Menampilkan statistik *Total Pengajuan*, *Menunggu Persetujuan*, *Disetujui*, dan *Ditolak* yang dihitung langsung dari data aktual, dilengkapi grafik *Tren Pengajuan (6 Bulan Terakhir)*, donut *Distribusi Status*, *Alur Persetujuan Bertingkat*, *Pengajuan Terbaru*, dan *Aktivitas Terbaru*.
+- **Pengajuan Saya**: Pencarian, filter 6 status (`Draft`, `Pending`, `In Review`, `Approved`, `Rejected`, `Cancelled`), cakupan unit, dan tampilan tabel responsif.
+- **Buat Pengajuan (3 Tahap)**: Alur `Isi Formulir → Konfirmasi → Selesai`, validasi input, lampiran dokumen, simpan draf, serta pratinjau jalur persetujuan otomatis secara real-time.
+- **Approval Inbox & Detail Approval**: Antrean persetujuan berbasis giliran jenjang (`Kepala Unit`, `Manajer`, `Direktur`), aksi *Setujui* dan *Tolak* (wajib alasan minimal 5 karakter), pencegahan persetujuan ganda & lompatan tahap, serta panel keputusan.
+- **Delegasi Wewenang & Tata Kelola (Maker-Checker)**: Pelimpahan wewenang berbatas waktu dan peninjauan perubahan kebijakan dengan pemisahan peran *Maker* dan *Checker*.
+- **Detail Pengajuan, Riwayat Persetujuan & Audit Trail**: Stepper jalur persetujuan, status setiap tahap, pembatalan draf/pending, serta log audit kronologis.
+- **Simulator Jalur**: Simulasi rute persetujuan berdasarkan nominal pengajuan tanpa mengubah data aktif.
+- **Global Search (`Ctrl+K`), Notifikasi & Pengaturan**: Pencarian cepat lintas pengajuan dan halaman, popover notifikasi, serta pengelolaan preferensi workspace lokal.
 
 ---
 
-## Sistem Desain — Bright Premium Glassmorphism
+## Sistem Desain — Dark Luxury Gold (Soft Executive)
 
-JENJARA dirancang dengan estetika **Bright Premium Glassmorphism**: cerah, bersih, berlapis, dan tetap mengutamakan keterbacaan (*readability*).
+JENJARA menggunakan satu tema gelap permanen **Dark Luxury Gold — Soft Executive**:
 
 | Token | Nilai | Penggunaan |
 |---|---|---|
-| Background | `#F8FAFC` | Latar utama dengan bias pastel lembut |
-| Surface | `#FFFFFF` | Permukaan frosted glass berlapis |
-| Primary | `#78BDF5` | Aksi utama & aksen navigasi |
-| Secondary | `#B9AEFF` | Aksen pendukung |
-| Powder Blue | `#DCEEFF` | Permukaan aktif & sorotan lembut |
-| Lavender | `#E9E4FF` | Aksen sekunder |
-| Success | `#64CD94` | Status Disetujui |
-| Warning | `#F5D068` | Status Menunggu |
-| Danger | `#FF8A9A` | Status Ditolak |
-| Text Primary | `#344256` | Teks utama kontras tinggi |
-| Text Secondary | `#8B98A9` | Teks sekunder & metadata |
+| Background Canvas | `#101010` | Latar utama aplikasi |
+| Sidebar | `#171715` | Panel navigasi vertikal |
+| Surface / Card | `#1E1D1A` | Kartu dan panel konten |
+| Elevated / Hover | `#26241F` | Permukaan interaktif dan hover |
+| Primary Gold | `#C5A46D` | Aksi utama & aksen aktif |
+| Soft Gold | `#D6BD8A` | Sorotan teks & angka utama |
+| Text Primary | `#F0ECE3` | Teks utama kontras tinggi |
+| Text Secondary | `#A9A397` | Teks sekunder & metadata |
+| Border Soft | `#37332B` | Garis pemisah & border kartu |
 
 Tipografi menggunakan **Plus Jakarta Sans** (heading/display) dan **Inter** (body/UI).
-
----
-
-## Sistem Animasi Global (Global Motion System)
-
-Seluruh 10 halaman menggunakan sistem animasi terpusat di [`src/motion/`](src/motion/):
-1. **Sidebar Active Indicator (`NavigationIndicator`)**: Shared-layout animation (`layoutId`) yang berpindah mulus antar menu tanpa *unmount*.
-2. **Page-to-Page Transition (`PageTransition` + `AnimatePresence mode="wait"`)**: Halaman lama menjalankan *exit animation* terlebih dahulu sebelum halaman baru masuk, tanpa *flicker*, *blank screen*, atau *layout jump*.
-3. **Sequential Content Reveal (`StaggerContainer` & `StaggerItem`)**: Elemen halaman baru muncul bertahap sesuai hierarki informasi (judul → kontrol/KPI → konten utama → informasi pendukung).
-4. **Aksesibilitas**: Mendukung `prefers-reduced-motion` secara penuh melalui `<MotionConfig reducedMotion="user">` dan aturan CSS media query.
 
 ---
 
@@ -60,27 +47,27 @@ Seluruh 10 halaman menggunakan sistem animasi terpusat di [`src/motion/`](src/mo
 src/
 ├── core/
 │   ├── types.ts              # Model data bertipe penuh
+│   ├── accessControl.ts      # Matriks peran & otorisasi klien
+│   ├── appMode.ts            # Pemisahan eksplisit mode lokal vs produksi (fail-closed)
 │   ├── routingEngine.ts      # Modul terpusat aturan & eksekusi workflow persetujuan
-│   ├── seedData.ts           # Dataset demo awal (12 pengajuan, audit log, persona)
-│   ├── persistence.ts        # PersistenceAdapter berbasis LocalStorage (siap diganti backend)
-│   └── formatters.ts         # Format Rupiah, tanggal Indonesia, nomor pengajuan
+│   ├── referenceCache.ts     # Cache TTL per-client untuk data referensi statis
+│   ├── seedData.ts           # Data awal simulasi lokal & persona
+│   ├── persistence.ts        # PersistenceAdapter berbasis LocalStorage
+│   └── auth/                 # Integrasi Supabase Auth & context pengguna produksi
+├── services/                 # Layanan Supabase RPC & query terketik (Production Mode)
 ├── store/
-│   └── useWorkspaceStore.ts  # State management Zustand terintegrasi dengan core logic
-├── motion/
-│   ├── variants.ts           # Konfigurasi timing & varian animasi terpusat
-│   └── MotionPrimitives.tsx  # NavigationIndicator, PageTransition, Stagger, Modal, Dropdown, Toast
-├── components/
-│   ├── ui/                   # GlassCard, Button, StatusBadge, Modal, Toast, Stepper, BrandLogo
-│   └── shell/                # Persistent AppShell, Sidebar, Topbar, GlobalSearchModal, SettingsModal
-├── pages/                    # Seluruh 10 halaman aplikasi
-└── test/                     # Unit test routing engine, workflow, persistensi, dan navigasi
+│   └── useWorkspaceStore.ts  # State management Zustand
+├── motion/                   # Sistem animasi Framer Motion & dukungan prefers-reduced-motion
+├── components/               # Komponen UI, Intro, Dashboard & Shell
+├── pages/                    # Halaman aplikasi (mode simulasi lokal & pages/production/)
+└── test/                     # Unit & integration tests (Vitest + Testing Library)
 ```
 
 ---
 
-## Aturan Routing & Asumsi Demo
+## Aturan Jalur Persetujuan & Pemisahan Mode
 
-Konfigurasi batas nominal berikut merupakan **asumsi demonstrasi AXIS 2026** (bukan kebijakan organisasi baku) dan dapat diubah secara terpusat di `src/core/routingEngine.ts`:
+Konfigurasi standar di `src/core/routingEngine.ts`:
 
 | Nominal | Jalur Persetujuan |
 |---|---|
@@ -88,31 +75,24 @@ Konfigurasi batas nominal berikut merupakan **asumsi demonstrasi AXIS 2026** (bu
 | `Rp1.000.000 – < Rp5.000.000` | Kepala Unit → Manajer |
 | `≥ Rp5.000.000` | Kepala Unit → Manajer → Direktur |
 
-### Mode Peran Demonstrasi (Role Switcher)
-Gunakan **Role Switcher** di kanan atas Topbar untuk beralih peran kapan saja:
-- **Pemohon**: `Ilham Pratama`
-- **Penyetuju — Kepala Unit (Tingkat 1)**: `Dr. Andi Saputra`
-- **Penyetuju — Manajer (Tingkat 2)**: `Nadia Kusuma, M.M.`
-- **Penyetuju — Direktur (Tingkat 3)**: `Ir. Hendra Wijaya`
-- **Juri / Pengunjung**: `Dewi Kartika`
-
-> **Catatan Keamanan & Penyimpanan**: Role Switcher dan penyimpanan `LocalStorage` (`jenjara_workspace_state_v3`) ditujukan semata untuk demonstrasi prototipe lokal, bukan sistem autentikasi atau basis data multi-user produksi.
+- **Mode Simulasi Lokal (`VITE_AUTH_MODE` selain `production`):** Berjalan mandiri dengan penyimpanan `LocalStorage` dan fitur *Ganti Peran* untuk peninjauan alur kerja lintas peran (`Pemohon`, `Kepala Unit`, `Manajer`, `Direktur`, `Auditor / Peninjau`).
+- **Production Mode (`VITE_AUTH_MODE=production`):** Terhubung ke Supabase Auth, Row Level Security (RLS), dan PostgreSQL RPC (`jenjara_create_draft`, `jenjara_submit_submission`, `jenjara_decide_submission`, `jenjara_create_delegation`, `jenjara_decide_rule_change_request`) dengan pemeriksaan fail-closed apabila konfigurasi Supabase belum tersedia.
 
 ---
 
 ## Cara Menjalankan Proyek
 
 ### Prasyarat
-- Node.js `>= 18`
-- npm `>= 9`
+- Node.js `>= 22`
+- npm `>= 10`
 
 ### Perintah
 ```bash
 # Instal dependensi
 npm install
 
-# Jalankan server pengembangan
-npm run dev
+# Jalankan server pengembangan (mode simulasi lokal)
+npm run dev:demo
 
 # Cek tipe TypeScript
 npm run typecheck
@@ -120,11 +100,10 @@ npm run typecheck
 # Jalankan ESLint
 npm run lint
 
-# Jalankan seluruh automated test (Vitest)
-npm test
+# Jalankan seluruh unit & integration tests
+npx vitest run src/test --pool=forks --poolOptions.forks.maxForks=1
 
-# Build produksi
+# Build produksi (Mode Simulasi / Production)
+npm run build:demo
 npm run build
 ```
-
-Lihat laporan pengujian lengkap di [`TESTING_REPORT.md`](TESTING_REPORT.md).
