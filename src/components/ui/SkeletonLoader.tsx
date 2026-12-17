@@ -6,7 +6,7 @@ export function SkeletonLoader({ rows = 3 }: { rows?: number }) {
       {Array.from({ length: rows }, (_, i) => `skeleton-row-${i + 1}`).map((rowKey) => (
         <div
           key={rowKey}
-          className="h-14 rounded-2xl bg-linear-to-r from-[#EBF4FF]/80 via-white/90 to-[#EFEAFF]/80 animate-pulse border border-white/80"
+          className="h-14 rounded-2xl bg-linear-to-r from-surface via-[#28251F] to-surface animate-pulse border border-border-soft"
         />
       ))}
     </LoadingTransition>

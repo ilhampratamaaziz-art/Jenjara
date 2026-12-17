@@ -35,7 +35,7 @@ function StatusCard(props: {
           <div className="flex justify-center">
             <BrandLogo size="md" />
           </div>
-          <div className="w-14 h-14 rounded-2xl bg-[#FFF3F5] text-danger-deep flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-[#2A1717] border border-[#5C2B2A] text-danger-deep flex items-center justify-center mx-auto">
             {props.icon === 'warn' ? (
               <AlertTriangle className="w-7 h-7" aria-hidden="true" />
             ) : (
@@ -43,7 +43,7 @@ function StatusCard(props: {
             )}
           </div>
           <div className="space-y-1.5">
-            <h1 className="font-display text-lg sm:text-xl font-bold text-[#25354C]">
+            <h1 className="font-display text-lg sm:text-xl font-bold text-ink">
               {props.title}
             </h1>
             <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">{props.description}</p>

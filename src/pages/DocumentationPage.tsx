@@ -45,7 +45,7 @@ export function DocumentationPage() {
       {/* 1. Heading */}
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-medium text-ink leading-tight">
             Dokumentasi & Arsitektur
           </h1>
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -67,16 +67,15 @@ export function DocumentationPage() {
         <StaggerItem className="lg:col-span-7">
           <GlassCard variant="elevated" padding="lg" className="h-full space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-powder text-primary-deep flex items-center justify-center">
-                <Layers className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-lg bg-powder text-primary-deep flex items-center justify-center">
+                <Layers className="w-4 h-4" strokeWidth={1.75} />
               </div>
-              <h2 className="font-display text-lg font-bold text-[#25354C]">Product Overview</h2>
+              <h2 className="font-display text-lg font-medium text-ink">Product overview</h2>
             </div>
             <p className="text-sm text-ink leading-relaxed">
-              <strong>JENJARA (Intelligent Approval Workspace)</strong> adalah aplikasi pengelolaan
-              pengajuan dan persetujuan dokumen secara berjenjang. Sistem ini mengubah proses
-              administrasi manual menjadi alur kerja digital yang terstruktur, otomatis, transparan,
-              dan dapat dipertanggungjawabkan.
+              <strong>JENJARA — Sistem Persetujuan Organisasi</strong> adalah aplikasi untuk
+              mengelola pengajuan, proses persetujuan bertingkat, delegasi wewenang, dan riwayat
+              aktivitas organisasi dalam satu sistem terintegrasi.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               {[
@@ -87,9 +86,9 @@ export function DocumentationPage() {
               ].map((item) => (
                 <div
                   key={item}
-                  className="flex items-start gap-2 rounded-xl bg-[#F6FAFF] border border-[#E1EEFC] p-3 text-xs text-ink"
+                  className="flex items-start gap-2 rounded-lg bg-surface-soft border border-border-soft p-3 text-xs text-ink"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-[#45BC7E] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" strokeWidth={1.75} />
                   <span>{item}</span>
                 </div>
               ))}
@@ -101,10 +100,10 @@ export function DocumentationPage() {
         <StaggerItem className="lg:col-span-5">
           <GlassCard variant="elevated" padding="lg" className="h-full space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-lavender text-[#6656CC] flex items-center justify-center">
-                <GitBranch className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-lg bg-surface-soft border border-border-soft text-ink-muted flex items-center justify-center">
+                <GitBranch className="w-4 h-4" strokeWidth={1.75} />
               </div>
-              <h2 className="font-display text-lg font-bold text-[#25354C]">Siklus Workflow</h2>
+              <h2 className="font-display text-lg font-medium text-ink">Siklus workflow</h2>
             </div>
             <ol className="space-y-3 text-xs text-ink">
               {[
@@ -115,7 +114,7 @@ export function DocumentationPage() {
                 'Penolakan di tahap mana pun wajib menyertakan alasan dan langsung menghentikan workflow.',
               ].map((stepText, idx) => (
                 <li key={stepText} className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-powder text-[#2166B3] font-bold flex items-center justify-center shrink-0">
+                  <span className="w-5 h-5 rounded-full bg-powder text-primary-deep font-medium flex items-center justify-center shrink-0 tabular-nums">
                     {idx + 1}
                   </span>
                   <span className="leading-relaxed">{stepText}</span>
@@ -131,32 +130,32 @@ export function DocumentationPage() {
         <GlassCard variant="elevated" padding="lg" className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-lg font-bold text-[#25354C]">
-                Aturan Jalur Persetujuan (Approval Rules)
+              <h2 className="font-display text-lg font-medium text-ink">
+                Aturan jalur persetujuan
               </h2>
               <p className="text-xs text-ink-muted mt-0.5">
                 Dikelola terpusat pada modul <code className="text-primary-deep">src/core/routingEngine.ts</code>.
               </p>
             </div>
-            <span className="px-3 py-1 rounded-full bg-[#FFF7DE] border border-warning text-[#8F6408] text-[11px] font-bold self-start sm:self-auto">
-              Asumsi Konfigurasi Demo AXIS 2026
+            <span className="px-3 py-1 rounded-lg bg-[#2B2316] border border-[#5E4B2C] text-warning-deep text-xs font-medium self-start sm:self-auto">
+              Konfigurasi Aturan Jalur Persetujuan
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-[#F4F9FF] border-b border-powder text-[11px] font-bold uppercase tracking-wider text-[#6F829B]">
-                  <th className="py-3 px-4">Nama Aturan</th>
-                  <th className="py-3 px-4">Rentang Nominal</th>
-                  <th className="py-3 px-4">Jalur Persetujuan</th>
+                <tr className="bg-surface-soft border-b border-border-soft text-xs font-medium text-ink-subtle">
+                  <th className="py-3 px-4">Nama aturan</th>
+                  <th className="py-3 px-4">Rentang nominal</th>
+                  <th className="py-3 px-4">Jalur persetujuan</th>
                   <th className="py-3 px-4">Keterangan</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EBF3FC] text-xs sm:text-sm">
+              <tbody className="divide-y divide-border-soft text-xs sm:text-sm">
                 {rules.map((rule) => (
                   <tr key={rule.id}>
-                    <td className="py-3.5 px-4 font-bold text-[#25354C]">{rule.name}</td>
+                    <td className="py-3.5 px-4 font-medium text-ink">{rule.name}</td>
                     <td className="py-3.5 px-4 whitespace-nowrap font-semibold text-primary-deep">
                       {rule.maxAmount === null
                         ? `≥ ${formatRupiah(rule.minAmount)}`
@@ -179,9 +178,9 @@ export function DocumentationPage() {
       {/* 4. User Roles Matrix */}
       <StaggerItem className="space-y-3">
         <div className="flex items-center gap-2">
-          <Shield className="w-5 h-5 text-primary-deep" />
-          <h2 className="font-display text-lg font-bold text-[#25354C]">
-            Peran Pengguna (Mode Demonstrasi)
+          <Shield className="w-5 h-5 text-primary-deep" strokeWidth={1.75} />
+          <h2 className="font-display text-lg font-medium text-ink">
+            Peran pengguna
           </h2>
         </div>
 
@@ -189,13 +188,13 @@ export function DocumentationPage() {
           {ROLE_DEFINITIONS.map((role) => (
             <GlassCard key={role.id} variant="elevated" padding="md" className="space-y-3">
               <div>
-                <h3 className="font-display text-base font-bold text-[#25354C]">{role.label}</h3>
+                <h3 className="font-display text-base font-medium text-ink">{role.label}</h3>
                 <p className="text-xs text-ink-muted mt-1 leading-relaxed">{role.description}</p>
               </div>
-              <ul className="space-y-1.5 pt-2 border-t border-[#EBF3FC] text-xs text-ink">
+              <ul className="space-y-1.5 pt-2 border-t border-border-soft text-xs text-ink">
                 {role.permissions.map((perm) => (
                   <li key={perm} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#45BC7E] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" strokeWidth={1.75} />
                     <span>{perm}</span>
                   </li>
                 ))}
@@ -210,41 +209,41 @@ export function DocumentationPage() {
         <GlassCard variant="elevated" padding="lg" className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-lg font-bold text-[#25354C]">
-                Rancangan RBAC Produksi & Pemisahan Mode
+              <h2 className="font-display text-lg font-bold text-ink">
+                Matriks Hak Akses &amp; Pemisahan Mode
               </h2>
               <p className="text-xs text-ink-muted mt-0.5">
                 Mode aktif saat ini:{' '}
                 <strong className="text-primary-deep uppercase">
                   {activeModeLabel}
                 </strong>{' '}
-                (Role Switcher {demoSwitcherActive ? 'aktif untuk demo' : 'dinonaktifkan'};
+                (Pengganti peran {demoSwitcherActive ? 'aktif untuk simulasi lokal' : 'dinonaktifkan'};
                 koneksi Supabase {supabaseConfigured ? 'terkonfigurasi' : 'belum dikonfigurasi'}).
-                Peran Juri/Pengunjung hanya berlaku di Demo Mode (read-only).
+                Peran Auditor/Peninjau hanya memiliki akses baca (read-only).
               </p>
             </div>
             <span className="px-3 py-1 rounded-full bg-powder text-primary-deep text-[11px] font-bold self-start sm:self-auto">
-              Rancangan Awal RBAC
+              Role-Based Access Control
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
-                <tr className="bg-[#F4F9FF] border-b border-powder text-[11px] font-bold uppercase tracking-wider text-[#6F829B]">
+                <tr className="bg-surface-soft border-b border-border-soft text-[11px] font-bold uppercase tracking-wider text-ink-subtle">
                   <th className="py-3 px-4">Hak Akses</th>
                   {PRODUCTION_ROLES.map((r) => (
                     <th key={r} className="py-3 px-4 text-center">
                       {ROLE_PERMISSION_SPECS[r].label.split(' (')[0]}
                     </th>
                   ))}
-                  <th className="py-3 px-4 text-center">Juri (Demo)</th>
+                  <th className="py-3 px-4 text-center">Auditor (Read-Only)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EBF3FC]">
+              <tbody className="divide-y divide-border-soft">
                 {matrixRows.map((row) => (
                   <tr key={row.key}>
-                    <td className="py-3 px-4 font-semibold text-[#25354C]">{row.label}</td>
+                    <td className="py-3 px-4 font-semibold text-ink">{row.label}</td>
                     {PRODUCTION_ROLES.map((r) => {
                       const val = ROLE_PERMISSION_SPECS[r].permissions[row.key];
                       return (
@@ -275,20 +274,19 @@ export function DocumentationPage() {
       {/* 6. Technical Persistence Note */}
       <StaggerItem>
         <GlassCard variant="subtle" padding="md" className="flex items-start gap-3.5">
-          <div className="w-9 h-9 rounded-xl bg-white text-primary-deep flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-9 h-9 rounded-xl bg-surface text-primary-deep flex items-center justify-center shrink-0 shadow-xs">
             <Database className="w-4 h-4" />
           </div>
-          <div className="text-xs text-[#4E6178] leading-relaxed space-y-1">
-            <div className="font-bold text-[#25354C]">
-              Catatan Arsitektur Persistensi & Keamanan Demo
+          <div className="text-xs text-ink-muted leading-relaxed space-y-1">
+            <div className="font-bold text-ink">
+              Arsitektur Penyimpanan &amp; Pemisahan Logika Bisnis
             </div>
             <p>
-              Prototipe ini menggunakan <code>LocalStorage</code> melalui antarmuka terpusat{' '}
-              <code>PersistenceAdapter</code> (<code>src/core/persistence.ts</code>) dengan versi
-              skema dan fitur Reset Demo. Penyimpanan lokal ini ditujukan untuk kebutuhan
-              demonstrasi mandiri dan <strong>tidak diklaim</strong> sebagai database multi-user
-              atau sistem autentikasi produksi. Seluruh logika bisnis telah dipisahkan dari UI agar
-              siap dihubungkan ke REST API / database backend tanpa mengubah komponen halaman.
+              Penyimpanan lokal menggunakan <code>LocalStorage</code> melalui antarmuka terpusat{' '}
+              <code>PersistenceAdapter</code> (<code>src/core/persistence.ts</code>) untuk kebutuhan
+              simulasi mandiri di peramban. Seluruh logika persetujuan dan aturan kewenangan telah
+              dipisahkan dari antarmuka agar terhubung langsung dengan autentikasi dan database
+              organisasi.
             </p>
           </div>
         </GlassCard>

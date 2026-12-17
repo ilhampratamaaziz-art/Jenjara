@@ -81,7 +81,7 @@ export function ApprovalHistoryPage() {
     <PageTransition className="space-y-5">
       {/* 1. Heading */}
       <StaggerItem className="min-w-0">
-        <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
           Riwayat Persetujuan
         </h1>
         <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -95,7 +95,7 @@ export function ApprovalHistoryPage() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
             <div className="md:col-span-4 relative">
               <Search
-                className="w-4 h-4 text-[#7892B0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -106,7 +106,7 @@ export function ApprovalHistoryPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari nomor, judul, catatan keputusan..."
                 aria-label="Cari riwayat persetujuan"
-                className="glass-input w-full h-10 pl-10 pr-4 rounded-xl text-sm text-[#25354C]"
+                className="glass-input w-full h-10 pl-10 pr-4 rounded-xl text-sm text-ink"
               />
             </div>
 
@@ -167,9 +167,9 @@ export function ApprovalHistoryPage() {
             </div>
           </div>
           {hasActiveFilters && (
-            <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-[#EBF3FC] text-xs">
+            <div className="flex items-center justify-between pt-2.5 mt-2.5 border-t border-border-soft text-xs">
               <span className="text-ink-muted">
-                Menampilkan <strong className="text-[#25354C]">{filtered.length}</strong> catatan
+                Menampilkan <strong className="text-ink">{filtered.length}</strong> catatan
               </span>
               <button
                 type="button"
@@ -201,11 +201,11 @@ export function ApprovalHistoryPage() {
           />
         ) : (
           <GlassCard variant="elevated" padding="none" className="overflow-hidden">
-            <div className="divide-y divide-[#EBF3FC]">
+            <div className="divide-y divide-border-soft">
               {visibleLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="p-4 sm:p-5 hover:bg-[#F3F9FF]/70 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  className="p-4 sm:p-5 hover:bg-surface-hover transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                 >
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -215,7 +215,7 @@ export function ApprovalHistoryPage() {
                       >
                         {log.submissionNumber}
                       </Link>
-                      <span className="px-2 py-0.5 rounded-md bg-[#F0F6FC] text-[#4A5A71] text-[11px] font-semibold">
+                      <span className="px-2 py-0.5 rounded-md bg-surface-soft border border-border-soft text-ink-muted text-[11px] font-semibold">
                         {actionLabels[log.action] ?? log.action}
                       </span>
                       <StatusBadge status={log.newStatus} size="xs" />
@@ -223,28 +223,28 @@ export function ApprovalHistoryPage() {
 
                     <Link
                       to={`/pengajuan/${log.submissionId}`}
-                      className="font-semibold text-sm text-[#25354C] hover:text-primary-deep block"
+                      className="font-semibold text-sm text-ink hover:text-primary-deep block"
                     >
                       {log.submissionTitle}
                     </Link>
 
-                    <p className="text-xs text-[#4E6178] bg-white/80 rounded-xl px-3 py-2 border border-[#E5EFFB] leading-relaxed">
+                    <p className="text-xs text-ink-muted bg-surface-soft rounded-xl px-3 py-2 border border-border-soft leading-relaxed">
                       "{log.note}"
                     </p>
                   </div>
 
                   <div className="flex sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-2 shrink-0 text-xs">
-                    <div className="flex items-center gap-1.5 font-semibold text-[#25354C]">
+                    <div className="flex items-center gap-1.5 font-semibold text-ink">
                       <User className="w-3.5 h-3.5 text-primary" />
                       <span>{log.actorName}</span>
-                      <span className="text-[#70829A] font-normal">({log.actorRole})</span>
+                      <span className="text-ink-muted font-normal">({log.actorRole})</span>
                     </div>
                     <div className="text-[11px] text-[#7D8EA3]">
                       {formatDateTimeID(log.timestamp)}
                     </div>
                     <Link
                       to={`/pengajuan/${log.submissionId}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary-deep hover:text-[#1D63B0]"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary-deep hover:text-primary-deep"
                     >
                       Buka Dokumen <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
@@ -253,13 +253,13 @@ export function ApprovalHistoryPage() {
               ))}
             </div>
             {filtered.length > HISTORY_PAGE_SIZE && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-t border-[#EBF3FC] text-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-t border-border-soft text-xs">
                 <span className="text-ink-muted">
                   Menampilkan{' '}
-                  <strong className="text-[#25354C]">
+                  <strong className="text-ink">
                     {startIdx + 1}–{Math.min(startIdx + HISTORY_PAGE_SIZE, filtered.length)}
                   </strong>{' '}
-                  dari <strong className="text-[#25354C]">{filtered.length}</strong> catatan
+                  dari <strong className="text-ink">{filtered.length}</strong> catatan
                 </span>
                 <div className="flex items-center gap-2">
                   <Button
@@ -272,7 +272,7 @@ export function ApprovalHistoryPage() {
                   >
                     Sebelumnya
                   </Button>
-                  <span className="px-2 font-semibold text-[#25354C] tabular-nums">
+                  <span className="px-2 font-semibold text-ink tabular-nums">
                     {safePage} / {totalPages}
                   </span>
                   <Button

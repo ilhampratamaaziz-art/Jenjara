@@ -43,11 +43,11 @@ export const initialSidebarVariants: Variants = {
 };
 
 export const initialTopbarVariants: Variants = {
-  initial: { opacity: 0, y: -14 },
+  initial: { opacity: 1, y: -10 },
   animate: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.42, delay: 0.28, ease: MOTION_EASE },
+    transition: { duration: 0.36, ease: MOTION_EASE },
   },
 };
 

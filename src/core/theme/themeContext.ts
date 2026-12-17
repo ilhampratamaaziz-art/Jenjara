@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'dark';
 
 export const THEME_STORAGE_KEY = 'jenjara_theme_v1';
 
@@ -8,7 +8,7 @@ export type ThemeTransitionOrigin = HTMLElement | { x: number; y: number } | nul
 
 export interface ThemeContextValue {
   theme: ThemeMode;
-  isDark: boolean;
+  isDark: true;
   hasManagedBackdrop: boolean;
   setTheme: (next: ThemeMode) => void;
   toggleTheme: (origin?: ThemeTransitionOrigin) => void;
@@ -20,8 +20,8 @@ export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
   if (!ctx) {
     return {
-      theme: 'light',
-      isDark: false,
+      theme: 'dark',
+      isDark: true,
       hasManagedBackdrop: false,
       setTheme: () => {},
       toggleTheme: () => {},

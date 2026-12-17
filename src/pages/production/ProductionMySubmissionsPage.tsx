@@ -73,7 +73,7 @@ export function ProductionMySubmissionsPage() {
     <PageTransition className="space-y-5">
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
             Pengajuan Saya
           </h1>
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -93,7 +93,7 @@ export function ProductionMySubmissionsPage() {
       <StaggerItem>
         <GlassCard variant="elevated" padding="sm" className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-[#7892B0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id="prod-submissions-search"
               name="submissionsSearch"
@@ -101,7 +101,7 @@ export function ProductionMySubmissionsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari pada halaman ini..."
-              className="glass-input w-full h-10 pl-10 pr-4 rounded-xl text-sm text-[#25354C]"
+              className="glass-input w-full h-10 pl-10 pr-4 rounded-xl text-sm text-ink"
             />
           </div>
           <select
@@ -126,7 +126,7 @@ export function ProductionMySubmissionsPage() {
 
       {error && (
         <StaggerItem>
-          <div role="alert" className="flex items-start gap-2.5 rounded-2xl bg-[#FFF3F5] border border-[#FFC4CE] p-4 text-xs sm:text-sm text-danger-deep">
+          <div role="alert" className="flex items-start gap-2.5 rounded-2xl bg-[#2A1717] border border-[#5C2B2A] p-4 text-xs sm:text-sm text-danger-deep">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -148,7 +148,7 @@ export function ProductionMySubmissionsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F4F9FF]/80 border-b border-[#E1EEFC] text-[11px] font-bold uppercase tracking-wider text-[#6F829B]">
+                  <tr className="bg-surface-soft border-b border-border-soft text-[11px] font-bold uppercase tracking-wider text-[#6F829B]">
                     <th className="py-3.5 px-5">Nomor & Judul</th>
                     <th className="py-3.5 px-4">Tanggal</th>
                     <th className="py-3.5 px-4 text-right">Nominal</th>
@@ -158,17 +158,17 @@ export function ProductionMySubmissionsPage() {
                 </thead>
                 <tbody className="divide-y divide-[#EBF3FC]">
                   {filtered.map((sub) => (
-                    <tr key={sub.id} className="hover:bg-[#F3F9FF]/75 transition-colors">
+                    <tr key={sub.id} className="hover:bg-surface-hover transition-colors">
                       <td className="py-4 px-5">
                         <div className="text-xs font-bold text-primary-deep">{sub.submissionNumber}</div>
-                        <Link to={`/pengajuan/${sub.id}`} className="font-semibold text-[#25354C] hover:text-primary-deep">
+                        <Link to={`/pengajuan/${sub.id}`} className="font-semibold text-ink hover:text-primary-deep">
                           {sub.title}
                         </Link>
                       </td>
                       <td className="py-4 px-4 text-xs text-ink-muted whitespace-nowrap">
                         {formatDateShortID(sub.createdAt)}
                       </td>
-                      <td className="py-4 px-4 text-right font-semibold text-[#25354C] whitespace-nowrap">
+                      <td className="py-4 px-4 text-right font-semibold text-ink whitespace-nowrap">
                         {formatRupiah(sub.amount)}
                       </td>
                       <td className="py-4 px-4 whitespace-nowrap">
@@ -189,7 +189,7 @@ export function ProductionMySubmissionsPage() {
               </table>
             </div>
 
-            <div className="flex items-center justify-between px-5 py-3 border-t border-[#EBF3FC] text-xs">
+            <div className="flex items-center justify-between px-5 py-3 border-t border-border-soft text-xs">
               <span className="text-ink-muted">Halaman {page + 1}</span>
               <div className="flex items-center gap-2">
                 <Button

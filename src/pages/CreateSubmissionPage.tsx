@@ -204,7 +204,7 @@ export function CreateSubmissionPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             Kembali ke Pengajuan Saya
           </Link>
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
             Buat Pengajuan Baru
           </h1>
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -226,17 +226,17 @@ export function CreateSubmissionPage() {
                     <span
                       className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center transition-all ${
                         isDone
-                          ? 'bg-success text-white'
+                          ? 'bg-success text-[#101010]'
                           : isActive
-                            ? 'bg-linear-to-br from-[#509FEB] to-primary text-white shadow-sm ring-4 ring-powder'
-                            : 'bg-[#EEF4FB] text-[#7D8EA3] border border-[#D4E4F7]'
+                            ? 'bg-primary text-[#101010] shadow-sm ring-4 ring-powder'
+                            : 'bg-surface-soft text-ink-subtle border border-border-strong'
                       }`}
                     >
                       {isDone ? <CheckCircle2 className="w-4 h-4" /> : s.num}
                     </span>
                     <span
                       className={`text-xs sm:text-sm font-semibold whitespace-nowrap ${
-                        isActive || isDone ? 'text-[#25354C]' : 'text-ink-subtle'
+                        isActive || isDone ? 'text-ink' : 'text-ink-subtle'
                       }`}
                     >
                       {s.label}
@@ -260,11 +260,11 @@ export function CreateSubmissionPage() {
       {/* Read-only Jury Notice in Demo Mode */}
       {!canCreate && (
         <StaggerItem>
-          <GlassCard variant="elevated" padding="sm" className="border-warning/75 bg-[#FFF9E8]/80">
+          <GlassCard variant="elevated" padding="sm" className="border-warning/75 bg-[#2B2316]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="text-xs text-ink">
-                <strong className="text-warning-deep">Mode Juri / Pengunjung (Read-Only):</strong>{' '}
-                Peran ini hanya untuk observasi dalam Demo Mode dan tidak dapat membuat atau mengirim
+                <strong className="text-warning-deep">Mode Peninjau (Read-Only):</strong>{' '}
+                Peran ini hanya untuk observasi dan tidak dapat membuat atau mengirim
                 pengajuan. Anda tetap dapat menguji pratinjau jalur otomatis di bawah ini.
               </div>
               {demoSwitcherEnabled && (
@@ -274,7 +274,7 @@ export function CreateSubmissionPage() {
                   onClick={() => setActivePersona('usr-app-01')}
                   className="shrink-0"
                 >
-                  Demo: Beralih ke Pemohon
+                  Beralih ke Pemohon
                 </Button>
               )}
             </div>
@@ -288,12 +288,12 @@ export function CreateSubmissionPage() {
           <StaggerItem className="lg:col-span-7">
             <GlassCard variant="elevated" padding="lg">
               <form onSubmit={handleValidateAndProceed} noValidate className="space-y-5">
-                <div className="flex items-center justify-between border-b border-[#E5EFFB] pb-3.5">
-                  <h2 className="font-display text-base font-bold text-[#25354C]">
+                <div className="flex items-center justify-between border-b border-border-soft pb-3.5">
+                  <h2 className="font-display text-base font-bold text-ink">
                     Informasi Pengajuan
                   </h2>
                   <span className="text-xs text-ink-muted">
-                    Pemohon: <strong className="text-[#25354C]">{activeUser.name}</strong>
+                    Pemohon: <strong className="text-ink">{activeUser.name}</strong>
                   </span>
                 </div>
 
@@ -316,7 +316,7 @@ export function CreateSubmissionPage() {
                     placeholder="Contoh: Pengadaan Perangkat Penunjang Kelas"
                     aria-invalid={Boolean(errors.title)}
                     aria-describedby={errors.title ? 'err-title' : undefined}
-                    className="glass-input w-full h-11 px-4 rounded-xl text-sm text-[#25354C]"
+                    className="glass-input w-full h-11 px-4 rounded-xl text-sm text-ink"
                   />
                   {errors.title && (
                     <p id="err-title" className="mt-1.5 text-xs font-medium text-danger-deep">
@@ -338,7 +338,7 @@ export function CreateSubmissionPage() {
                       id="sub-type"
                       value={type}
                       onChange={(e) => setType(e.target.value as SubmissionType)}
-                      className="glass-input w-full h-11 px-3.5 rounded-xl text-sm text-[#25354C]"
+                      className="glass-input w-full h-11 px-3.5 rounded-xl text-sm text-ink"
                     >
                       {SUBMISSION_TYPES.map((t) => (
                         <option key={t} value={t}>
@@ -359,7 +359,7 @@ export function CreateSubmissionPage() {
                       id="sub-unit"
                       value={unitId}
                       onChange={(e) => setUnitId(e.target.value)}
-                      className="glass-input w-full h-11 px-3.5 rounded-xl text-sm text-[#25354C]"
+                      className="glass-input w-full h-11 px-3.5 rounded-xl text-sm text-ink"
                     >
                       {UNITS.map((u) => (
                         <option key={u.id} value={u.id}>
@@ -394,7 +394,7 @@ export function CreateSubmissionPage() {
                       placeholder="0"
                       aria-invalid={Boolean(errors.amount)}
                       aria-describedby={errors.amount ? 'err-amount' : undefined}
-                      className="glass-input w-full h-11 pl-11 pr-4 rounded-xl text-sm font-display font-bold text-[#25354C]"
+                      className="glass-input w-full h-11 pl-11 pr-4 rounded-xl text-sm font-display font-bold text-ink"
                     />
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
@@ -408,8 +408,8 @@ export function CreateSubmissionPage() {
                         }}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                           parsedAmount === val
-                            ? 'bg-powder text-[#2166B3] border-primary'
-                            : 'bg-white/70 text-ink-muted border-[#E1ECF8] hover:bg-white'
+                            ? 'bg-powder text-primary-deep border-primary'
+                            : 'bg-surface-soft text-ink-muted border-border-soft hover:bg-surface-hover'
                         }`}
                       >
                         {formatRupiah(val)}
@@ -436,7 +436,7 @@ export function CreateSubmissionPage() {
                       className={`text-[11px] font-medium ${
                         description.trim().length > DESCRIPTION_MAX_LENGTH
                           ? 'text-danger-deep font-semibold'
-                          : 'text-[#70829A]'
+                          : 'text-ink-muted'
                       }`}
                     >
                       {description.trim().length} / {DESCRIPTION_MAX_LENGTH}
@@ -453,7 +453,7 @@ export function CreateSubmissionPage() {
                     placeholder="Jelaskan latar belakang, rincian kebutuhan, dan manfaat pengajuan secara ringkas..."
                     aria-invalid={Boolean(errors.description)}
                     aria-describedby={errors.description ? 'err-desc' : undefined}
-                    className="glass-input w-full p-3.5 rounded-xl text-sm text-[#25354C] resize-y"
+                    className="glass-input w-full p-3.5 rounded-xl text-sm text-ink resize-y"
                   />
                   {errors.description && (
                     <p id="err-desc" className="mt-1.5 text-xs font-medium text-danger-deep">
@@ -472,7 +472,7 @@ export function CreateSubmissionPage() {
                   </label>
                   <label
                     htmlFor="sub-files"
-                    className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#A7D3FA] bg-[#F5FAFF]/80 hover:bg-[#EAF4FF] px-4 py-3.5 text-xs font-semibold text-primary-deep cursor-pointer transition-colors"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#A7D3FA] bg-surface-soft hover:bg-surface-soft px-4 py-3.5 text-xs font-semibold text-primary-deep cursor-pointer transition-colors"
                   >
                     <Paperclip className="w-4 h-4" />
                     <span>Pilih berkas RAB / Proposal / Penawaran (maks. 5 berkas)</span>
@@ -497,9 +497,9 @@ export function CreateSubmissionPage() {
                       {attachments.map((att) => (
                         <li
                           key={att.id}
-                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/80 border border-[#E1EEFC] text-xs"
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surface border border-border-soft text-xs"
                         >
-                          <span className="truncate font-medium text-[#25354C]">
+                          <span className="truncate font-medium text-ink">
                             {att.name}{' '}
                             <span className="text-ink-subtle">({formatFileSize(att.sizeBytes)})</span>
                           </span>
@@ -509,7 +509,7 @@ export function CreateSubmissionPage() {
                               setAttachments((prev) => prev.filter((a) => a.id !== att.id))
                             }
                             aria-label={`Hapus lampiran ${att.name}`}
-                            className="p-1 text-danger-deep hover:bg-[#FFECEF] rounded-lg cursor-pointer"
+                            className="p-1 text-danger-deep hover:bg-[#2A1717] rounded-lg cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -519,7 +519,7 @@ export function CreateSubmissionPage() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5EFFB]">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border-soft">
                   <Button
                     type="button"
                     variant="secondary"
@@ -552,7 +552,7 @@ export function CreateSubmissionPage() {
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="font-display text-base font-bold text-[#25354C]">
+                  <h2 className="font-display text-base font-bold text-ink">
                     Jalur Persetujuan (Otomatis)
                   </h2>
                   <p className="text-xs text-ink-muted">
@@ -563,21 +563,21 @@ export function CreateSubmissionPage() {
 
               {liveRoute ? (
                 <>
-                  <div className="rounded-2xl bg-linear-to-br from-[#F4F9FF] to-[#F5F2FF] border border-powder p-4">
+                  <div className="rounded-2xl bg-surface-soft border border-border-soft p-4">
                     <ApprovalFlowStepper steps={liveRoute.steps} orientation="vertical" />
                   </div>
 
-                  <div className="rounded-xl bg-[#F0F7FF] border border-[#C6E1FA] p-3.5 text-xs space-y-1">
-                    <div className="font-bold text-[#2166B3]">{liveRoute.rule.name}</div>
-                    <p className="text-[#4E6178] leading-relaxed">{liveRoute.rule.description}</p>
-                    <p className="text-[11px] text-[#70829A] pt-1">
-                      Aturan ambang nominal ini merupakan konfigurasi demonstrasi AXIS 2026 dan akan
+                  <div className="rounded-xl bg-surface-soft border border-border-strong p-3.5 text-xs space-y-1">
+                    <div className="font-bold text-primary-deep">{liveRoute.rule.name}</div>
+                    <p className="text-ink-muted leading-relaxed">{liveRoute.rule.description}</p>
+                    <p className="text-[11px] text-ink-muted pt-1">
+                      Aturan ambang nominal ini merupakan konfigurasi kebijakan organisasi dan akan
                       disimpan sebagai snapshot tetap saat dikirim.
                     </p>
                   </div>
                 </>
               ) : (
-                <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2ECF8] p-6 text-center text-xs text-[#70829A]">
+                <div className="rounded-2xl bg-surface-soft border border-border-soft p-6 text-center text-xs text-ink-muted">
                   Masukkan nominal minimal Rp1.000 untuk melihat jalur persetujuan otomatis.
                 </div>
               )}
@@ -590,8 +590,8 @@ export function CreateSubmissionPage() {
       {step === 2 && liveRoute && (
         <StaggerItem>
           <GlassCard variant="elevated" padding="lg" className="max-w-3xl mx-auto space-y-6">
-            <div className="border-b border-[#E5EFFB] pb-4">
-              <h2 className="font-display text-lg font-bold text-[#25354C]">
+            <div className="border-b border-border-soft pb-4">
+              <h2 className="font-display text-lg font-bold text-ink">
                 Konfirmasi Detail Pengajuan
               </h2>
               <p className="text-xs text-ink-muted mt-1">
@@ -600,21 +600,21 @@ export function CreateSubmissionPage() {
             </div>
 
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5 sm:col-span-2">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5 sm:col-span-2">
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
                   Judul Pengajuan
                 </dt>
-                <dd className="font-bold text-[#25354C] mt-1">{title}</dd>
+                <dd className="font-bold text-ink mt-1">{title}</dd>
               </div>
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
                   Jenis & Unit
                 </dt>
-                <dd className="font-semibold text-[#25354C] mt-1">
+                <dd className="font-semibold text-ink mt-1">
                   {type} • {selectedUnit?.name}
                 </dd>
               </div>
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
                   Nominal
                 </dt>
@@ -622,7 +622,7 @@ export function CreateSubmissionPage() {
                   {formatRupiah(parsedAmount)}
                 </dd>
               </div>
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5 sm:col-span-2">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5 sm:col-span-2">
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
                   Deskripsi
                 </dt>
@@ -634,12 +634,12 @@ export function CreateSubmissionPage() {
               <div className="text-xs font-bold uppercase tracking-wider text-primary-deep">
                 Snapshot Jalur Persetujuan ({liveRoute.steps.length} Tingkat)
               </div>
-              <div className="rounded-2xl bg-linear-to-r from-[#F4F9FF] to-[#F5F2FF] border border-powder p-4">
+              <div className="rounded-2xl bg-surface-soft border border-border-soft p-4">
                 <ApprovalFlowStepper steps={liveRoute.steps} />
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5EFFB]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border-soft">
               <Button
                 variant="secondary"
                 leftIcon={<ArrowLeft className="w-4 h-4" />}
@@ -677,14 +677,14 @@ export function CreateSubmissionPage() {
       {step === 3 && createdId && (
         <StaggerItem>
           <GlassCard variant="elevated" padding="lg" className="max-w-xl mx-auto text-center space-y-5 py-10">
-            <div className="w-16 h-16 rounded-3xl bg-linear-to-br from-[#DCF8E9] to-[#BCEFD4] text-[#1E7C4C] flex items-center justify-center mx-auto shadow-sm">
+            <div className="w-16 h-16 rounded-3xl bg-[#16271D] border border-[#2C563E] text-success-deep flex items-center justify-center mx-auto shadow-sm">
               <FileCheck2 className="w-8 h-8" />
             </div>
             <div>
               <span className="inline-flex px-3 py-1 rounded-full bg-powder text-primary-deep text-xs font-bold">
                 {createdNumber}
               </span>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] mt-3">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-ink mt-3">
                 Pengajuan Berhasil Disimpan!
               </h2>
               <p className="text-sm text-ink-muted mt-2 leading-relaxed">

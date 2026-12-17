@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Database, RotateCcw, ShieldAlert, Sparkles } from 'lucide-react';
 import { SCHEMA_VERSION, STORAGE_KEY } from '../../core/persistence';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
-import { ThemeToggle } from '../theme/ThemeToggle';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 
@@ -29,8 +28,8 @@ export function SettingsModal() {
         setConfirmReset(false);
         setOpen(false);
       }}
-      title="Pengaturan Workspace & Mode Demo"
-      description="Kelola preferensi tampilan dan konfigurasi data demonstrasi JENJARA."
+      title="Pengaturan Workspace"
+      description="Kelola preferensi tampilan dan pengaturan penyimpanan data lokal."
       size="md"
     >
       <div className="space-y-3.5">
@@ -38,17 +37,19 @@ export function SettingsModal() {
         <div className="rounded-2xl glass-subtle p-4 space-y-3.5">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <div className="text-sm font-bold text-[#25354C]">Tema Siang / Malam</div>
+              <div className="text-sm font-bold text-ink">Tema Tampilan</div>
               <div className="text-xs text-ink-muted mt-0.5">
-                Ubah pencahayaan dashboard antara Light Mode dan Dark Mode secara halus.
+                Identitas visual permanen Dark Luxury Gold untuk konsistensi ruang kerja eksekutif.
               </div>
             </div>
-            <ThemeToggle />
+            <span className="px-2.5 py-1 rounded-lg bg-powder border border-primary/35 text-xs font-semibold text-primary-deep shrink-0">
+              Dark Luxury Gold
+            </span>
           </div>
-          <div className="h-px bg-powder/80" />
+          <div className="h-px bg-border-soft" />
           <div className="flex items-center justify-between gap-4">
             <div>
-              <div className="text-sm font-bold text-[#25354C]">Mode Sidebar Ringkas</div>
+              <div className="text-sm font-bold text-ink">Mode Sidebar Ringkas</div>
               <div className="text-xs text-ink-muted mt-0.5">
                 Tampilkan sidebar ikon saja di layar desktop untuk ruang kerja lebih luas.
               </div>
@@ -63,34 +64,33 @@ export function SettingsModal() {
         <div className="rounded-2xl glass-subtle p-4 space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-deep">
             <Database className="w-4 h-4" />
-            Penyimpanan Lokal (Prototype)
+            Penyimpanan Lokal
           </div>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="rounded-xl glass-subtle p-2.5">
               <div className="text-ink-subtle">Total Pengajuan</div>
-              <div className="text-base font-bold text-[#25354C] mt-0.5">{submissions.length}</div>
+              <div className="text-base font-bold text-ink mt-0.5">{submissions.length}</div>
             </div>
             <div className="rounded-xl glass-subtle p-2.5">
               <div className="text-ink-subtle">Entri Audit Log</div>
-              <div className="text-base font-bold text-[#25354C] mt-0.5">{auditLogs.length}</div>
+              <div className="text-base font-bold text-ink mt-0.5">{auditLogs.length}</div>
             </div>
           </div>
           <p className="text-[11px] text-ink-muted leading-relaxed">
-            Data tersimpan di <code className="text-primary-deep">{STORAGE_KEY}</code> (skema v
-            {SCHEMA_VERSION}) agar tetap terjaga saat halaman dimuat ulang. Penyimpanan ini khusus
-            mode demonstrasi lokal dan siap dihubungkan ke API backend produksi.
+            Data tersimpan secara lokal di <code className="text-primary-deep">{STORAGE_KEY}</code>{' '}
+            (skema v{SCHEMA_VERSION}) agar perubahan tetap terjaga saat halaman dimuat ulang.
           </p>
         </div>
 
-        {/* Reset Demo Section */}
-        <div className="rounded-2xl bg-[#FFF6F8] border border-[#FFD2DA] p-4 space-y-3">
+        {/* Reset Local Data Section */}
+        <div className="rounded-2xl bg-[#241616] border border-[#5C2B2A] p-4 space-y-3">
           <div className="flex items-start gap-2.5">
             <ShieldAlert className="w-5 h-5 text-danger-deep shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-bold text-[#25354C]">Reset Data Demonstrasi</div>
+              <div className="text-sm font-bold text-ink">Kembalikan Data Awal</div>
               <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">
-                Mengembalikan seluruh pengajuan, status persetujuan, notifikasi, dan audit log ke
-                dataset awal kompetisi AXIS 2026.
+                Mengembalikan seluruh pengajuan, status persetujuan, notifikasi, dan riwayat
+                aktivitas ke kondisi awal.
               </p>
             </div>
           </div>
@@ -102,12 +102,12 @@ export function SettingsModal() {
               leftIcon={<RotateCcw className="w-4 h-4" />}
               onClick={() => setConfirmReset(true)}
             >
-              Reset Data Demo
+              Kembalikan Data Awal
             </Button>
           ) : (
             <div className="flex items-center gap-2 pt-1">
               <Button variant="danger" size="sm" onClick={handleReset}>
-                Ya, Reset Sekarang
+                Ya, Kembalikan Sekarang
               </Button>
               <Button variant="secondary" size="sm" onClick={() => setConfirmReset(false)}>
                 Batal
@@ -116,10 +116,10 @@ export function SettingsModal() {
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-1 text-[11px] text-[#70829A]">
+        <div className="flex items-center justify-between pt-1 text-[11px] text-ink-subtle">
           <span className="inline-flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-primary" />
-            JENJARA v2.0.0 — AXIS 2026
+            JENJARA — Sistem Persetujuan Organisasi
           </span>
           <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
             Tutup

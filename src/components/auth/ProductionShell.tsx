@@ -27,7 +27,6 @@ import {
 import { isProductionNavItemActive } from './navMatch';
 import { CinematicLogoBurst, DashboardRevealWave } from '../intro/CinematicBurst';
 import { DayNightBackdrop } from '../theme/DayNightBackdrop';
-import { ThemeToggle } from '../theme/ThemeToggle';
 import { BRAND_EMBLEM_LAYOUT_ID, BrandLogo, BrandLogoMark } from '../ui/BrandLogo';
 import { Button } from '../ui/Button';
 
@@ -87,19 +86,24 @@ export function ProductionShell({ children }: { children: ReactNode }) {
               to={item.to}
               onClick={() => setMobileOpen(false)}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium transition-colors ${
+              className={`relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors ${
                 active
-                  ? 'text-white font-semibold'
-                  : 'text-[#4A5A71] hover:text-[#25354C] hover:bg-white/55'
+                  ? 'text-ink font-medium'
+                  : 'text-ink-muted font-normal hover:text-ink hover:bg-surface-hover'
               }`}
             >
               {active && (
                 <NavigationIndicator
                   layoutId="jenjara-production-sidebar-indicator"
-                  className="absolute inset-0 rounded-2xl bg-linear-to-r from-primary-strong via-primary to-accent shadow-[0_10px_24px_-6px_rgba(14,165,233,0.52)] border border-white/35"
+                  className="absolute inset-0 rounded-lg bg-linear-to-r from-[#2D2518] via-[#241E15] to-[#1D1A15] border border-[#C5A46D]/60"
                 />
               )}
-              <Icon className="relative z-10 w-4.5 h-4.5 shrink-0" aria-hidden="true" />
+              <Icon
+                className={`relative z-10 w-4.5 h-4.5 shrink-0 ${
+                  active ? 'text-[#D6BD8A]' : ''
+                }`}
+                aria-hidden="true"
+              />
               <span className="relative z-10 truncate">{item.label}</span>
             </Link>
           </li>
@@ -119,25 +123,25 @@ export function ProductionShell({ children }: { children: ReactNode }) {
           type="button"
           onClick={() => setMobileOpen(false)}
           aria-label="Tutup navigasi"
-          className="md:hidden p-2 rounded-xl text-ink-muted hover:bg-white/70"
+          className="md:hidden p-2 rounded-xl text-ink-muted hover:bg-surface-hover hover:text-ink"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <div className="rounded-xl bg-white/65 border border-[#DCE8F6] px-3.5 py-2.5">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-[#6D819B]">
+      <div className="rounded-xl bg-surface-soft border border-border-soft px-3.5 py-2.5">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
           Peran Aktif
         </div>
-        <div className="text-xs font-bold text-[#25354C] truncate mt-0.5">{rolesLabel}</div>
+        <div className="text-xs font-bold text-ink truncate mt-0.5">{rolesLabel}</div>
         <div className="text-[11px] text-ink-muted truncate mt-0.5">{context?.unit?.name}</div>
       </div>
 
       <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto space-y-5">
         <LayoutGroup id="jenjara-production-nav">
           {renderLinks(NAV_ITEMS)}
-          <div className="border-t border-white/70 pt-4 space-y-2 mt-5">
-            <div className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[#7A8DA4]">
+          <div className="border-t border-border-soft pt-4 space-y-2 mt-5">
+            <div className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
               Panduan
             </div>
             {renderLinks(SUPPORT_ITEMS)}
@@ -151,15 +155,14 @@ export function ProductionShell({ children }: { children: ReactNode }) {
     <>
       {!hasManagedBackdrop && <DayNightBackdrop />}
       <DashboardRevealWave active={isInitialReveal} />
-      <div className="relative z-10 min-h-screen w-full flex gap-4 p-3 sm:p-5 lg:px-10 max-w-360 mx-auto">
+      <div className="relative z-10 min-h-dvh w-full flex items-stretch">
       <motion.aside
-        initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: -24 }}
+        initial={prefersReduced ? { opacity: 1 } : { opacity: 1, x: -16 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{
-          opacity: { duration: prefersReduced ? 0.12 : 0.28, delay: prefersReduced ? 0 : 0.12 },
-          x: { duration: 0.48, delay: 0.16, ease: MOTION_EASE },
+          x: { duration: 0.48, delay: 0.08, ease: MOTION_EASE },
         }}
-        className="hidden md:flex flex-col w-65 shrink-0 sticky top-4 h-[calc(100vh-2rem)] glass-sidebar rounded-3xl overflow-hidden"
+        className="hidden md:flex flex-col w-57 shrink-0 sticky top-0 h-dvh glass-sidebar overflow-hidden"
       >
         {sidebarContent}
       </motion.aside>
@@ -167,19 +170,19 @@ export function ProductionShell({ children }: { children: ReactNode }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-ink/22 backdrop-blur-[5px]"
+            className="fixed inset-0 bg-ink/38"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
           <aside className="relative z-10 w-70 max-w-[85vw] h-full p-3">
-            <div className="glass-floating rounded-3xl h-full overflow-hidden">
+            <div className="glass-sidebar rounded-2xl h-full overflow-hidden">
               {sidebarContent}
             </div>
           </aside>
         </div>
       )}
 
-      <div className="flex-1 min-w-0 flex flex-col gap-4">
+      <div className="flex-1 min-w-0 flex flex-col gap-4 px-3 sm:px-6 lg:px-8 py-4 sm:py-5 max-w-360 mx-auto">
         <motion.header
           variants={prefersReduced ? initialShellReducedVariants : initialTopbarVariants}
           initial="initial"
@@ -191,7 +194,7 @@ export function ProductionShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Buka menu navigasi"
-              className="md:hidden p-2 rounded-xl text-[#4A5A71] hover:bg-powder/70"
+              className="md:hidden p-2 rounded-xl text-ink-muted hover:bg-surface-hover hover:text-ink"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -202,14 +205,13 @@ export function ProductionShell({ children }: { children: ReactNode }) {
               </span>
             )}
             <div className="min-w-0">
-              <div className="text-xs font-bold text-[#25354C] truncate">{displayName}</div>
+              <div className="text-xs font-bold text-ink truncate">{displayName}</div>
               <div className="text-[11px] text-ink-muted truncate">{context?.email}</div>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <ThemeToggle compact />
-            <div className="w-8 h-8 rounded-xl bg-linear-to-br from-primary to-primary-strong text-white font-display font-bold text-xs flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-powder border border-primary/40 text-primary-deep font-display font-bold text-xs flex items-center justify-center">
               {initials}
             </div>
             <Button

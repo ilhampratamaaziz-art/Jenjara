@@ -3,7 +3,6 @@ import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'l
 import { useAuth } from '../core/auth/useAuth';
 import { validateLoginCredentials } from '../core/accessControl';
 import { DayNightBackdrop } from '../components/theme/DayNightBackdrop';
-import { ThemeToggle } from '../components/theme/ThemeToggle';
 import { BrandLogo, BRAND_EMBLEM_LAYOUT_ID } from '../components/ui/BrandLogo';
 import { Button } from '../components/ui/Button';
 import { GlassCard } from '../components/ui/GlassCard';
@@ -43,15 +42,12 @@ export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
   return (
     <div className="relative min-h-screen flex items-center justify-center p-4 sm:p-6">
       <DayNightBackdrop />
-      <div className="fixed top-4 right-4 z-20">
-        <ThemeToggle />
-      </div>
       <div className="relative z-10 w-full max-w-md">
         <GlassCard variant="elevated" padding="lg" className="space-y-6">
           <div className="flex flex-col items-center text-center space-y-3">
             <BrandLogo size="lg" emblemLayoutId={BRAND_EMBLEM_LAYOUT_ID} />
             <div>
-              <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-tight">
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-tight">
                 Masuk ke JENJARA
               </h1>
               <p className="text-xs sm:text-sm text-ink-muted mt-1">
@@ -63,7 +59,7 @@ export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-xl bg-[#FFF3F5] border border-[#FFC4CE] p-3.5 text-xs text-danger-deep"
+              className="flex items-start gap-2.5 rounded-xl bg-[#2A1717] border border-[#5C2B2A] p-3.5 text-xs text-danger-deep"
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{error.message}</span>
@@ -71,7 +67,7 @@ export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
           )}
 
           {onTryDemo && (
-            <div className="rounded-2xl bg-powder/55 border border-[#C6E2FD] p-4 space-y-2.5 text-center">
+            <div className="rounded-2xl bg-powder/55 border border-primary/35 p-4 space-y-2.5 text-center">
               <Button
                 type="button"
                 variant="primary"
@@ -82,7 +78,7 @@ export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
               >
                 Coba Demo
               </Button>
-              <p className="text-xs text-[#4A617B] leading-relaxed">
+              <p className="text-xs text-ink-muted leading-relaxed">
                 Langsung masuk ke simulasi tanpa akun atau kata sandi.
               </p>
             </div>
@@ -90,11 +86,11 @@ export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
 
           {onTryDemo && (
             <div className="relative flex items-center py-0.5" aria-hidden="true">
-              <div className="flex-1 border-t border-[#E2ECF8]" />
+              <div className="flex-1 border-t border-border-soft" />
               <span className="px-3 text-[11px] font-medium text-ink-subtle">
                 atau masuk dengan akun resmi
               </span>
-              <div className="flex-1 border-t border-[#E2ECF8]" />
+              <div className="flex-1 border-t border-border-soft" />
             </div>
           )}
 
@@ -105,7 +101,7 @@ export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
               </label>
               <div className="relative">
                 <Mail
-                  className="w-4 h-4 text-[#7892B0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -120,7 +116,7 @@ export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
                   }}
                   placeholder="nama@organisasi.id"
                   aria-invalid={Boolean(fieldErrors.email)}
-                  className="glass-input w-full h-11 pl-10 pr-4 rounded-xl text-sm text-[#25354C]"
+                  className="glass-input w-full h-11 pl-10 pr-4 rounded-xl text-sm text-ink"
                 />
               </div>
               {fieldErrors.email && (
@@ -134,7 +130,7 @@ export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
               </label>
               <div className="relative">
                 <Lock
-                  className="w-4 h-4 text-[#7892B0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -149,14 +145,14 @@ export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
                   }}
                   placeholder="Minimal 8 karakter"
                   aria-invalid={Boolean(fieldErrors.password)}
-                  className="glass-input w-full h-11 pl-10 pr-11 rounded-xl text-sm text-[#25354C]"
+                  className="glass-input w-full h-11 pl-10 pr-11 rounded-xl text-sm text-ink"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                   aria-pressed={showPassword}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#70829A] hover:text-[#25354C] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-muted hover:text-ink cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -172,13 +168,14 @@ export function LoginPage({ onTryDemo }: LoginPageProps = {}) {
               size="lg"
               loading={isLoading}
               disabled={isLoading}
+              aria-busy={isLoading}
               className="w-full"
             >
-              Masuk
+              {isLoading ? 'Memverifikasi...' : 'Masuk'}
             </Button>
           </form>
 
-          <div className="pt-3 border-t border-[#E5EFFB] flex items-center justify-center gap-1.5 text-[11px] text-ink-subtle text-center">
+          <div className="pt-3 border-t border-border-soft flex items-center justify-center gap-1.5 text-[11px] text-ink-subtle text-center">
             <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
             <span>Sesi diautentikasi melalui Supabase Auth; registrasi publik dinonaktifkan.</span>
           </div>

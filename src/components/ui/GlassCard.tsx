@@ -50,7 +50,7 @@ export function GlassCard({
   const prefersReduced = useReducedMotion();
   const isInitialLoad = useInitialLoad();
   const [useInitialReveal] = React.useState(() => isInitialLoad);
-  const combinedClass = `rounded-2xl min-w-0 ${variantClasses[variant]} ${paddingClasses[padding]} ${className}`;
+  const combinedClass = `rounded-xl min-w-0 ${variantClasses[variant]} ${paddingClasses[padding]} ${className}`;
 
   if (stagger) {
     const variants = prefersReduced

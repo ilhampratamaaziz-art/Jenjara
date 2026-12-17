@@ -129,7 +129,7 @@ export function ApprovalInboxPage() {
       {/* 1. Heading */}
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
             Approval Inbox
           </h1>
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -147,15 +147,15 @@ export function ApprovalInboxPage() {
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xs font-bold text-[#25354C]">
+                <div className="text-xs font-bold text-ink">
                   {activeUser.role === 'approver'
                     ? `Bertugas sebagai ${activeUser.name} — ${activeUser.title}`
-                    : `Simulasi Demo Mode: ${activeUser.title}`}
+                    : `Simulasi Peran: ${activeUser.title}`}
                 </div>
                 <p className="text-xs text-ink-muted mt-0.5">
                   {activeUser.role === 'approver'
                     ? 'Anda hanya dapat memproses pengajuan yang sedang berada pada giliran jenjang Anda.'
-                    : 'Pergantian peran ini hanya simulasi lokal untuk demonstrasi alur kerja, bukan autentikasi atau kontrol akses produksi.'}
+                    : 'Pergantian peran ini digunakan untuk simulasi alur kerja secara lokal.'}
                 </p>
               </div>
             </div>
@@ -172,17 +172,17 @@ export function ApprovalInboxPage() {
                       key={p.id}
                       type="button"
                       onClick={() => setActivePersona(p.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow] duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow] duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
                         isSelected
-                          ? 'bg-linear-to-r from-[#509FEB] to-primary text-white border-white/40 shadow-xs'
-                          : 'bg-white/80 text-ink border-[#D6E6F9] hover:border-primary'
+                          ? 'bg-primary text-white border-primary-strong/30 shadow-xs'
+                          : 'bg-surface-soft text-ink border-border-soft hover:border-primary hover:bg-surface-hover'
                       }`}
                     >
                       <UserCheck className="w-3.5 h-3.5" />
                       <span>{p.title.split(' (')[0]}</span>
                       <span
                         className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                          isSelected ? 'bg-white/25 text-white' : 'bg-powder text-primary-deep'
+                          isSelected ? 'bg-surface-hover text-white' : 'bg-surface text-ink-muted border border-border-soft'
                         }`}
                       >
                         {countForLevel}
@@ -222,10 +222,10 @@ export function ApprovalInboxPage() {
                     aria-selected={active}
                     type="button"
                     onClick={() => setTab(t.id)}
-                    className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 cursor-pointer ${
                       active
-                        ? 'bg-powder text-[#2166B3] shadow-2xs'
-                        : 'text-ink-muted hover:bg-[#F3F8FF] hover:text-[#25354C]'
+                        ? 'bg-primary text-white shadow-2xs'
+                        : 'text-ink-muted hover:bg-surface-hover hover:text-ink'
                     }`}
                   >
                     {t.label}
@@ -237,7 +237,7 @@ export function ApprovalInboxPage() {
             <div className="flex flex-wrap xl:flex-nowrap items-center gap-2">
               <div className="relative w-full sm:w-52 xl:w-56">
                 <Search
-                  className="w-4 h-4 text-[#7892B0] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -248,7 +248,7 @@ export function ApprovalInboxPage() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Cari pengajuan, pemohon..."
                   aria-label="Cari di Approval Inbox"
-                  className="glass-input w-full h-9 pl-9 pr-3 rounded-xl text-xs text-[#25354C]"
+                  className="glass-input w-full h-9 pl-9 pr-3 rounded-xl text-xs text-ink"
                 />
               </div>
 
@@ -270,7 +270,7 @@ export function ApprovalInboxPage() {
 
               <div className="relative flex items-center">
                 <ArrowUpDown
-                  className="w-3.5 h-3.5 text-[#7892B0] absolute left-2.5 pointer-events-none"
+                  className="w-3.5 h-3.5 text-ink-subtle absolute left-2.5 pointer-events-none"
                   aria-hidden="true"
                 />
                 <select
@@ -296,7 +296,7 @@ export function ApprovalInboxPage() {
                     setTypeFilter('ALL');
                     setSortBy('newest');
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-primary-deep hover:bg-powder/70 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary hover:bg-surface-hover cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   Reset
@@ -350,22 +350,22 @@ export function ApprovalInboxPage() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F4F9FF]/80 border-b border-[#E1EEFC] text-[11px] font-bold uppercase tracking-wider text-[#6F829B]">
-                    <th className="py-3.5 px-5">No. Pengajuan</th>
-                    <th className="py-3.5 px-4">Judul & Tahap</th>
-                    <th className="py-3.5 px-4">Pemohon</th>
-                    <th className="py-3.5 px-4 text-right">Nominal</th>
-                    <th className="py-3.5 px-4">Waktu</th>
-                    <th className="py-3.5 px-5 text-right">Aksi</th>
+                  <tr className="bg-surface-soft border-b border-border-soft text-xs font-medium text-ink-subtle">
+                    <th className="py-3 px-5">No. pengajuan</th>
+                    <th className="py-3 px-4">Judul & tahap</th>
+                    <th className="py-3 px-4">Pemohon</th>
+                    <th className="py-3 px-4 text-right">Nominal</th>
+                    <th className="py-3 px-4">Waktu</th>
+                    <th className="py-3 px-5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EBF3FC] text-sm">
+                <tbody className="divide-y divide-border-soft text-sm">
                   {currentList.map((sub) => {
                     const currentStep = getCurrentApproverStep(sub);
                     const canAct = canApproverActOnSubmission(sub, activeUser);
                     return (
-                      <tr key={sub.id} className="hover:bg-[#F3F9FF]/75 transition-colors">
-                        <td className="py-4 px-5 whitespace-nowrap">
+                      <tr key={sub.id} className="hover:bg-surface-hover focus-within:bg-surface-hover transition-colors">
+                        <td className="py-3.5 px-5 whitespace-nowrap">
                           <Link
                             to={`/approval-inbox/${sub.id}`}
                             className="text-xs font-bold text-primary-deep hover:underline"
@@ -373,10 +373,10 @@ export function ApprovalInboxPage() {
                             {sub.submissionNumber}
                           </Link>
                         </td>
-                        <td className="py-4 px-4 min-w-52.5">
+                        <td className="py-3.5 px-4 min-w-52.5">
                           <Link
                             to={`/approval-inbox/${sub.id}`}
-                            className="font-semibold text-[#25354C] hover:text-primary-deep line-clamp-1"
+                            className="font-semibold text-ink hover:text-primary-deep line-clamp-1"
                           >
                             {sub.title}
                           </Link>
@@ -390,20 +390,20 @@ export function ApprovalInboxPage() {
                             />
                           </div>
                         </td>
-                        <td className="py-4 px-4 whitespace-nowrap">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <span className="w-7 h-7 rounded-lg bg-powder text-primary-deep text-[11px] font-bold flex items-center justify-center shrink-0">
+                            <span className="w-7 h-7 rounded-lg bg-surface-soft border border-border-soft text-ink text-[11px] font-bold flex items-center justify-center shrink-0">
                               {sub.applicantInitials}
                             </span>
                             <div>
-                              <div className="text-xs font-semibold text-[#25354C]">
+                              <div className="text-xs font-semibold text-ink">
                                 {sub.applicantName}
                               </div>
-                              <div className="text-[11px] text-[#70829A]">{sub.unitName}</div>
+                              <div className="text-[11px] text-ink-muted">{sub.unitName}</div>
                             </div>
                           </div>
                         </td>
-                        <td className="py-4 px-4 text-right whitespace-nowrap font-display font-bold text-[#25354C]">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap font-display font-bold text-ink tabular-nums">
                           {formatRupiah(sub.amount)}
                         </td>
                         <td className="py-4 px-4 whitespace-nowrap text-xs text-ink-muted">
@@ -457,12 +457,12 @@ export function ApprovalInboxPage() {
             </div>
 
             {/* Mobile Card Queue */}
-            <div className="md:hidden divide-y divide-[#EBF3FC]">
+            <div className="md:hidden divide-y divide-border-soft">
               {currentList.map((sub) => {
                 const currentStep = getCurrentApproverStep(sub);
                 const canAct = canApproverActOnSubmission(sub, activeUser);
                 return (
-                  <div key={sub.id} className="p-4 space-y-3">
+                  <div key={sub.id} className="p-4 space-y-3 hover:bg-surface-hover transition-colors">
                     <div className="flex items-center justify-between gap-2">
                       <Link
                         to={`/approval-inbox/${sub.id}`}
@@ -478,7 +478,7 @@ export function ApprovalInboxPage() {
                     </div>
                     <Link
                       to={`/approval-inbox/${sub.id}`}
-                      className="font-semibold text-sm text-[#25354C] block leading-snug"
+                      className="font-semibold text-sm text-ink block leading-snug"
                     >
                       {sub.title}
                     </Link>
@@ -486,7 +486,7 @@ export function ApprovalInboxPage() {
                       <span>
                         {sub.applicantName} • {sub.unitName}
                       </span>
-                      <span className="font-display font-bold text-[#25354C]">
+                      <span className="font-display font-bold text-ink tabular-nums">
                         {formatRupiah(sub.amount)}
                       </span>
                     </div>
@@ -571,7 +571,7 @@ export function ApprovalInboxPage() {
                   ? 'Tuliskan alasan penolakan secara jelas untuk pemohon...'
                   : 'Tambahkan catatan singkat jika diperlukan...'
               }
-              className="glass-input w-full p-3 rounded-xl text-sm text-[#25354C]"
+              className="glass-input w-full p-3 rounded-xl text-sm text-ink"
             />
             {actionError && (
               <p className="mt-1.5 text-xs font-medium text-danger-deep">{actionError}</p>

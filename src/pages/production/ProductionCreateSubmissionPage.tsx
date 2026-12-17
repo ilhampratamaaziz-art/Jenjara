@@ -82,7 +82,7 @@ export function ProductionCreateSubmissionPage() {
           <ArrowLeft className="w-3.5 h-3.5" />
           Kembali ke Pengajuan Saya
         </Link>
-        <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
           Buat Pengajuan
         </h1>
         <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -95,17 +95,17 @@ export function ProductionCreateSubmissionPage() {
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-xl bg-[#FFF3F5] border border-[#FFC4CE] p-3.5 text-xs text-danger-deep"
+              className="flex items-start gap-2.5 rounded-xl bg-[#2A1717] border border-[#5C2B2A] p-3.5 text-xs text-danger-deep"
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
-          <div className="rounded-xl bg-[#F4F9FF] border border-[#D4E6FA] p-3.5 text-xs text-[#4E6178] flex items-start gap-2.5 leading-relaxed">
+          <div className="rounded-xl bg-surface-soft border border-border-strong p-3.5 text-xs text-ink-muted flex items-start gap-2.5 leading-relaxed">
             <Info className="w-4 h-4 text-primary-deep shrink-0 mt-0.5" />
             <div>
-              Unit: <strong className="text-[#25354C]">{context?.unit?.name}</strong>.
+              Unit: <strong className="text-ink">{context?.unit?.name}</strong>.
               Lampiran (PDF, JPG, PNG, DOCX, XLSX; maks. 10 MB) dapat diunggah setelah draf disimpan.
             </div>
           </div>
@@ -127,7 +127,7 @@ export function ProductionCreateSubmissionPage() {
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="glass-input w-full h-11 px-4 rounded-xl text-sm text-[#25354C]"
+                className="glass-input w-full h-11 px-4 rounded-xl text-sm text-ink"
               />
             </div>
 
@@ -140,7 +140,7 @@ export function ProductionCreateSubmissionPage() {
                   id="prod-type"
                   value={submissionType}
                   onChange={(e) => setSubmissionType(e.target.value)}
-                  className="glass-input w-full h-11 px-3.5 rounded-xl text-sm text-[#25354C]"
+                  className="glass-input w-full h-11 px-3.5 rounded-xl text-sm text-ink"
                 >
                   {SUBMISSION_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -161,7 +161,7 @@ export function ProductionCreateSubmissionPage() {
                   value={parsedAmount > 0 ? new Intl.NumberFormat('id-ID').format(parsedAmount) : ''}
                   onChange={(e) => setAmountInput(e.target.value)}
                   placeholder="0"
-                  className="glass-input w-full h-11 px-4 rounded-xl text-sm font-display font-bold text-[#25354C]"
+                  className="glass-input w-full h-11 px-4 rounded-xl text-sm font-display font-bold text-ink"
                 />
               </div>
             </div>
@@ -175,11 +175,11 @@ export function ProductionCreateSubmissionPage() {
                 rows={4}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="glass-input w-full p-3.5 rounded-xl text-sm text-[#25354C]"
+                className="glass-input w-full p-3.5 rounded-xl text-sm text-ink"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5EFFB]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border-soft">
               <Button
                 type="button"
                 variant="secondary"

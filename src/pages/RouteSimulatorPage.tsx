@@ -55,19 +55,19 @@ export function RouteSimulatorPage() {
       {/* 1. Heading */}
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-medium text-ink leading-tight">
             Simulator Jalur Persetujuan
           </h1>
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
-            Simulasi penentuan jenjang berdasarkan nominal tanpa mengubah data.
+            Uji penentuan jenjang berdasarkan nominal tanpa mengubah data.
           </p>
         </div>
 
         <LinkButton
           to={`/pengajuan-saya/baru?nominal=${Math.max(1_000, amount || 1_000)}`}
           variant="primary"
-          size="lg"
-          leftIcon={<FilePlus2 className="w-4 h-4" />}
+          size="md"
+          leftIcon={<FilePlus2 className="w-4 h-4" strokeWidth={1.75} />}
         >
           Buat Pengajuan dengan Nominal Ini
         </LinkButton>
@@ -82,9 +82,9 @@ export function RouteSimulatorPage() {
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="sim-nominal-input"
-                  className="text-sm font-bold text-[#25354C]"
+                  className="text-sm font-medium text-ink"
                 >
-                  Nominal Pengajuan
+                  Nominal pengajuan
                 </label>
                 <button
                   type="button"
@@ -109,7 +109,7 @@ export function RouteSimulatorPage() {
                     const parsed = raw ? Number.parseInt(raw, 10) : 0;
                     setAmount(Math.min(1_000_000_000, parsed));
                   }}
-                  className="glass-input w-full h-12 pl-12 pr-4 rounded-2xl font-display text-lg font-extrabold text-[#25354C]"
+                  className="glass-input w-full h-12 pl-12 pr-4 rounded-xl font-display text-lg font-medium text-ink tabular-nums"
                 />
               </div>
 
@@ -126,10 +126,10 @@ export function RouteSimulatorPage() {
                   aria-label="Slider nominal simulasi jalur"
                   className="jenjara-slider w-full"
                   style={{
-                    background: `linear-gradient(to right, #0284C7 0%, #22D3EE ${sliderPct}%, rgba(125, 211, 252, 0.34) ${sliderPct}%, rgba(125, 211, 252, 0.34) 100%)`,
+                    background: `linear-gradient(to right, var(--color-primary) 0%, var(--color-primary) ${sliderPct}%, var(--color-border-soft) ${sliderPct}%, var(--color-border-soft) 100%)`,
                   }}
                 />
-                <div className="flex items-center justify-between text-xs font-medium text-[#70829A]">
+                <div className="flex items-center justify-between text-xs font-medium text-ink-muted tabular-nums">
                   <button
                     type="button"
                     onClick={() => setAmount(MIN_SIM)}
@@ -147,10 +147,10 @@ export function RouteSimulatorPage() {
                 </div>
               </div>
 
-              {/* Preset Test Buttons matching Section 17.1 */}
+              {/* Preset Test Buttons */}
               <div className="space-y-2 pt-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">
-                  Nominal Uji Cepat
+                <div className="text-xs font-medium text-ink-subtle">
+                  Nominal uji cepat
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {PRESETS.map((p) => (
@@ -158,10 +158,10 @@ export function RouteSimulatorPage() {
                       key={p.value}
                       type="button"
                       onClick={() => setAmount(p.value)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer tabular-nums ${
                         amount === p.value
-                          ? 'bg-powder text-[#2166B3] border-primary'
-                          : 'bg-white/80 text-[#4A5A71] border-powder hover:bg-white'
+                          ? 'bg-powder text-primary-deep border-primary'
+                          : 'bg-surface-soft text-ink-muted border-border-soft hover:bg-surface-hover hover:text-ink'
                       }`}
                     >
                       {p.label}
@@ -172,12 +172,12 @@ export function RouteSimulatorPage() {
             </div>
 
             {/* Aturan Contoh Info Box */}
-            <div className="rounded-2xl bg-[#F4F9FF] border border-[#D4E6FA] p-4 space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#2166B3]">
-                <Info className="w-4 h-4" />
-                Aturan Contoh (Konfigurasi Demo)
+            <div className="rounded-xl bg-surface-soft border border-border-soft p-4 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                <Info className="w-4 h-4 text-ink-muted" strokeWidth={1.75} />
+                Aturan aktif (Konfigurasi simulasi)
               </div>
-              <ul className="text-xs text-[#4E6178] space-y-1.5 leading-relaxed">
+              <ul className="text-xs text-ink-muted space-y-1.5 leading-relaxed tabular-nums">
                 <li>
                   • <strong>&lt; Rp1.000.000</strong> → Kepala Unit
                 </li>
@@ -198,19 +198,19 @@ export function RouteSimulatorPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-[#25354C]">
-                    Jalur Persetujuan yang Dihasilkan
+                  <h2 className="font-display text-lg font-medium text-ink">
+                    Jalur persetujuan yang dihasilkan
                   </h2>
-                  <p className="text-xs text-ink-muted mt-0.5">
-                    Untuk nominal <strong>{formatRupiahSpaced(Math.max(1000, amount))}</strong>
+                  <p className="text-xs text-ink-muted mt-0.5 tabular-nums">
+                    Untuk nominal <strong className="font-medium text-ink">{formatRupiahSpaced(Math.max(1000, amount))}</strong>
                   </p>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-powder text-[#2166B3] text-xs font-bold">
-                  {result.steps.length} Tingkat Persetujuan
+                <span className="px-3 py-1 rounded-lg bg-powder text-primary-deep text-xs font-medium tabular-nums">
+                  {result.steps.length} tingkat persetujuan
                 </span>
               </div>
 
-              <div className="rounded-3xl glass-subtle p-4 sm:p-5">
+              <div className="rounded-xl glass-subtle p-4 sm:p-5">
                 <ApprovalFlowStepper steps={result.steps} />
               </div>
 
@@ -219,12 +219,12 @@ export function RouteSimulatorPage() {
                 {result.steps.map((st) => (
                   <div
                     key={st.id}
-                    className="rounded-2xl bg-white/85 border border-[#E1EEFC] p-3.5 space-y-1"
+                    className="rounded-xl bg-surface-soft border border-border-soft p-3.5 space-y-1"
                   >
-                    <div className="text-[11px] font-bold text-primary-deep">
+                    <div className="text-xs font-medium text-primary-deep tabular-nums">
                       Tahap {st.stepOrder}
                     </div>
-                    <div className="text-sm font-bold text-[#25354C]">{st.roleLabel}</div>
+                    <div className="text-sm font-medium text-ink">{st.roleLabel}</div>
                     <div className="text-xs text-ink-muted">{st.approverName}</div>
                     <div className="text-[11px] text-ink-subtle pt-1">{st.subtitle}</div>
                   </div>
@@ -233,15 +233,15 @@ export function RouteSimulatorPage() {
             </div>
 
             {/* Result Summary Banner */}
-            <div className="rounded-2xl bg-linear-to-r from-[#EBF5FF] via-[#F2F6FF] to-[#EFEBFF] border border-[#C6E1FA] p-4 flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-white text-primary-deep flex items-center justify-center shrink-0 shadow-xs">
-                <Sparkles className="w-4 h-4" />
+            <div className="rounded-xl bg-surface-soft border border-border-soft p-4 flex items-start gap-3">
+              <div className="w-9 h-9 rounded-lg bg-surface border border-border-soft text-primary-deep flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" strokeWidth={1.75} />
               </div>
               <div>
-                <div className="text-sm font-bold text-[#25354C]">
+                <div className="text-sm font-medium text-ink">
                   Hasil: {result.steps.length} tingkat persetujuan — {result.rule.name}
                 </div>
-                <p className="text-xs text-[#4E6178] mt-1 leading-relaxed">
+                <p className="text-xs text-ink-muted mt-1 leading-relaxed">
                   {result.rule.description} Simulasi ini sepenuhnya terisolasi dan tidak mengubah
                   data pengajuan yang sedang berjalan.
                 </p>

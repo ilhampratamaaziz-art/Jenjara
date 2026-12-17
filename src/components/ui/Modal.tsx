@@ -78,16 +78,16 @@ export function Modal({
             animate="animate"
             exit="exit"
             onClick={onClose}
-            className="fixed inset-0 bg-ink/25 backdrop-blur-[6px]"
+            className="fixed inset-0 bg-black/72"
             aria-hidden="true"
           />
           <ModalTransition
-            className={`relative z-10 w-full ${sizeClasses[size]} glass-floating rounded-3xl overflow-hidden max-h-[90vh] flex flex-col`}
+            className={`relative z-10 w-full ${sizeClasses[size]} glass-floating rounded-2xl overflow-hidden max-h-[90vh] flex flex-col`}
           >
             <div ref={panelRef} tabIndex={-1} className="outline-none flex flex-col max-h-[90vh]">
-              <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-powder/70">
+              <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-border-soft">
                 <div>
-                  <h2 id={titleId} className="font-display text-lg font-bold text-[#25354C]">
+                  <h2 id={titleId} className="font-display text-lg font-bold text-ink">
                     {title}
                   </h2>
                   {description && (
@@ -101,7 +101,7 @@ export function Modal({
                   data-modal-close
                   onClick={onClose}
                   aria-label="Tutup dialog"
-                  className="p-2 rounded-xl text-ink-muted hover:text-[#25354C] hover:bg-powder/60 transition-colors cursor-pointer"
+                  className="p-2 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>

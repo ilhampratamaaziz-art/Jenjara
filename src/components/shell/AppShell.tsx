@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {!hasManagedBackdrop && <DayNightBackdrop />}
       <DashboardRevealWave active={isInitialReveal} />
 
-      <div className="relative z-10 min-h-screen w-full px-3 sm:px-6 lg:px-10 py-4 sm:py-5 max-w-360 mx-auto flex gap-4 lg:gap-6">
+      <div className="relative z-10 min-h-dvh w-full flex items-stretch">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-70 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-primary-strong focus:text-white focus:font-semibold"
@@ -33,14 +33,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           Lewati ke konten utama
         </a>
 
-        {/* Stage 1b — Sidebar Entrance */}
+        {/* Stage 1b — Full-Height Desktop Sidebar Entrance */}
         <Sidebar />
 
-        <div className="flex-1 min-w-0 w-full flex flex-col gap-5">
-          {/* Stage 1c — Topbar Entrance (glass-topbar directly on motion.header) */}
+        <div className="flex-1 min-w-0 w-full flex flex-col gap-5 px-3 sm:px-6 lg:px-8 py-4 sm:py-5 max-w-360 mx-auto">
+          {/* Stage 1c — Topbar Entrance */}
           <Topbar />
 
-          <main id="main-content" className="flex-1 min-w-0 w-full pb-10">
+          <main id="main-content" className="flex-1 min-w-0 w-full overflow-x-clip pb-6">
             {children}
           </main>
         </div>

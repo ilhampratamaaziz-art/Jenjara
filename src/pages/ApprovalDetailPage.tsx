@@ -119,7 +119,7 @@ export function ApprovalDetailPage() {
             Kembali ke Approval Inbox
           </Link>
           <div className="flex items-center gap-3 flex-wrap min-w-0">
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
               Detail Approval
             </h1>
             <StatusBadge status={submission.status} />
@@ -139,12 +139,12 @@ export function ApprovalDetailPage() {
       <StaggerItem>
         <GlassCard variant="elevated" padding="lg">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-base font-bold text-[#25354C]">
+            <h2 className="font-display text-base font-bold text-ink">
               Progres Jalur Persetujuan
             </h2>
             <span className="text-xs font-medium text-ink-muted">{submission.ruleName}</span>
           </div>
-          <div className="rounded-2xl bg-linear-to-r from-[#F4F9FF] via-white/90 to-[#F5F2FF] border border-[#E1EEFC] p-5">
+          <div className="rounded-2xl bg-surface-soft border border-border-soft p-5">
             <ApprovalFlowStepper
               steps={submission.approvalRoute}
               applicantLabel={submission.applicantName}
@@ -158,41 +158,41 @@ export function ApprovalDetailPage() {
         {/* Left: Full Submission Context + Timeline */}
         <StaggerItem className="lg:col-span-7 space-y-5">
           <GlassCard variant="elevated" padding="lg" className="space-y-4">
-            <h2 className="font-display text-base font-bold text-[#25354C] border-b border-[#E5EFFB] pb-3">
+            <h2 className="font-display text-base font-bold text-ink border-b border-border-soft pb-3">
               Informasi Lengkap Pengajuan
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[#7D8EA3]">
                   <UserCircle2 className="w-3.5 h-3.5" /> Pemohon
                 </div>
-                <div className="font-bold text-[#25354C] mt-1">{submission.applicantName}</div>
+                <div className="font-bold text-ink mt-1">{submission.applicantName}</div>
               </div>
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[#7D8EA3]">
                   <Building2 className="w-3.5 h-3.5" /> Unit / Divisi
                 </div>
-                <div className="font-bold text-[#25354C] mt-1">{submission.unitName}</div>
+                <div className="font-bold text-ink mt-1">{submission.unitName}</div>
               </div>
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[#7D8EA3]">
                   <FileText className="w-3.5 h-3.5" /> Jenis
                 </div>
-                <div className="font-bold text-[#25354C] mt-1">{submission.type}</div>
+                <div className="font-bold text-ink mt-1">{submission.type}</div>
               </div>
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[#7D8EA3]">
                   <Calendar className="w-3.5 h-3.5" /> Diajukan
                 </div>
-                <div className="font-bold text-[#25354C] mt-1">
+                <div className="font-bold text-ink mt-1">
                   {formatDateTimeID(submission.createdAt)}
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl bg-linear-to-r from-[#EEF6FF] to-[#F3F0FF] border border-[#D4E6FA] p-4 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#5B7290]">
+            <div className="rounded-2xl bg-[#191713] border border-[#5E4B2C]/65 p-4 flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 Nominal Diajukan
               </span>
               <span className="font-display text-2xl font-extrabold text-primary-deep">
@@ -204,7 +204,7 @@ export function ApprovalDetailPage() {
               <div className="text-xs font-bold uppercase tracking-wider text-[#7D8EA3] mb-1.5">
                 Justifikasi & Rincian
               </div>
-              <p className="text-sm text-ink leading-relaxed bg-white/80 rounded-xl p-4 border border-[#E3EEFA]">
+              <p className="text-sm text-ink leading-relaxed bg-surface rounded-xl p-4 border border-border-soft">
                 {submission.description}
               </p>
             </div>
@@ -218,13 +218,13 @@ export function ApprovalDetailPage() {
                   {submission.attachments.map((att) => (
                     <li
                       key={att.id}
-                      className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/85 border border-[#E1EEFC] text-xs"
+                      className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-surface border border-border-soft text-xs"
                     >
-                      <span className="flex items-center gap-2 font-semibold text-[#25354C]">
+                      <span className="flex items-center gap-2 font-semibold text-ink">
                         <Paperclip className="w-3.5 h-3.5 text-primary-strong" />
                         {att.name}
                       </span>
-                      <span className="text-[#70829A]">{formatFileSize(att.sizeBytes)}</span>
+                      <span className="text-ink-muted">{formatFileSize(att.sizeBytes)}</span>
                     </li>
                   ))}
                 </ul>
@@ -233,7 +233,7 @@ export function ApprovalDetailPage() {
           </GlassCard>
 
           <GlassCard variant="elevated" padding="lg" className="space-y-4">
-            <h2 className="font-display text-base font-bold text-[#25354C] border-b border-[#E5EFFB] pb-3">
+            <h2 className="font-display text-base font-bold text-ink border-b border-border-soft pb-3">
               Timeline Persetujuan & Audit
             </h2>
             <ol className="space-y-4">
@@ -255,11 +255,11 @@ export function ApprovalDetailPage() {
                     }`}
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-[#25354C]">
+                    <div className="text-xs font-bold text-ink">
                       {log.actorName}{' '}
-                      <span className="font-medium text-[#70829A]">({log.actorRole})</span>
+                      <span className="font-medium text-ink-muted">({log.actorRole})</span>
                     </div>
-                    <p className="text-xs text-[#4A5A71] mt-0.5">{log.note}</p>
+                    <p className="text-xs text-ink-muted mt-0.5">{log.note}</p>
                     <div className="text-[11px] text-ink-subtle mt-1">
                       {formatDateTimeID(log.timestamp)}
                     </div>
@@ -273,23 +273,23 @@ export function ApprovalDetailPage() {
         {/* Right: Sticky Approval Decision Panel */}
         <StaggerItem className="lg:col-span-5 lg:sticky lg:top-24">
           <GlassCard variant="elevated" padding="lg" className="space-y-5">
-            <div className="flex items-center gap-3 border-b border-[#E5EFFB] pb-4">
+            <div className="flex items-center gap-3 border-b border-border-soft pb-4">
               <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-powder to-lavender text-primary-deep flex items-center justify-center">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="font-display text-base font-bold text-[#25354C]">
+                <h2 className="font-display text-base font-bold text-ink">
                   Panel Keputusan Penyetuju
                 </h2>
                 <p className="text-xs text-ink-muted">
-                  Aktif sebagai: <strong className="text-[#25354C]">{activeUser.title}</strong>
+                  Aktif sebagai: <strong className="text-ink">{activeUser.title}</strong>
                 </p>
               </div>
             </div>
 
             {canAct && currentStep ? (
               <div className="space-y-4">
-                <div className="rounded-xl bg-[#EEF7FF] border border-[#B9DCFA] p-3.5 text-xs text-[#2166B3]">
+                <div className="rounded-xl bg-surface-soft border border-primary/45 p-3.5 text-xs text-primary-deep">
                   <strong>Giliran Anda ({currentStep.roleLabel}):</strong> Tinjau informasi di
                   samping lalu berikan keputusan. Setiap keputusan dicatat permanen pada audit log.
                 </div>
@@ -313,7 +313,7 @@ export function ApprovalDetailPage() {
                       setError('');
                     }}
                     placeholder="Contoh: Disetujui sesuai alokasi anggaran unit / Ditolak karena spesifikasi perlu revisi..."
-                    className="glass-input w-full p-3.5 rounded-xl text-sm text-[#25354C]"
+                    className="glass-input w-full p-3.5 rounded-xl text-sm text-ink"
                   />
                   {error && (
                     <p className="mt-2 text-xs font-semibold text-danger-deep flex items-center gap-1.5">
@@ -349,7 +349,7 @@ export function ApprovalDetailPage() {
                 </div>
               </div>
             ) : submission.status === 'Approved' ? (
-              <div className="rounded-2xl bg-[#EEFBF3] border border-[#BBEFD2] p-5 text-center space-y-2">
+              <div className="rounded-2xl bg-[#16271D] border border-[#2C563E] p-5 text-center space-y-2">
                 <CheckCircle2 className="w-9 h-9 text-success-deep mx-auto" />
                 <div className="font-display font-bold text-[#1E7C4C]">
                   Persetujuan Telah Selesai
@@ -360,7 +360,7 @@ export function ApprovalDetailPage() {
                 </p>
               </div>
             ) : submission.status === 'Rejected' ? (
-              <div className="rounded-2xl bg-[#FFF3F5] border border-[#FFC4CE] p-5 text-center space-y-2">
+              <div className="rounded-2xl bg-[#2A1717] border border-[#5C2B2A] p-5 text-center space-y-2">
                 <XCircle className="w-9 h-9 text-danger-deep mx-auto" />
                 <div className="font-display font-bold text-[#B6324A]">
                   Workflow Dihentikan (Ditolak)
@@ -370,8 +370,8 @@ export function ApprovalDetailPage() {
                 </p>
               </div>
             ) : currentStep && matchingDemoApprover ? (
-              <div className="rounded-2xl bg-[#F5F9FF] border border-[#D4E6FA] p-5 space-y-3">
-                <div className="text-sm font-bold text-[#25354C]">
+              <div className="rounded-2xl bg-surface-soft border border-border-strong p-5 space-y-3">
+                <div className="text-sm font-bold text-ink">
                   Bukan Giliran Jenjang Anda
                 </div>
                 <p className="text-xs text-ink-muted leading-relaxed">
@@ -387,16 +387,16 @@ export function ApprovalDetailPage() {
                       onClick={() => setActivePersona(matchingDemoApprover.id)}
                       className="w-full"
                     >
-                      Demo: Beralih ke {currentStep.roleLabel}
+                      Beralih ke {currentStep.roleLabel}
                     </Button>
                     <p className="text-[11px] text-ink-subtle leading-relaxed">
-                      Tombol ini khusus Demo Mode dan otomatis dinonaktifkan pada Production Mode.
+                      Tersedia pada mode simulasi lokal dan dinonaktifkan saat autentikasi aktif.
                     </p>
                   </>
                 )}
               </div>
             ) : (
-              <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2ECF8] p-4 text-xs text-ink-muted">
+              <div className="rounded-2xl bg-surface-soft border border-border-soft p-4 text-xs text-ink-muted">
                 Pengajuan berstatus <strong>{submission.status}</strong> dan tidak memiliki tahap
                 persetujuan aktif.
               </div>

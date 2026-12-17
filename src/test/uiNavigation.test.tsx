@@ -233,7 +233,7 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     const nav = screen.getByRole('navigation', { name: /Navigasi utama/i });
     await user.click(within(nav).getByRole('link', { name: /Dashboard/i }));
     await waitFor(() => {
-      expect(screen.getByText('13')).toBeInTheDocument();
+      expect(screen.getAllByText('13').length).toBeGreaterThanOrEqual(1);
     });
     expect(screen.getAllByText(/Pengadaan Perangkat Audio Lab/i).length).toBeGreaterThanOrEqual(1);
   });

@@ -1,55 +1,26 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="dark" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="JENJARA — Intelligent Approval Workspace. Kelola pengajuan dan persetujuan dokumen secara berjenjang, otomatis, transparan, dan akuntabel."
+      content="JENJARA adalah aplikasi untuk mengelola pengajuan, proses persetujuan bertingkat, delegasi wewenang, dan riwayat aktivitas organisasi dalam satu sistem terintegrasi."
     />
-    <title>JENJARA — Intelligent Approval Workspace</title>
+    <title>JENJARA — Sistem Persetujuan Organisasi</title>
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23E0F7FF'/%3E%3Cpath d='M8 21.5L16.5 13L21 17.5L12.5 26C11.2 27.3 9.1 27.3 7.8 26C6.6 24.8 6.6 22.8 8 21.5Z' fill='%2322D3EE'/%3E%3Cpath d='M17.2 8.8C18.5 7.5 20.6 7.5 21.9 8.8L31.4 18.3C32.7 19.6 32.7 21.7 31.4 23L21.9 32.5C20.6 33.8 18.5 33.8 17.2 32.5C15.9 31.2 15.9 29.1 17.2 27.8L24.4 20.6L17.2 13.5C15.9 12.2 15.9 10.1 17.2 8.8Z' fill='%230EA5E9'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23171715'/%3E%3Cpath d='M8 21.5L16.5 13L21 17.5L12.5 26C11.2 27.3 9.1 27.3 7.8 26C6.6 24.8 6.6 22.8 8 21.5Z' fill='%238E7447'/%3E%3Cpath d='M17.2 8.8C18.5 7.5 20.6 7.5 21.9 8.8L31.4 18.3C32.7 19.6 32.7 21.7 31.4 23L21.9 32.5C20.6 33.8 18.5 33.8 17.2 32.5C15.9 31.2 15.9 29.1 17.2 27.8L24.4 20.6L17.2 13.5C15.9 12.2 15.9 10.1 17.2 8.8Z' fill='%23C5A46D'/%3E%3C/svg%3E"
     />
     <script>
       (function () {
         try {
-          var key = 'jenjara_theme_v1';
-          var stored = window.localStorage.getItem(key);
-          var theme =
-            stored === 'dark' || stored === 'light'
-              ? stored
-              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
           var root = document.documentElement;
-          root.dataset.theme = theme;
-          root.dataset.themeReady = 'false';
-          root.style.colorScheme = theme;
-          if (theme === 'dark') {
-            root.classList.add('dark');
-          } else {
-            root.classList.remove('dark');
-          }
-          // Preload ONLY the active theme & viewport-appropriate WebP background
-          var isMobile = window.innerWidth < 768;
-          var preload = document.createElement('link');
-          preload.rel = 'preload';
-          preload.as = 'image';
-          preload.type = 'image/webp';
-          preload.setAttribute('fetchpriority', 'high');
-          if (theme === 'dark') {
-            preload.href = isMobile
-              ? '/bg/jenjara-office-night-mobile.webp'
-              : '/bg/jenjara-office-night.webp';
-          } else {
-            preload.href = isMobile
-              ? '/bg/jenjara-office-day-mobile.webp'
-              : '/bg/jenjara-office-day.webp';
-          }
-          document.head.appendChild(preload);
+          root.dataset.theme = 'dark';
+          root.dataset.themeReady = 'true';
+          root.style.colorScheme = 'dark';
+          root.classList.add('dark');
         } catch (e) {}
       })();
     </script>

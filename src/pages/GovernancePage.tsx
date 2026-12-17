@@ -10,9 +10,9 @@ import { GlassCard } from '../components/ui/GlassCard';
 import { Modal } from '../components/ui/Modal';
 
 function statusBadge(status: DemoRuleChangeRequest['status']) {
-  if (status === 'APPROVED') return 'bg-[#E5F9EE] text-[#1F7A4A] border-[#BBEFD2]';
-  if (status === 'REJECTED') return 'bg-[#FFECEF] text-danger-deep border-[#FFC4CE]';
-  return 'bg-[#FFF6DB] text-warning-deep border-[#F5DF98]';
+  if (status === 'APPROVED') return 'bg-[#16271D] text-success-deep border-[#2C563E]';
+  if (status === 'REJECTED') return 'bg-[#2A1717] text-danger-deep border-[#5C2B2A]';
+  return 'bg-[#2B2316] text-warning-deep border-[#5E4B2C]';
 }
 
 function statusLabel(status: DemoRuleChangeRequest['status']) {
@@ -76,7 +76,7 @@ export function GovernancePage() {
     <PageTransition className="space-y-5">
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
             Tata Kelola Aturan
           </h1>
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -115,7 +115,7 @@ export function GovernancePage() {
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-display text-sm font-bold text-[#25354C]">
+                        <span className="font-display text-sm font-bold text-ink">
                           {req.ruleName}
                         </span>
                         <span className="text-[11px] font-semibold text-primary-deep bg-powder px-2 py-0.5 rounded-full">
@@ -136,7 +136,7 @@ export function GovernancePage() {
                       </div>
                       {req.checkerName && (
                         <div className="text-xs text-ink-muted">
-                          Checker: <strong className="text-[#25354C]">{req.checkerName}</strong> •{' '}
+                          Checker: <strong className="text-ink">{req.checkerName}</strong> •{' '}
                           {req.decisionNote} ({req.decidedAt ? formatDateTimeID(req.decidedAt) : ''})
                         </div>
                       )}
@@ -177,7 +177,7 @@ export function GovernancePage() {
       >
         <form onSubmit={handlePropose} className="space-y-4">
           {error && (
-            <div role="alert" className="flex items-start gap-2 rounded-xl bg-[#FFF3F5] border border-[#FFC4CE] p-3 text-xs text-danger-deep">
+            <div role="alert" className="flex items-start gap-2 rounded-xl bg-[#2A1717] border border-[#5C2B2A] p-3 text-xs text-danger-deep">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -191,7 +191,7 @@ export function GovernancePage() {
               id="rcr-rule"
               value={ruleId}
               onChange={(e) => setRuleId(e.target.value)}
-              className="glass-input w-full h-10 px-3 rounded-xl text-sm text-[#25354C]"
+              className="glass-input w-full h-10 px-3 rounded-xl text-sm text-ink"
             >
               {rules.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -212,7 +212,7 @@ export function GovernancePage() {
                 inputMode="numeric"
                 value={minAmount}
                 onChange={(e) => setMinAmount(e.target.value)}
-                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-[#25354C]"
+                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-ink"
               />
             </div>
             <div>
@@ -225,7 +225,7 @@ export function GovernancePage() {
                 inputMode="numeric"
                 value={maxAmount}
                 onChange={(e) => setMaxAmount(e.target.value)}
-                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-[#25354C]"
+                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-ink"
               />
             </div>
           </div>
@@ -240,7 +240,7 @@ export function GovernancePage() {
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Contoh: Naikkan batas jalur 2 tingkat ke Rp7,5 juta"
-              className="glass-input w-full h-10 px-3 rounded-xl text-sm text-[#25354C]"
+              className="glass-input w-full h-10 px-3 rounded-xl text-sm text-ink"
             />
           </div>
 
@@ -254,7 +254,7 @@ export function GovernancePage() {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Minimal 10 karakter..."
-              className="glass-input w-full p-3 rounded-xl text-sm text-[#25354C]"
+              className="glass-input w-full p-3 rounded-xl text-sm text-ink"
             />
           </div>
 
@@ -281,7 +281,7 @@ export function GovernancePage() {
       >
         <div className="space-y-4">
           {error && (
-            <div role="alert" className="flex items-start gap-2 rounded-xl bg-[#FFF3F5] border border-[#FFC4CE] p-3 text-xs text-danger-deep">
+            <div role="alert" className="flex items-start gap-2 rounded-xl bg-[#2A1717] border border-[#5C2B2A] p-3 text-xs text-danger-deep">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -297,7 +297,7 @@ export function GovernancePage() {
               value={decisionNote}
               onChange={(e) => setDecisionNote(e.target.value)}
               placeholder="Wajib minimal 5 karakter jika menolak..."
-              className="glass-input w-full p-3 rounded-xl text-sm text-[#25354C]"
+              className="glass-input w-full p-3 rounded-xl text-sm text-ink"
             />
           </div>
 

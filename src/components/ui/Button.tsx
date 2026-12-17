@@ -22,17 +22,17 @@ interface LinkButtonProps extends LinkProps {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-linear-to-r from-sky-600 to-cyan-600 text-white shadow-[0_8px_22px_-6px_rgba(2,132,199,0.52)] hover:from-sky-700 hover:to-cyan-700 border border-white/40',
+    'bg-linear-to-b from-[#D6BD8A] to-[#B89459] hover:from-[#E0CA9B] hover:to-[#C5A46D] text-[#101010] font-semibold shadow-sm border border-[#E6D0A3]/35',
   secondary:
-    'bg-white/80 text-ink border border-sky-200 hover:bg-white hover:border-primary shadow-[0_4px_14px_-6px_rgba(14,165,233,0.20)]',
+    'bg-surface-hover text-ink border border-border-strong hover:bg-[#2F2C26] hover:border-[#5D5446] shadow-xs',
   soft:
-    'bg-powder/80 text-primary-deep border border-sky-300 hover:bg-powder hover:border-primary',
+    'bg-powder text-primary-deep border border-primary/35 hover:bg-[#352C1F] hover:border-primary/55',
   success:
-    'bg-linear-to-r from-[#179E62] to-[#29C27B] text-white shadow-[0_8px_20px_-6px_rgba(16,185,129,0.48)] hover:from-[#128954] hover:to-[#20B26E] border border-white/30',
+    'bg-[#357A54] hover:bg-[#2E6A49] text-[#F0ECE3] shadow-xs border border-[#4EA875]/35',
   danger:
-    'bg-linear-to-r from-[#E64D66] to-[#F47284] text-white shadow-[0_8px_20px_-6px_rgba(230,77,102,0.45)] hover:from-[#D43F58] hover:to-[#EC6074] border border-white/30',
+    'bg-[#9B4340] hover:bg-[#873835] text-[#F0ECE3] shadow-xs border border-[#C25E5A]/35',
   ghost:
-    'bg-transparent text-[#4D5D73] hover:bg-powder/55 hover:text-[#25354C] border border-transparent',
+    'bg-transparent text-ink-muted hover:bg-surface-hover hover:text-ink border border-transparent',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -42,7 +42,7 @@ const sizeStyles: Record<ButtonSize, string> = {
 };
 
 const baseStyle =
-  'inline-flex items-center justify-center font-semibold leading-snug text-center tracking-[-0.01em] max-w-full transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] disabled:opacity-55 disabled:pointer-events-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1';
+  'inline-flex items-center justify-center font-medium leading-snug text-center max-w-full transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:opacity-55 disabled:pointer-events-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1';
 
 export function Button({
   variant = 'primary',

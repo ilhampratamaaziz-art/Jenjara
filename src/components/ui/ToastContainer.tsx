@@ -7,22 +7,22 @@ const toneMap = {
   info: {
     Icon: Info,
     iconBg: 'bg-powder text-primary-deep',
-    border: 'border-[#B9DCFA]',
+    border: 'border-primary/45',
   },
   success: {
     Icon: CheckCircle2,
-    iconBg: 'bg-[#E5F9EE] text-[#1F7A4A]',
-    border: 'border-[#A7E6C5]',
+    iconBg: 'bg-[#16271D] text-success-deep',
+    border: 'border-[#2C563E]',
   },
   warning: {
     Icon: AlertTriangle,
-    iconBg: 'bg-[#FFF6DB] text-warning-deep',
-    border: 'border-warning',
+    iconBg: 'bg-[#2B2316] text-warning-deep',
+    border: 'border-[#5E4B2C]',
   },
   danger: {
     Icon: XCircle,
-    iconBg: 'bg-[#FFECEF] text-danger-deep',
-    border: 'border-[#FFB5C0]',
+    iconBg: 'bg-[#2A1717] text-danger-deep',
+    border: 'border-[#5C2B2A]',
   },
 };
 
@@ -48,7 +48,7 @@ export function ToastContainer() {
                 <Icon className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1 pt-0.5">
-                <p className="text-sm font-semibold text-[#25354C] leading-snug">{toast.title}</p>
+                <p className="text-sm font-semibold text-ink leading-snug">{toast.title}</p>
                 {toast.description && (
                   <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">
                     {toast.description}

@@ -92,7 +92,7 @@ export function MySubmissionsPage() {
       {/* 1. Heading + Primary CTA */}
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
             Pengajuan Saya
           </h1>
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -113,10 +113,10 @@ export function MySubmissionsPage() {
       {/* 2. Filter & Search Controls */}
       <StaggerItem>
         <GlassCard variant="elevated" padding="sm" className="space-y-3">
-          <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
-            <div className="relative flex-1 max-w-md">
+          <div className="flex flex-col xl:flex-row xl:flex-wrap gap-3 items-stretch xl:items-center justify-between">
+            <div className="relative flex-1 min-w-0 xl:min-w-52 max-w-md">
               <Search
-                className="w-4 h-4 text-[#7892B0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -127,7 +127,7 @@ export function MySubmissionsPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari nomor, judul, atau unit..."
                 aria-label="Cari daftar pengajuan"
-                className="glass-input w-full h-10 pl-10 pr-4 rounded-xl text-sm text-[#25354C] placeholder:text-ink-subtle"
+                className="glass-input w-full h-10 pl-10 pr-4 rounded-xl text-sm text-ink placeholder:text-ink-subtle"
               />
             </div>
 
@@ -150,7 +150,7 @@ export function MySubmissionsPage() {
 
               <div className="relative flex items-center">
                 <ArrowUpDown
-                  className="w-3.5 h-3.5 text-[#7892B0] absolute left-3 pointer-events-none"
+                  className="w-3.5 h-3.5 text-ink-subtle absolute left-3 pointer-events-none"
                   aria-hidden="true"
                 />
                 <select
@@ -170,7 +170,7 @@ export function MySubmissionsPage() {
 
               {activeUser.role === 'applicant' && (
                 <div
-                  className="inline-flex rounded-xl bg-[#F0F6FC] p-1 border border-powder"
+                  className="inline-flex rounded-xl bg-surface-soft p-1 border border-powder"
                   role="group"
                   aria-label="Cakupan pengajuan"
                 >
@@ -179,8 +179,8 @@ export function MySubmissionsPage() {
                     onClick={() => setScope('mine')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       scope === 'mine'
-                        ? 'bg-white text-primary-deep shadow-xs'
-                        : 'text-ink-muted hover:text-[#25354C]'
+                        ? 'bg-surface text-primary-deep shadow-xs'
+                        : 'text-ink-muted hover:text-ink'
                     }`}
                   >
                     Milik Saya
@@ -190,8 +190,8 @@ export function MySubmissionsPage() {
                     onClick={() => setScope('all')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       scope === 'all'
-                        ? 'bg-white text-primary-deep shadow-xs'
-                        : 'text-ink-muted hover:text-[#25354C]'
+                        ? 'bg-surface text-primary-deep shadow-xs'
+                        : 'text-ink-muted hover:text-ink'
                     }`}
                   >
                     Semua Unit ({submissions.length})
@@ -201,7 +201,7 @@ export function MySubmissionsPage() {
 
               <div className="flex items-center gap-1.5 text-xs text-ink-muted ml-auto lg:ml-0">
                 <Filter className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-                <span className="font-semibold text-[#25354C]">{filtered.length}</span> dokumen
+                <span className="font-semibold text-ink">{filtered.length}</span> dokumen
               </div>
 
               {hasActiveFilters && (
@@ -232,8 +232,8 @@ export function MySubmissionsPage() {
                   onClick={() => setStatusFilter(item.value)}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                     active
-                      ? 'bg-powder text-[#2166B3] border-primary'
-                      : 'bg-white/70 text-[#5B6C82] border-[#E1ECF8] hover:bg-white hover:border-[#B9DCFA]'
+                      ? 'bg-powder text-primary-deep border-primary'
+                      : 'bg-surface-soft text-ink-muted border-border-soft hover:bg-surface-hover hover:border-primary/45'
                   }`}
                 >
                   {item.label}
@@ -282,61 +282,61 @@ export function MySubmissionsPage() {
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F4F9FF]/80 border-b border-[#E1EEFC] text-[11px] font-bold uppercase tracking-wider text-[#6F829B]">
-                    <th className="py-3.5 px-5">No. & Pengajuan</th>
-                    <th className="py-3.5 px-4">Unit & Tanggal</th>
-                    <th className="py-3.5 px-4 text-right">Nominal</th>
-                    <th className="py-3.5 px-4">Penyetuju Saat Ini</th>
-                    <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-5 text-right">Aksi</th>
+                  <tr className="bg-surface-soft border-b border-border-soft text-xs font-medium text-ink-subtle">
+                    <th className="py-3 px-4">No. & pengajuan</th>
+                    <th className="py-3 px-3">Unit & tanggal</th>
+                    <th className="py-3 px-3 text-right">Nominal</th>
+                    <th className="py-3 px-3">Penyetuju saat ini</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EBF3FC] text-sm">
+                <tbody className="divide-y divide-border-soft text-sm">
                   {filtered.map((sub) => {
                     const currentStep = getCurrentApproverStep(sub);
                     return (
-                      <tr key={sub.id} className="hover:bg-[#F3F9FF]/75 transition-colors">
-                        <td className="py-4 px-5 max-w-72.5">
+                      <tr key={sub.id} className="hover:bg-surface-hover focus-within:bg-surface-hover transition-colors">
+                        <td className="py-3.5 px-4 max-w-60">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-primary-deep">
                               {sub.submissionNumber}
                             </span>
-                            <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#F0F6FC] text-[#5B7290] font-medium">
+                            <span className="text-[11px] px-2 py-0.5 rounded-md bg-surface-soft border border-border-soft text-ink-muted font-medium">
                               {sub.type}
                             </span>
                           </div>
                           <Link
                             to={`/pengajuan/${sub.id}`}
-                            className="font-semibold text-[#25354C] hover:text-primary-deep mt-1 block line-clamp-1"
+                            className="font-semibold text-ink hover:text-primary-deep mt-1 block line-clamp-1"
                           >
                             {sub.title}
                           </Link>
                         </td>
-                        <td className="py-4 px-4 whitespace-nowrap">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="text-xs font-semibold text-ink">{sub.unitName}</div>
-                          <div className="text-[11px] text-[#70829A] mt-0.5">
+                          <div className="text-[11px] text-ink-muted mt-0.5">
                             {formatDateShortID(sub.createdAt)} • {sub.applicantName}
                           </div>
                         </td>
-                        <td className="py-4 px-4 text-right whitespace-nowrap">
-                          <div className="font-display font-bold text-[#25354C]">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <div className="font-display font-bold text-ink tabular-nums">
                             {formatRupiah(sub.amount)}
                           </div>
-                          <div className="text-[11px] text-[#70829A]">
+                          <div className="text-[11px] text-ink-muted">
                             {sub.approvalRoute.length} tingkat
                           </div>
                         </td>
-                        <td className="py-4 px-4 whitespace-nowrap">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
                           {currentStep ? (
                             <div className="inline-flex items-center gap-2 text-xs">
-                              <span className="w-7 h-7 rounded-lg bg-powder text-primary-deep flex items-center justify-center shrink-0">
+                              <span className="w-7 h-7 rounded-lg bg-surface-soft border border-border-soft text-ink-muted flex items-center justify-center shrink-0">
                                 <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
                               </span>
                               <div>
-                                <div className="font-semibold text-[#25354C]">
+                                <div className="font-semibold text-ink">
                                   {currentStep.roleLabel}
                                 </div>
-                                <div className="text-[11px] text-[#70829A]">
+                                <div className="text-[11px] text-ink-muted">
                                   {currentStep.approverName}
                                 </div>
                               </div>
@@ -374,14 +374,14 @@ export function MySubmissionsPage() {
             </div>
 
             {/* Mobile & Tablet Responsive Card List */}
-            <div className="lg:hidden divide-y divide-[#EBF3FC]">
+            <div className="lg:hidden divide-y divide-border-soft">
               {filtered.map((sub) => {
                 const currentStep = getCurrentApproverStep(sub);
                 return (
                   <Link
                     key={sub.id}
                     to={`/pengajuan/${sub.id}`}
-                    className="block p-4 hover:bg-[#F3F9FF]/75 transition-colors space-y-2.5"
+                    className="block p-4 hover:bg-surface-hover transition-colors space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-primary-deep">
@@ -389,19 +389,19 @@ export function MySubmissionsPage() {
                       </span>
                       <StatusBadge status={sub.status} size="xs" />
                     </div>
-                    <div className="font-semibold text-sm text-[#25354C] leading-snug">
+                    <div className="font-semibold text-sm text-ink leading-snug">
                       {sub.title}
                     </div>
                     <div className="flex items-center justify-between text-xs text-ink-muted">
                       <span>
                         {sub.unitName} • {formatDateShortID(sub.createdAt)}
                       </span>
-                      <span className="font-display font-bold text-[#25354C]">
+                      <span className="font-display font-bold text-ink">
                         {formatRupiah(sub.amount)}
                       </span>
                     </div>
                     {currentStep && (
-                      <div className="text-[11px] font-medium text-primary-deep bg-[#F1F8FF] rounded-lg px-2.5 py-1.5 inline-flex items-center gap-1.5">
+                      <div className="text-[11px] font-medium text-primary-deep bg-powder rounded-lg px-2.5 py-1.5 inline-flex items-center gap-1.5">
                         <UserCheck className="w-3.5 h-3.5" />
                         Menunggu {currentStep.roleLabel} ({currentStep.approverName})
                       </div>

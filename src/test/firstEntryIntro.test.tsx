@@ -20,7 +20,7 @@ describe('JENJARA Direct Demo Entry Flow (Intro -> Cinematic Reveal -> Dashboard
     // Step 1: First-entry Intro
     expect(screen.getByTestId('first-entry-intro')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'JENJARA' })).toBeInTheDocument();
-    expect(screen.queryByText('Sistem Persetujuan Organisasi')).not.toBeInTheDocument();
+    expect(screen.getByText('Sistem Persetujuan Organisasi')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Coba Demo/i })).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/Email Organisasi/i)).not.toBeInTheDocument();
 

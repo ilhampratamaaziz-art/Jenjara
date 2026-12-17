@@ -5,6 +5,7 @@ import {
   Bell,
   CheckCheck,
   ChevronDown,
+  HelpCircle,
   Menu,
   Search,
   Settings,
@@ -24,7 +25,6 @@ import {
 import { useIsDesktopMd } from '../../core/theme/useIsDesktopMd';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { CinematicLogoBurst } from '../intro/CinematicBurst';
-import { ThemeToggle } from '../theme/ThemeToggle';
 import { BRAND_EMBLEM_LAYOUT_ID, BrandLogoMark } from '../ui/BrandLogo';
 
 export function Topbar() {
@@ -84,7 +84,7 @@ export function Topbar() {
       variants={prefersReduced ? initialShellReducedVariants : initialTopbarVariants}
       initial="initial"
       animate="animate"
-      className="sticky top-4 z-30 glass-topbar rounded-2xl px-2.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3"
+      className="sticky top-3 z-30 glass-topbar rounded-xl px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2 sm:gap-3"
     >
       {/* Left: Mobile Menu + Global Search Trigger */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 flex-1 min-w-0">
@@ -92,7 +92,7 @@ export function Topbar() {
           type="button"
           onClick={() => setMobileMenuOpen(true)}
           aria-label="Buka menu navigasi"
-          className="md:hidden p-1.5 sm:p-2 rounded-xl text-[#4A5A71] hover:bg-powder/70 hover:text-[#25354C] transition-colors cursor-pointer shrink-0"
+          className="md:hidden p-1.5 sm:p-2 rounded-xl text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors cursor-pointer shrink-0"
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -107,29 +107,29 @@ export function Topbar() {
         <button
           type="button"
           onClick={() => setSearchModalOpen(true)}
-          className="group flex items-center justify-center lg:justify-between gap-2 lg:gap-3 w-9 lg:w-auto lg:flex-1 min-w-0 lg:max-w-md h-9 sm:h-10 px-0 lg:px-3.5 rounded-xl glass-subtle hover:border-primary text-left transition-all duration-150 cursor-pointer overflow-hidden shrink-0 lg:shrink"
+          className="group flex items-center justify-center lg:justify-between gap-2 lg:gap-3 w-9 lg:w-auto lg:flex-1 min-w-0 lg:max-w-md h-9 sm:h-10 px-0 lg:px-3.5 rounded-xl glass-subtle hover:border-primary/60 text-left transition-[border-color,background-color] duration-150 cursor-pointer overflow-hidden shrink-0 lg:shrink"
           aria-label="Cari pengajuan, nomor, atau pemohon (Ctrl+K)"
         >
           <span className="flex items-center justify-center lg:justify-start gap-2 min-w-0 lg:flex-1 overflow-hidden">
             <Search
-              className="w-4 h-4 text-[#7892B0] group-hover:text-primary-strong shrink-0 transition-colors"
+              className="w-4 h-4 text-ink-subtle group-hover:text-primary shrink-0 transition-colors"
               aria-hidden="true"
             />
-            <span className="text-sm text-[#7E8FA5] truncate hidden lg:inline xl:hidden">
-              Cari pengajuan...
+            <span className="text-sm text-ink-subtle truncate hidden lg:inline xl:hidden">
+              Cari pengajuan
             </span>
-            <span className="text-sm text-[#7E8FA5] truncate hidden xl:inline">
-              Cari pengajuan, nomor, atau pemohon...
+            <span className="text-sm text-ink-subtle truncate hidden xl:inline">
+              Cari pengajuan, user, atau dokumen
             </span>
           </span>
-          <kbd className="hidden lg:inline-flex items-center px-2 py-0.5 text-[11px] font-semibold text-ink-muted bg-[#F1F6FC] border border-powder rounded-md shrink-0">
+          <kbd className="hidden lg:inline-flex items-center px-2 py-0.5 text-[11px] font-semibold text-ink-muted bg-surface border border-border-soft rounded-md shrink-0">
             Ctrl K
           </kbd>
         </button>
       </div>
 
-      {/* Right: Notification, Settings, Profile + Role Switcher */}
-      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+      {/* Right: Notification, Help, Settings, Profile + Role Switcher */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {/* Notifications */}
         <div className="relative" ref={notifRef}>
           <button
@@ -140,12 +140,12 @@ export function Topbar() {
             }}
             aria-label={`Notifikasi${unreadCount > 0 ? `, ${unreadCount} belum dibaca` : ''}`}
             aria-expanded={notifOpen}
-            className="relative p-1.5 sm:p-2.5 rounded-xl text-[#4A5A71] hover:text-[#25354C] hover:bg-powder/65 transition-colors cursor-pointer"
+            className="relative p-1.5 sm:p-2 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
           >
             <Bell className="w-4.75 h-4.75" />
             {unreadCount > 0 && (
               <span
-                className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#FF7388] ring-2 ring-white"
+                className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-[#181714]"
                 aria-hidden="true"
               />
             )}
@@ -154,10 +154,10 @@ export function Topbar() {
           <AnimatePresence>
             {notifOpen && (
               <DropdownTransition className="absolute right-0 mt-2.5 w-80 sm:w-90 glass-dropdown rounded-2xl overflow-hidden z-40">
-                <div className="flex items-center justify-between px-4 py-3 border-b border-powder/80">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-border-soft">
                   <div>
-                    <h3 className="font-display text-sm font-bold text-[#25354C]">Notifikasi</h3>
-                    <p className="text-[11px] text-[#70829A]">
+                    <h3 className="font-display text-sm font-bold text-ink">Notifikasi</h3>
+                    <p className="text-[11px] text-ink-muted">
                       {unreadCount > 0 ? `${unreadCount} pembaruan belum dibaca` : 'Semua sudah dibaca'}
                     </p>
                   </div>
@@ -165,7 +165,7 @@ export function Topbar() {
                     <button
                       type="button"
                       onClick={markAllNotificationsRead}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary-deep hover:text-[#1D63B0] cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary-deep hover:underline cursor-pointer"
                     >
                       <CheckCheck className="w-3.5 h-3.5" />
                       Tandai dibaca
@@ -173,9 +173,9 @@ export function Topbar() {
                   )}
                 </div>
 
-                <div className="max-h-80 overflow-y-auto divide-y divide-[#E9F2FC]">
+                <div className="max-h-80 overflow-y-auto divide-y divide-border-soft">
                   {notifications.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-[#70829A]">
+                    <div className="p-6 text-center text-xs text-ink-muted">
                       Belum ada notifikasi aktivitas.
                     </div>
                   ) : (
@@ -190,8 +190,8 @@ export function Topbar() {
                             navigate(`/pengajuan/${item.submissionId}`);
                           }
                         }}
-                        className={`w-full text-left px-4 py-3 hover:bg-powder/40 transition-colors flex items-start gap-3 cursor-pointer ${
-                          !item.read ? 'bg-[#F1F8FF]/70' : ''
+                        className={`w-full text-left px-4 py-3 hover:bg-surface-hover transition-colors flex items-start gap-3 cursor-pointer ${
+                          !item.read ? 'bg-powder/45' : ''
                         }`}
                       >
                         <span
@@ -206,7 +206,7 @@ export function Topbar() {
                           }`}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold text-[#25354C] leading-snug">
+                          <p className="text-xs font-semibold text-ink leading-snug">
                             {item.title}
                           </p>
                           <p className="text-[11px] text-ink-muted mt-0.5 line-clamp-2">
@@ -225,24 +225,32 @@ export function Topbar() {
           </AnimatePresence>
         </div>
 
-        {/* Signature Day/Night Theme Toggle */}
-        <ThemeToggle />
+        {/* Help shortcut */}
+        <button
+          type="button"
+          onClick={() => navigate('/bantuan')}
+          aria-label="Bantuan dan panduan"
+          title="Bantuan & Panduan"
+          className="hidden sm:inline-flex p-2 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
+        >
+          <HelpCircle className="w-4.75 h-4.75" />
+        </button>
 
         {/* Settings Trigger */}
         <button
           type="button"
           onClick={() => setSettingsModalOpen(true)}
-          aria-label="Pengaturan dan kontrol demo"
-          title="Pengaturan & Reset Demo"
-          className="p-1.5 sm:p-2.5 rounded-xl text-[#4A5A71] hover:text-[#25354C] hover:bg-powder/65 transition-colors cursor-pointer"
+          aria-label="Pengaturan workspace"
+          title="Pengaturan"
+          className="p-1.5 sm:p-2 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
         >
           <Settings className="w-4.75 h-4.75" />
         </button>
 
         {/* Divider */}
-        <div className="hidden sm:block h-6 w-px bg-powder" aria-hidden="true" />
+        <div className="hidden sm:block h-6 w-px bg-border-soft" aria-hidden="true" />
 
-        {/* Profile & Demo Role Switcher */}
+        {/* Profile & Role Switcher */}
         <div className="relative" ref={roleRef}>
           <button
             type="button"
@@ -251,22 +259,20 @@ export function Topbar() {
               setNotifOpen(false);
             }}
             aria-expanded={roleOpen}
-            aria-label="Ganti peran demonstrasi dan profil pengguna"
-            className="flex items-center gap-1 sm:gap-2.5 pl-1 pr-1 sm:pl-1.5 sm:pr-2.5 py-1 rounded-2xl glass-subtle hover:border-primary transition-all cursor-pointer"
+            aria-label="Ganti peran dan profil pengguna"
+            className="flex items-center gap-1 sm:gap-2.5 pl-1 pr-1 sm:pl-1.5 sm:pr-2.5 py-1 rounded-xl glass-subtle hover:border-border-strong transition-colors cursor-pointer"
           >
-            <div
-              className={`w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-xl bg-linear-to-br ${activeUser.avatarBg} text-white font-display font-bold text-xs flex items-center justify-center shadow-xs shrink-0`}
-            >
+            <div className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-full bg-[#242019] border border-[#5E4B2C]/80 text-[#D6BD8A] font-display font-semibold text-xs flex items-center justify-center shrink-0">
               {activeUser.avatarInitials}
             </div>
             <div className="hidden sm:block text-left leading-tight max-w-35">
-              <div className="text-xs font-bold text-[#25354C] truncate">{activeUser.name}</div>
-              <div className="text-[11px] font-medium text-ink-muted truncate">
+              <div className="text-xs font-medium text-ink truncate">{activeUser.name}</div>
+              <div className="text-[11px] font-normal text-ink-muted truncate">
                 {activeUser.title}
               </div>
             </div>
             <ChevronDown
-              className={`w-4 h-4 text-[#70829A] transition-transform duration-200 ${
+              className={`w-4 h-4 text-ink-subtle transition-transform duration-200 ${
                 roleOpen ? 'rotate-180' : ''
               }`}
               aria-hidden="true"
@@ -276,13 +282,13 @@ export function Topbar() {
           <AnimatePresence>
             {roleOpen && (
               <DropdownTransition className="absolute right-0 mt-2.5 w-72.5 sm:w-80 glass-dropdown rounded-2xl overflow-hidden z-40">
-                <div className="px-4 py-3 border-b border-powder/80 bg-linear-to-r from-[#F0F7FF]/90 to-[#F5F2FF]/80">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary-deep">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Role Switcher (Mode Demo)
+                <div className="px-4 py-3 border-b border-border-soft bg-surface-soft">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                    <Sparkles className="w-3.5 h-3.5 text-primary-deep" />
+                    Ganti Peran
                   </div>
                   <p className="text-[11px] text-ink-muted mt-0.5">
-                    Pilih peran untuk mencoba alur pengajuan dan persetujuan berjenjang.
+                    Pilih peran untuk meninjau alur pengajuan dan persetujuan berjenjang.
                   </p>
                 </div>
 
@@ -303,19 +309,17 @@ export function Topbar() {
                           setActivePersona(persona.id);
                           setRoleOpen(false);
                         }}
-                        className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all cursor-pointer ${
+                        className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-powder/85 border border-[#96CAFA]'
-                            : 'hover:bg-[#F3F8FF] border border-transparent'
+                            ? 'bg-powder border border-primary/35'
+                            : 'hover:bg-surface-hover border border-transparent'
                         }`}
                       >
-                        <div
-                          className={`w-9 h-9 rounded-xl bg-linear-to-br ${persona.avatarBg} text-white font-display font-bold text-xs flex items-center justify-center shrink-0`}
-                        >
+                        <div className="w-9 h-9 rounded-lg bg-surface-soft border border-border-strong text-ink font-display font-medium text-xs flex items-center justify-center shrink-0">
                           {persona.avatarInitials}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="text-xs font-bold text-[#25354C] truncate flex items-center gap-1.5">
+                          <div className="text-xs font-medium text-ink truncate flex items-center gap-1.5">
                             <span>{persona.name}</span>
                           </div>
                           <div className="text-[11px] text-ink-muted truncate flex items-center gap-1">
@@ -324,7 +328,7 @@ export function Topbar() {
                           </div>
                         </div>
                         {isSelected && (
-                          <span className="px-2 py-0.5 rounded-full bg-primary-strong text-white text-[10px] font-bold shrink-0">
+                          <span className="px-2 py-0.5 rounded-full bg-primary text-[#101010] text-[10px] font-bold shrink-0">
                             Aktif
                           </span>
                         )}
@@ -333,8 +337,8 @@ export function Topbar() {
                   })}
                 </div>
 
-                <div className="px-4 py-2.5 border-t border-powder/80 bg-[#F8FAFC]/80 text-[10px] text-[#70829A]">
-                  Mode demo lokal untuk simulasi AXIS 2026, bukan sistem autentikasi produksi.
+                <div className="px-4 py-2.5 border-t border-border-soft bg-surface-soft text-[10px] text-ink-subtle">
+                  Simulasi peran lokal untuk meninjau alur kerja organisasi.
                 </div>
               </DropdownTransition>
             )}

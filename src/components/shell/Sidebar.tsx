@@ -2,16 +2,15 @@ import React, { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import {
-  ArrowRight,
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  FilePlus2,
   FileText,
   HelpCircle,
   History,
   Home,
   Inbox,
+  Settings,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
@@ -46,6 +45,7 @@ export function Sidebar() {
   const toggleCollapsed = useWorkspaceStore((s) => s.toggleSidebarCollapsed);
   const mobileOpen = useWorkspaceStore((s) => s.mobileMenuOpen);
   const setMobileOpen = useWorkspaceStore((s) => s.setMobileMenuOpen);
+  const setSettingsModalOpen = useWorkspaceStore((s) => s.setSettingsModalOpen);
 
   const asideRef = useRef<HTMLElement | null>(null);
   const [tooltip, setTooltip] = useState<FloatingTooltipState | null>(null);
@@ -188,25 +188,29 @@ export function Sidebar() {
               onBlur={hideCollapsedTooltip}
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
-              className={`group relative flex items-center gap-3 rounded-2xl pl-5 pr-3 py-2 text-sm font-medium transition-colors duration-200 select-none ${
+              className={`group relative flex items-center gap-2.5 rounded-lg pl-3 pr-2.5 py-1.5 text-[13px] transition-colors duration-150 select-none ${
                 active
-                  ? 'text-white font-semibold'
-                  : 'text-[#4A5A71] hover:text-[#25354C] hover:bg-white/55'
+                  ? 'text-ink font-medium'
+                  : 'text-ink-muted font-normal hover:text-ink hover:bg-surface-hover'
               }`}
             >
               {active &&
                 (layoutIdSuffix === 'mobile' ? (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-2xl bg-linear-to-r from-primary-strong/95 via-primary/95 to-accent/95 shadow-[0_10px_26px_-6px_rgba(14,165,233,0.52),inset_0_1px_0_rgba(255,255,255,0.48)] border border-white/35"
+                    className="absolute inset-0 rounded-lg bg-linear-to-r from-[#2D2518] via-[#241E15] to-[#1D1A15] border border-[#C5A46D]/60 shadow-[inset_0_1px_0_rgba(214,189,138,0.18)]"
                   />
                 ) : (
-                  <NavigationIndicator layoutId={`jenjara-sidebar-active-${layoutIdSuffix}`} />
+                  <NavigationIndicator
+                    layoutId={`jenjara-sidebar-active-${layoutIdSuffix}`}
+                    className="absolute inset-0 rounded-lg bg-linear-to-r from-[#2D2518] via-[#241E15] to-[#1D1A15] border border-[#C5A46D]/60 shadow-[inset_0_1px_0_rgba(214,189,138,0.18)]"
+                  />
                 ))}
-              <span className="relative z-10 shrink-0 flex items-center justify-center">
+              <span className="relative z-10 w-5 shrink-0 flex items-center justify-center">
                 <Icon
-                  className={`w-4.75 h-4.75 transition-colors duration-200 ${
-                    active ? 'text-white' : 'text-[#5A7A9A] group-hover:text-primary-strong'
+                  strokeWidth={1.75}
+                  className={`w-4 h-4 transition-colors duration-150 ${
+                    active ? 'text-[#D6BD8A]' : 'text-ink-muted group-hover:text-ink'
                   }`}
                   aria-hidden="true"
                 />
@@ -214,8 +218,8 @@ export function Sidebar() {
                   <span
                     className={`absolute -top-1.5 -right-2 min-w-4 h-4 px-1 rounded-full text-[9px] font-bold flex items-center justify-center ${
                       active
-                        ? 'bg-white text-primary-deep'
-                        : 'bg-primary text-white ring-2 ring-white/80'
+                        ? 'bg-[#D6BD8A] text-[#101010]'
+                        : 'bg-primary text-[#101010] ring-2 ring-[#171715]'
                     }`}
                     aria-hidden="true"
                   >
@@ -247,10 +251,10 @@ export function Sidebar() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
                     transition={{ duration: 0.16 }}
-                    className={`relative z-10 min-w-5.5 h-5.5 px-1.5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                    className={`relative z-10 min-w-5 h-5 px-1.5 rounded-md text-[11px] font-semibold tabular-nums flex items-center justify-center shrink-0 ${
                       active
-                        ? 'bg-white/25 text-white border border-white/40'
-                        : 'bg-primary text-white shadow-xs'
+                        ? 'bg-[#C5A46D]/25 text-[#D6BD8A] border border-[#C5A46D]/45'
+                        : 'bg-[#2A241B] text-[#D6BD8A] border border-[#5E4B2C]/65'
                     }`}
                   >
                     {item.badge}
@@ -274,7 +278,7 @@ export function Sidebar() {
         <div
           className={`flex items-center ${
             isCollapsedView ? 'justify-between px-2.5 gap-1' : 'justify-between px-4 gap-2'
-          } pt-5 pb-3`}
+          } pt-4 pb-3 border-b border-border-soft`}
         >
           <Link
             to="/"
@@ -299,7 +303,7 @@ export function Sidebar() {
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Tutup navigasi"
-              className="p-2 rounded-xl text-ink-muted hover:bg-white/70 hover:text-[#25354C] cursor-pointer shrink-0"
+              className="p-2 rounded-xl text-ink-muted hover:bg-surface-hover hover:text-ink cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
@@ -313,7 +317,7 @@ export function Sidebar() {
               aria-label={isCollapsedView ? 'Perluas sidebar' : 'Kecilkan sidebar'}
               aria-expanded={!isCollapsedView}
               title={isCollapsedView ? 'Perluas sidebar' : 'Kecilkan sidebar'}
-              className="p-1.5 rounded-xl text-[#637893] hover:text-[#25354C] hover:bg-white/75 border border-transparent hover:border-white/80 transition-all cursor-pointer hidden md:inline-flex shrink-0"
+              className="p-1.5 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover border border-transparent transition-colors cursor-pointer hidden md:inline-flex shrink-0"
             >
               {isCollapsedView ? (
                 <ChevronRight className="w-4 h-4" />
@@ -324,71 +328,12 @@ export function Sidebar() {
           )}
         </div>
 
-        {/* Active Role Pill (Adapts smoothly between Expanded and Collapsed) */}
-        <div className="px-3 pb-3">
-          {isCollapsedView ? (
-            <div
-              tabIndex={0}
-              onMouseEnter={(e) =>
-                showCollapsedTooltip(e.currentTarget, activeUser.name, `Peran: ${activeUser.title}`)
-              }
-              onMouseLeave={hideCollapsedTooltip}
-              onFocus={(e) =>
-                showCollapsedTooltip(e.currentTarget, activeUser.name, `Peran: ${activeUser.title}`)
-              }
-              onBlur={hideCollapsedTooltip}
-              aria-label={`Peran aktif: ${activeUser.name} (${activeUser.title})`}
-              className="mx-auto w-11 h-11 rounded-2xl glass-subtle flex items-center justify-center relative shadow-2xs cursor-default"
-            >
-              <div
-                className={`w-7 h-7 rounded-xl bg-linear-to-br ${activeUser.avatarBg} text-white font-display font-bold text-[10px] flex items-center justify-center`}
-              >
-                {activeUser.avatarInitials}
-              </div>
-              <span
-                className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white ${
-                  activeUser.role === 'approver'
-                    ? 'bg-success'
-                    : activeUser.role === 'jury'
-                      ? 'bg-secondary'
-                      : 'bg-primary'
-                }`}
-                aria-hidden="true"
-              />
-            </div>
-          ) : (
-            <motion.div
-              initial={prefersReduced ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.2 }}
-              className="rounded-xl glass-subtle px-3 py-2 flex items-center justify-between gap-2"
-            >
-              <div className="min-w-0">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5B7290]">
-                  Peran Aktif (Demo)
-                </div>
-                <div className="text-xs font-bold text-[#25354C] truncate">{activeUser.title}</div>
-              </div>
-              <span
-                className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                  activeUser.role === 'approver'
-                    ? 'bg-success'
-                    : activeUser.role === 'jury'
-                      ? 'bg-secondary'
-                      : 'bg-primary'
-                }`}
-                aria-hidden="true"
-              />
-            </motion.div>
-          )}
-        </div>
-
         {/* Navigation Links (Desktop uses LayoutGroup for layoutId indicator; Mobile skips LayoutGroup to avoid measureScroll reflow) */}
         {(() => {
           const navEl = (
-            <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-1.5 space-y-3.5">
+            <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 space-y-3">
               {renderNavList(primaryItems, layoutSuffix, isCollapsedView)}
-              <div className="border-t border-white/70 pt-3">
+              <div className="border-t border-border-soft pt-3">
                 <AnimatePresence initial={false}>
                   {!isCollapsedView && (
                     <motion.div
@@ -396,7 +341,7 @@ export function Sidebar() {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.16 }}
-                      className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7A8DA4] whitespace-nowrap"
+                      className="px-3 pb-1.5 text-xs font-medium text-ink-subtle whitespace-nowrap"
                     >
                       Panduan
                     </motion.div>
@@ -413,52 +358,59 @@ export function Sidebar() {
           );
         })()}
 
-        {/* Bottom Glass Promo Card (compact so all nav items including Dokumentasi fit above fold) */}
-        <div className="p-3 pt-1.5">
+        {/* Bottom User Profile & Settings Footer (Horalo-aligned bottom anchor) */}
+        <div className="relative mt-auto border-t border-border-soft p-3">
           {!isCollapsedView ? (
-            <motion.div
-              initial={prefersReduced ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.2 }}
-              className="relative overflow-hidden rounded-2xl glass-subtle bg-white/60 dark:bg-transparent p-3 shadow-[0_8px_22px_-10px_rgba(14,116,184,0.20)]"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white/90 border border-powder shadow-xs flex items-center justify-center text-primary-deep shrink-0">
-                  <FilePlus2 className="w-4 h-4" />
+            <div className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-full bg-[#242019] border border-[#5E4B2C]/80 text-[#D6BD8A] font-display font-semibold text-xs flex items-center justify-center shrink-0">
+                  {activeUser.avatarInitials}
                 </div>
-                <p className="text-[11px] font-semibold text-ink leading-snug">
-                  Persetujuan lebih terstruktur, transparan, dan cepat.
-                </p>
+                <div className="min-w-0 leading-tight">
+                  <div className="text-xs font-medium text-ink truncate">{activeUser.name}</div>
+                  <div className="text-[11px] text-ink-muted truncate">{activeUser.title}</div>
+                </div>
               </div>
-              <Link
-                to={activeUser.role === 'approver' ? '/approval-inbox' : '/pengajuan-saya/baru'}
-                onClick={() => setMobileOpen(false)}
-                className="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-linear-to-r from-sky-600 to-cyan-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:from-sky-700 hover:to-cyan-700 transition-[background-color,box-shadow,transform] duration-150"
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setSettingsModalOpen(true);
+                }}
+                aria-label="Pengaturan"
+                title="Pengaturan"
+                className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer shrink-0"
               >
-                <span>
-                  {activeUser.role === 'approver' ? 'Buka Antrean Inbox' : 'Buat Pengajuan'}
-                </span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </motion.div>
+                <Settings className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
           ) : (
-            <div className="flex justify-center">
-              <Link
-                to={activeUser.role === 'approver' ? '/approval-inbox' : '/pengajuan-saya/baru'}
+            <div className="flex flex-col items-center gap-2">
+              <div
+                tabIndex={0}
                 onMouseEnter={(e) =>
-                  showCollapsedTooltip(
-                    e.currentTarget,
-                    activeUser.role === 'approver' ? 'Buka Antrean Inbox' : 'Buat Pengajuan Baru',
-                  )
+                  showCollapsedTooltip(e.currentTarget, activeUser.name, `Peran: ${activeUser.title}`)
                 }
                 onMouseLeave={hideCollapsedTooltip}
-                aria-label={
-                  activeUser.role === 'approver' ? 'Buka Antrean Inbox' : 'Buat Pengajuan Baru'
+                onFocus={(e) =>
+                  showCollapsedTooltip(e.currentTarget, activeUser.name, `Peran: ${activeUser.title}`)
                 }
-                className="w-11 h-11 rounded-2xl bg-linear-to-br from-primary to-secondary text-white flex items-center justify-center shadow-md hover:scale-105 transition-transform"
+                onBlur={hideCollapsedTooltip}
+                aria-label={`Peran aktif: ${activeUser.name} (${activeUser.title})`}
+                className="w-9 h-9 rounded-lg bg-surface border border-border-strong text-ink font-display font-medium text-[11px] flex items-center justify-center cursor-default"
               >
-                <FilePlus2 className="w-5 h-5" />
-              </Link>
+                {activeUser.avatarInitials}
+              </div>
+              <button
+                type="button"
+                onClick={() => setSettingsModalOpen(true)}
+                onMouseEnter={(e) => showCollapsedTooltip(e.currentTarget, 'Pengaturan')}
+                onMouseLeave={hideCollapsedTooltip}
+                aria-label="Pengaturan"
+                className="w-9 h-9 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Settings className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
           )}
         </div>
@@ -468,27 +420,66 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Desktop & Tablet Sidebar (Persistent — Stage 1 entrance on mount + smooth width resize) */}
+      {/* Desktop & Tablet Sidebar (Full 100dvh viewport height; opacity: 1 immediately so layoutId logo flies cleanly) */}
       <motion.aside
         ref={asideRef}
         initial={
           prefersReduced
-            ? { opacity: 0, width: collapsed ? 88 : 260 }
-            : { opacity: 0, x: -24, width: collapsed ? 88 : 260 }
+            ? { opacity: 1, width: collapsed ? 76 : 228 }
+            : { opacity: 1, x: -16, width: collapsed ? 76 : 228 }
         }
-        animate={{ opacity: 1, x: 0, width: collapsed ? 88 : 260 }}
+        animate={{ opacity: 1, x: 0, width: collapsed ? 76 : 228 }}
         transition={{
-          opacity: { duration: prefersReduced ? 0.12 : 0.28, delay: prefersReduced ? 0 : 0.12 },
-          x: { duration: 0.48, delay: 0.16, ease: MOTION_EASE },
+          x: { duration: 0.36, ease: MOTION_EASE },
           width: {
             duration: prefersReduced ? 0.08 : MOTION_TIMINGS.sidebarResize,
             ease: MOTION_EASE,
           },
         }}
-        className="hidden md:flex flex-col shrink-0 sticky top-4 h-[calc(100vh-2rem)] z-20 glass-sidebar rounded-3xl"
+        className="hidden md:flex flex-col shrink-0 sticky top-0 h-dvh z-20 glass-sidebar"
       >
-        <div className="rounded-3xl h-full overflow-hidden">
-          {sidebarInner(false)}
+        <div className="relative h-full overflow-hidden">
+          {/* Subtle champagne-gold contour dune art at bottom of sidebar */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 228 180"
+            fill="none"
+            className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-44 opacity-80"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="sidebar-gold-hill" x1="0" y1="80" x2="228" y2="180" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#262016" stopOpacity="0.85" />
+                <stop offset="100%" stopColor="#141311" stopOpacity="0.95" />
+              </linearGradient>
+              <linearGradient id="sidebar-gold-stroke" x1="0" y1="0" x2="228" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#C5A46D" stopOpacity="0.45" />
+                <stop offset="55%" stopColor="#D6BD8A" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#C5A46D" stopOpacity="0.06" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 180 L0 112 C44 82, 108 118, 168 74 C196 54, 214 58, 228 66 L228 180 Z"
+              fill="url(#sidebar-gold-hill)"
+            />
+            <path
+              d="M0 114 C44 84, 108 120, 168 76 C196 56, 214 60, 228 68"
+              stroke="url(#sidebar-gold-stroke)"
+              strokeWidth="1"
+            />
+            <path
+              d="M0 128 C52 102, 114 134, 178 96 C202 82, 216 86, 228 92"
+              stroke="url(#sidebar-gold-stroke)"
+              strokeWidth="0.8"
+              strokeDasharray="2 3"
+            />
+            <path
+              d="M0 144 C56 122, 124 148, 188 116 C208 106, 219 109, 228 114"
+              stroke="url(#sidebar-gold-stroke)"
+              strokeWidth="0.7"
+            />
+          </svg>
+          <div className="relative z-10 h-full">{sidebarInner(false)}</div>
         </div>
 
         {/* Floating Glass Tooltip for Collapsed Mode (rendered outside overflow-hidden so never clipped) */}
@@ -503,9 +494,9 @@ export function Sidebar() {
               style={{ top: tooltip.top, transform: 'translateY(-50%)' }}
               className="pointer-events-none absolute left-[calc(100%+10px)] z-50 glass-floating rounded-xl px-3 py-1.5 whitespace-nowrap"
             >
-              <div className="text-xs font-bold text-[#25354C]">{tooltip.label}</div>
+              <div className="text-xs font-bold text-ink">{tooltip.label}</div>
               {tooltip.sublabel && (
-                <div className="text-[11px] font-medium text-[#5B7290]">{tooltip.sublabel}</div>
+                <div className="text-[11px] font-medium text-ink-muted">{tooltip.sublabel}</div>
               )}
             </motion.div>
           )}
@@ -533,8 +524,34 @@ export function Sidebar() {
               className="relative z-10 w-70 max-w-[85vw] h-full p-3"
               aria-label="Menu navigasi seluler"
             >
-              <div className="glass-floating rounded-3xl h-full overflow-hidden">
-                {sidebarInner(true)}
+              <div className="glass-sidebar relative rounded-2xl h-full overflow-hidden">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 228 180"
+                  fill="none"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-44 opacity-80"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M0 180 L0 112 C44 82, 108 118, 168 74 C196 54, 214 58, 228 66 L228 180 Z"
+                    fill="#1C1914"
+                    opacity="0.85"
+                  />
+                  <path
+                    d="M0 114 C44 84, 108 120, 168 76 C196 56, 214 60, 228 68"
+                    stroke="#C5A46D"
+                    strokeOpacity="0.4"
+                    strokeWidth="1"
+                  />
+                  <path
+                    d="M0 128 C52 102, 114 134, 178 96 C202 82, 216 86, 228 92"
+                    stroke="#D6BD8A"
+                    strokeOpacity="0.25"
+                    strokeWidth="0.8"
+                    strokeDasharray="2 3"
+                  />
+                </svg>
+                <div className="relative z-10 h-full">{sidebarInner(true)}</div>
               </div>
             </motion.aside>
           </div>

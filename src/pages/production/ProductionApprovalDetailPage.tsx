@@ -61,7 +61,7 @@ export function ProductionApprovalDetailPage() {
           <ArrowLeft className="w-3.5 h-3.5" />
           Kembali ke Approval Inbox
         </Link>
-        <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
           Keputusan Persetujuan
         </h1>
         <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -72,14 +72,14 @@ export function ProductionApprovalDetailPage() {
       <StaggerItem>
         <GlassCard variant="elevated" padding="lg" className="max-w-2xl space-y-4">
           {error && (
-            <div role="alert" className="flex items-start gap-2.5 rounded-xl bg-[#FFF3F5] border border-[#FFC4CE] p-3.5 text-xs text-danger-deep">
+            <div role="alert" className="flex items-start gap-2.5 rounded-xl bg-[#2A1717] border border-[#5C2B2A] p-3.5 text-xs text-danger-deep">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#EEFBF3] border border-[#BBEFD2] p-3.5 text-xs text-[#1E7C4C]">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-[#16271D] border border-[#2C563E] p-3.5 text-xs text-[#1E7C4C]">
               <span>{successMsg}</span>
               <Button variant="secondary" size="sm" onClick={() => navigate('/approval-inbox')}>
                 Kembali ke Inbox
@@ -96,7 +96,7 @@ export function ProductionApprovalDetailPage() {
               rows={4}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="glass-input w-full p-3.5 rounded-xl text-sm text-[#25354C]"
+              className="glass-input w-full p-3.5 rounded-xl text-sm text-ink"
               placeholder="Tuliskan catatan atau alasan keputusan..."
             />
             <p className="text-[11px] text-ink-subtle mt-1.5">

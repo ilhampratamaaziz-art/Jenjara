@@ -235,7 +235,7 @@ export function ProductionSubmissionDetailPage() {
             Kembali ke Daftar Pengajuan
           </Link>
           <div className="flex items-center gap-3 flex-wrap min-w-0">
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight wrap-break-word">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight wrap-break-word">
               {submission.title}
             </h1>
             <StatusBadge
@@ -272,7 +272,7 @@ export function ProductionSubmissionDetailPage() {
 
       {error && (
         <StaggerItem>
-          <div role="alert" className="flex items-start gap-2.5 rounded-xl bg-[#FFF3F5] border border-[#FFC4CE] p-3.5 text-xs text-danger-deep">
+          <div role="alert" className="flex items-start gap-2.5 rounded-xl bg-[#2A1717] border border-[#5C2B2A] p-3.5 text-xs text-danger-deep">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -282,7 +282,7 @@ export function ProductionSubmissionDetailPage() {
       <StaggerItem>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <GlassCard variant="elevated" padding="lg" className="lg:col-span-6 space-y-4">
-            <h2 className="font-display text-base font-bold text-[#25354C]">Informasi Pengajuan</h2>
+            <h2 className="font-display text-base font-bold text-ink">Informasi Pengajuan</h2>
             <div className="text-2xl font-display font-extrabold text-primary-deep">
               {formatRupiah(submission.amount)}
             </div>
@@ -293,7 +293,7 @@ export function ProductionSubmissionDetailPage() {
           </GlassCard>
 
           <GlassCard variant="elevated" padding="lg" className="lg:col-span-6 space-y-4">
-            <h2 className="font-display text-base font-bold text-[#25354C]">
+            <h2 className="font-display text-base font-bold text-ink">
               Tahap Persetujuan ({approvals.length})
             </h2>
             {approvals.length === 0 ? (
@@ -301,8 +301,8 @@ export function ProductionSubmissionDetailPage() {
             ) : (
               <ul className="space-y-2.5">
                 {approvals.map((step) => (
-                  <li key={step.id} className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3 text-xs">
-                    <div className="font-bold text-[#25354C]">
+                  <li key={step.id} className="rounded-xl bg-surface-soft border border-border-soft p-3 text-xs">
+                    <div className="font-bold text-ink">
                       Tahap {step.stepOrder}: {step.roleLabelSnapshot} ({step.status})
                     </div>
                     <div className="text-ink-muted">{step.assignedApproverNameSnapshot}</div>
@@ -319,7 +319,7 @@ export function ProductionSubmissionDetailPage() {
         <GlassCard variant="elevated" padding="lg" className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-base font-bold text-[#25354C]">
+              <h2 className="font-display text-base font-bold text-ink">
                 Lampiran ({attachments.length}/{MAX_ATTACHMENTS_PER_SUBMISSION})
               </h2>
               <p className="text-xs text-ink-muted mt-0.5">
@@ -346,7 +346,7 @@ export function ProductionSubmissionDetailPage() {
           </div>
 
           {uploadError && (
-            <div role="alert" className="flex items-start gap-2.5 rounded-xl bg-[#FFF3F5] border border-[#FFC4CE] p-3 text-xs text-danger-deep">
+            <div role="alert" className="flex items-start gap-2.5 rounded-xl bg-[#2A1717] border border-[#5C2B2A] p-3 text-xs text-danger-deep">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{uploadError}</span>
             </div>
@@ -359,12 +359,12 @@ export function ProductionSubmissionDetailPage() {
               {attachments.map((att) => (
                 <li
                   key={att.id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-white/80 border border-[#E3EEFA] px-3.5 py-2.5 text-xs"
+                  className="flex items-center justify-between gap-3 rounded-xl bg-surface border border-border-soft px-3.5 py-2.5 text-xs"
                 >
                   <div className="flex items-center gap-2.5 flex-1 min-w-0">
                     <Paperclip className="w-4 h-4 text-primary-strong shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
-                      <div className="font-semibold text-[#25354C] truncate">{att.fileName}</div>
+                      <div className="font-semibold text-ink truncate">{att.fileName}</div>
                       <div className="text-[11px] text-ink-subtle truncate">
                         {formatFileSize(att.sizeBytes)} • {att.mimeType}
                       </div>
@@ -392,7 +392,7 @@ export function ProductionSubmissionDetailPage() {
 
       <StaggerItem>
         <GlassCard variant="elevated" padding="lg" className="space-y-3">
-          <h2 className="font-display text-base font-bold text-[#25354C]">
+          <h2 className="font-display text-base font-bold text-ink">
             Timeline ({timeline.length})
           </h2>
           {timeline.length === 0 ? (
@@ -400,8 +400,8 @@ export function ProductionSubmissionDetailPage() {
           ) : (
             <ol className="space-y-3">
               {timeline.map((ev) => (
-                <li key={ev.id} className="rounded-xl bg-white/80 border border-[#E3EEFA] p-3 text-xs">
-                  <div className="font-bold text-[#25354C]">
+                <li key={ev.id} className="rounded-xl bg-surface border border-border-soft p-3 text-xs">
+                  <div className="font-bold text-ink">
                     {ev.actorDisplayName} ({formatTimelineRoleLabel(ev.actorRoleLabel)}) — {ev.eventType}
                   </div>
                   <p className="text-ink mt-0.5">{ev.summaryNote}</p>

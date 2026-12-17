@@ -16,9 +16,9 @@ const LEVEL_LABELS: Record<ApproverLevel, string> = {
 };
 
 function statusBadge(status: DemoDelegation['status']) {
-  if (status === 'ACTIVE') return 'bg-[#E5F9EE] text-[#1F7A4A] border-[#BBEFD2]';
-  if (status === 'REVOKED') return 'bg-[#FFECEF] text-danger-deep border-[#FFC4CE]';
-  return 'bg-[#F1F5F9] text-ink-muted border-[#CBD5E1]';
+  if (status === 'ACTIVE') return 'bg-[#16271D] text-success-deep border-[#2C563E]';
+  if (status === 'REVOKED') return 'bg-[#2A1717] text-danger-deep border-[#5C2B2A]';
+  return 'bg-surface-soft text-ink-muted border-border-strong';
 }
 
 function statusLabel(status: DemoDelegation['status']) {
@@ -106,7 +106,7 @@ export function DelegationsPage() {
     <PageTransition className="space-y-5">
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
             Delegasi Kewenangan
           </h1>
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -132,7 +132,7 @@ export function DelegationsPage() {
 
       {!canCreate && (
         <StaggerItem>
-          <div className="rounded-xl bg-[#F4F9FF] border border-[#D4E6FA] px-4 py-3 text-xs text-[#4A617B]">
+          <div className="rounded-xl bg-surface-soft border border-border-strong px-4 py-3 text-xs text-ink-muted">
             Beralih ke peran <strong>Kepala Unit</strong>, <strong>Manajer</strong>, atau{' '}
             <strong>Direktur</strong> untuk membuat atau mencabut delegasi.
           </div>
@@ -151,7 +151,7 @@ export function DelegationsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F4F9FF]/80 border-b border-[#E1EEFC] text-[11px] font-bold uppercase tracking-wider text-[#6F829B]">
+                  <tr className="bg-surface-soft border-b border-border-soft text-[11px] font-bold uppercase tracking-wider text-[#6F829B]">
                     <th className="py-3.5 px-5">Pemberi → Penerima</th>
                     <th className="py-3.5 px-4">Lingkup</th>
                     <th className="py-3.5 px-4">Periode</th>
@@ -164,9 +164,9 @@ export function DelegationsPage() {
                     const canRevoke =
                       dlg.status === 'ACTIVE' && (dlg.delegatorId === activeUser.id || isDirektur);
                     return (
-                      <tr key={dlg.id} className="hover:bg-[#F3F9FF]/75 transition-colors">
+                      <tr key={dlg.id} className="hover:bg-surface-hover transition-colors">
                         <td className="py-4 px-5">
-                          <div className="font-semibold text-[#25354C]">
+                          <div className="font-semibold text-ink">
                             {dlg.delegatorName} → {dlg.delegateName}
                           </div>
                           <div className="text-xs text-ink-muted mt-0.5">{dlg.reason}</div>
@@ -226,7 +226,7 @@ export function DelegationsPage() {
       >
         <form onSubmit={handleCreate} className="space-y-4">
           {formError && (
-            <div role="alert" className="flex items-start gap-2 rounded-xl bg-[#FFF3F5] border border-[#FFC4CE] p-3 text-xs text-danger-deep">
+            <div role="alert" className="flex items-start gap-2 rounded-xl bg-[#2A1717] border border-[#5C2B2A] p-3 text-xs text-danger-deep">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{formError}</span>
             </div>
@@ -240,7 +240,7 @@ export function DelegationsPage() {
               id="dlg-delegate"
               value={delegateId}
               onChange={(e) => setDelegateId(e.target.value)}
-              className="glass-input w-full h-10 px-3 rounded-xl text-sm text-[#25354C]"
+              className="glass-input w-full h-10 px-3 rounded-xl text-sm text-ink"
             >
               {approverOptions.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -259,7 +259,7 @@ export function DelegationsPage() {
                 id="dlg-level"
                 value={approverLevel}
                 onChange={(e) => setApproverLevel(e.target.value as ApproverLevel)}
-                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-[#25354C]"
+                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-ink"
               >
                 <option value="kepala_unit">Kepala Unit</option>
                 <option value="manajer">Manajer</option>
@@ -274,7 +274,7 @@ export function DelegationsPage() {
                 id="dlg-unit"
                 value={unitId}
                 onChange={(e) => setUnitId(e.target.value)}
-                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-[#25354C]"
+                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-ink"
               >
                 {UNITS.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -295,7 +295,7 @@ export function DelegationsPage() {
                 type="date"
                 value={validFrom}
                 onChange={(e) => setValidFrom(e.target.value)}
-                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-[#25354C]"
+                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-ink"
               />
             </div>
             <div>
@@ -307,7 +307,7 @@ export function DelegationsPage() {
                 type="date"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
-                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-[#25354C]"
+                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-ink"
               />
             </div>
           </div>
@@ -322,7 +322,7 @@ export function DelegationsPage() {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Cuti tahunan atau dinas luar kota..."
-              className="glass-input w-full p-3 rounded-xl text-sm text-[#25354C]"
+              className="glass-input w-full p-3 rounded-xl text-sm text-ink"
             />
           </div>
 
@@ -349,7 +349,7 @@ export function DelegationsPage() {
       >
         <div className="space-y-4">
           {formError && (
-            <div role="alert" className="flex items-start gap-2 rounded-xl bg-[#FFF3F5] border border-[#FFC4CE] p-3 text-xs text-danger-deep">
+            <div role="alert" className="flex items-start gap-2 rounded-xl bg-[#2A1717] border border-[#5C2B2A] p-3 text-xs text-danger-deep">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{formError}</span>
             </div>
@@ -364,7 +364,7 @@ export function DelegationsPage() {
               value={revokeReason}
               onChange={(e) => setRevokeReason(e.target.value)}
               placeholder="Minimal 5 karakter..."
-              className="glass-input w-full p-3 rounded-xl text-sm text-[#25354C]"
+              className="glass-input w-full p-3 rounded-xl text-sm text-ink"
             />
           </div>
           <div className="flex justify-end gap-2">

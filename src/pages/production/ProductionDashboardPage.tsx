@@ -70,9 +70,9 @@ export function ProductionDashboardPage() {
 
   const cards = [
     { label: 'Total Pengajuan', value: total, Icon: FolderOpen, tint: 'bg-powder text-primary-deep' },
-    { label: 'Dalam Proses', value: inProgress, Icon: Hourglass, tint: 'bg-[#FFF6DB] text-warning-deep' },
-    { label: 'Disetujui', value: approved, Icon: CheckCircle2, tint: 'bg-[#E5F9EE] text-[#1F7A4A]' },
-    { label: 'Ditolak', value: rejected, Icon: XCircle, tint: 'bg-[#FFECEF] text-danger-deep' },
+    { label: 'Dalam Proses', value: inProgress, Icon: Hourglass, tint: 'bg-[#2B2316] text-warning-deep' },
+    { label: 'Disetujui', value: approved, Icon: CheckCircle2, tint: 'bg-[#16271D] text-success-deep' },
+    { label: 'Ditolak', value: rejected, Icon: XCircle, tint: 'bg-[#2A1717] text-danger-deep' },
   ];
 
   return (
@@ -80,7 +80,7 @@ export function ProductionDashboardPage() {
       <StaggerItem>
         <GlassCard variant="elevated" padding="md" className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
               Selamat datang, {context?.profile?.fullName ?? context?.email}
             </h1>
             <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -110,7 +110,7 @@ export function ProductionDashboardPage() {
         <StaggerItem>
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-2xl bg-[#FFF3F5] border border-[#FFC4CE] p-4 text-xs sm:text-sm text-danger-deep"
+            className="flex items-start gap-2.5 rounded-2xl bg-[#2A1717] border border-[#5C2B2A] p-4 text-xs sm:text-sm text-danger-deep"
           >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
@@ -128,7 +128,7 @@ export function ProductionDashboardPage() {
                   <Icon className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <div className="font-display text-2xl font-extrabold text-[#25354C]">
+                  <div className="font-display text-2xl font-extrabold text-ink">
                     {loading ? '—' : c.value}
                   </div>
                   <div className="text-xs font-medium text-ink-muted">{c.label}</div>
@@ -142,7 +142,7 @@ export function ProductionDashboardPage() {
       <StaggerItem>
         <GlassCard variant="elevated" padding="md" className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-base font-bold text-[#25354C]">Pengajuan Terbaru</h2>
+            <h2 className="font-display text-base font-bold text-ink">Pengajuan Terbaru</h2>
             <Link to="/pengajuan-saya" className="text-xs font-semibold text-primary-deep hover:underline">
               Lihat Semua
             </Link>
@@ -164,7 +164,7 @@ export function ProductionDashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[#E3EEFA] text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                  <tr className="border-b border-border-soft text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
                     <th className="py-2.5 pr-3">Nomor</th>
                     <th className="py-2.5 px-3">Judul</th>
                     <th className="py-2.5 px-3">Tanggal</th>
@@ -174,7 +174,7 @@ export function ProductionDashboardPage() {
                 </thead>
                 <tbody className="divide-y divide-[#EDF4FC]">
                   {submissions.slice(0, 5).map((sub) => (
-                    <tr key={sub.id} className="hover:bg-[#F1F8FF]/70 transition-colors">
+                    <tr key={sub.id} className="hover:bg-powder/50 transition-colors">
                       <td className="py-3 pr-3 whitespace-nowrap">
                         <Link
                           to={`/pengajuan/${sub.id}`}
@@ -183,7 +183,7 @@ export function ProductionDashboardPage() {
                           {sub.submissionNumber}
                         </Link>
                       </td>
-                      <td className="py-3 px-3 font-semibold text-[#25354C]">{sub.title}</td>
+                      <td className="py-3 px-3 font-semibold text-ink">{sub.title}</td>
                       <td className="py-3 px-3 text-xs text-ink-muted whitespace-nowrap">
                         {formatDateShortID(sub.createdAt)}
                       </td>

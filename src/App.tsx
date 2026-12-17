@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react';
 import { LayoutGroup, MotionConfig } from 'framer-motion';
 import { BrowserRouter } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
@@ -12,6 +12,7 @@ import { InitialLoadProvider } from './motion';
 
 const LazyProductionApp = lazy(() => import('./ProductionApp'));
 const LazyDemoWorkspace = lazy(() => import('./DemoWorkspace'));
+let cachedDemoWorkspace: ComponentType<{ freshIntroEntry: boolean }> | null = null;
 
 const DEMO_ENTRY_SESSION_KEY = 'jenjara_demo_entry_v1';
 
@@ -54,12 +55,16 @@ export function App() {
   }, [appMode.mode]);
 
   const handleEnterDemo = useCallback(async () => {
-    const { useWorkspaceStore } = await import('./store/useWorkspaceStore');
+    const [{ useWorkspaceStore }, demoMod] = await Promise.all([
+      import('./store/useWorkspaceStore'),
+      import('./DemoWorkspace'),
+    ]);
+    cachedDemoWorkspace = demoMod.default;
     const store = useWorkspaceStore.getState();
     store.resetDemoEntryPersona();
     const activeUser = useWorkspaceStore.getState().getActiveUser();
     if (!activeUser) {
-      throw new Error('Gagal menyiapkan sesi demonstrasi.');
+      throw new Error('Gagal menyiapkan ruang kerja.');
     }
     markIntroSeenFlag();
     try {
@@ -96,10 +101,10 @@ export function App() {
               <div className="flex justify-center">
                 <BrandLogo size="md" />
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-[#FFF3F5] text-danger-deep flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-[#2A1717] text-danger-deep flex items-center justify-center mx-auto">
                 <AlertTriangle className="w-6 h-6" aria-hidden="true" />
               </div>
-              <h1 className="font-display text-xl font-bold text-[#25354C]">
+              <h1 className="font-display text-xl font-bold text-ink">
                 Konfigurasi Production Mode Tidak Lengkap
               </h1>
               <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
@@ -121,6 +126,11 @@ export function App() {
           </InitialLoadProvider>
         </BrowserRouter>
       );
+    }
+
+    if (cachedDemoWorkspace) {
+      const ResolvedDemoWorkspace = cachedDemoWorkspace;
+      return <ResolvedDemoWorkspace freshIntroEntry={freshIntroEntry} />;
     }
 
     return (

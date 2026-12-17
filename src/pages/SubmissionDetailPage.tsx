@@ -100,7 +100,7 @@ export function SubmissionDetailPage() {
             Kembali ke Daftar Pengajuan
           </Link>
           <div className="flex items-center gap-3 flex-wrap min-w-0">
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
               Detail Pengajuan
             </h1>
             <StatusBadge status={submission.status} />
@@ -149,7 +149,7 @@ export function SubmissionDetailPage() {
                 navigate(`/approval-inbox/${submission.id}`);
               }}
             >
-              Demo: Tinjau sbg {currentStep?.roleLabel}
+              Tinjau sebagai {currentStep?.roleLabel}
             </Button>
           )}
         </div>
@@ -160,25 +160,25 @@ export function SubmissionDetailPage() {
         <GlassCard variant="elevated" padding="lg" className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-base font-bold text-[#25354C]">
+              <h2 className="font-display text-base font-bold text-ink">
                 Jalur Persetujuan Berjenjang
               </h2>
               <p className="text-xs text-ink-muted mt-0.5">{submission.ruleName}</p>
             </div>
             {currentStep && (
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-powder/85 border border-[#A7D3FA] text-xs font-semibold text-[#2166B3]">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-powder/85 border border-[#A7D3FA] text-xs font-semibold text-primary-deep">
                 <Clock3 className="w-3.5 h-3.5" />
                 Saat ini di: {currentStep.roleLabel} ({currentStep.approverName})
               </div>
             )}
           </div>
-          <div className="rounded-2xl bg-linear-to-r from-[#F4F9FF] via-white/90 to-[#F5F2FF] border border-[#E1EEFC] p-5 space-y-4">
+          <div className="rounded-2xl bg-surface-soft border border-border-soft p-5 space-y-4">
             <ApprovalFlowStepper
               steps={submission.approvalRoute}
               applicantLabel={submission.applicantName}
             />
-            <div className="pt-2 border-t border-[#E5EFFB] flex items-center justify-between gap-4 text-xs">
-              <span className="font-semibold text-[#5B7290]">
+            <div className="pt-2 border-t border-border-soft flex items-center justify-between gap-4 text-xs">
+              <span className="font-semibold text-ink-muted">
                 Progres Persetujuan: {approvedStepsCount} dari {totalStepsCount} tahap selesai
               </span>
               <div className="flex items-center gap-2.5 min-w-35">
@@ -190,7 +190,7 @@ export function SubmissionDetailPage() {
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
-                <span className="font-bold text-[#25354C] w-9 text-right">{progressPercent}%</span>
+                <span className="font-bold text-ink w-9 text-right">{progressPercent}%</span>
               </div>
             </div>
           </div>
@@ -202,41 +202,41 @@ export function SubmissionDetailPage() {
         {/* Left: Core Information */}
         <StaggerItem className="lg:col-span-6 space-y-5">
           <GlassCard variant="elevated" padding="lg" className="space-y-4">
-            <h2 className="font-display text-base font-bold text-[#25354C] border-b border-[#E5EFFB] pb-3">
+            <h2 className="font-display text-base font-bold text-ink border-b border-border-soft pb-3">
               Informasi Pengajuan
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
                   <UserCircle2 className="w-3.5 h-3.5" /> Pemohon
                 </div>
-                <div className="font-bold text-[#25354C] mt-1">{submission.applicantName}</div>
+                <div className="font-bold text-ink mt-1">{submission.applicantName}</div>
               </div>
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
                   <Building2 className="w-3.5 h-3.5" /> Unit / Divisi
                 </div>
-                <div className="font-bold text-[#25354C] mt-1">{submission.unitName}</div>
+                <div className="font-bold text-ink mt-1">{submission.unitName}</div>
               </div>
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
                   <FileText className="w-3.5 h-3.5" /> Kategori
                 </div>
-                <div className="font-bold text-[#25354C] mt-1">{submission.type}</div>
+                <div className="font-bold text-ink mt-1">{submission.type}</div>
               </div>
-              <div className="rounded-xl bg-[#F7FAFF] border border-[#E3EEFA] p-3.5">
+              <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
                   <Calendar className="w-3.5 h-3.5" /> Tanggal Dibuat
                 </div>
-                <div className="font-bold text-[#25354C] mt-1">
+                <div className="font-bold text-ink mt-1">
                   {formatDateTimeID(submission.createdAt)}
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl bg-linear-to-r from-[#EEF6FF] to-[#F3F0FF] border border-[#D4E6FA] p-4 flex items-center justify-between gap-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#5B7290]">
+            <div className="rounded-2xl bg-[#191713] border border-[#5E4B2C]/65 p-4 flex items-center justify-between gap-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 Total Nominal Pengajuan
               </span>
               <span className="font-display text-xl sm:text-2xl font-extrabold text-primary-deep">
@@ -248,7 +248,7 @@ export function SubmissionDetailPage() {
               <div className="text-xs font-bold uppercase tracking-wider text-[#7D8EA3] mb-1.5">
                 Deskripsi Kebutuhan
               </div>
-              <p className="text-sm text-ink leading-relaxed bg-white/75 rounded-xl p-4 border border-[#E3EEFA]">
+              <p className="text-sm text-ink leading-relaxed bg-surface-soft rounded-xl p-4 border border-border-soft">
                 {submission.description}
               </p>
             </div>
@@ -264,13 +264,13 @@ export function SubmissionDetailPage() {
                   {submission.attachments.map((att) => (
                     <li
                       key={att.id}
-                      className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/85 border border-[#E1EEFC] text-xs"
+                      className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-surface border border-border-soft text-xs"
                     >
-                      <span className="flex items-center gap-2 font-semibold text-[#25354C] truncate">
+                      <span className="flex items-center gap-2 font-semibold text-ink truncate">
                         <Paperclip className="w-3.5 h-3.5 text-primary-strong shrink-0" />
                         <span className="truncate">{att.name}</span>
                       </span>
-                      <span className="text-[#70829A] shrink-0">
+                      <span className="text-ink-muted shrink-0">
                         {formatFileSize(att.sizeBytes)}
                       </span>
                     </li>
@@ -285,7 +285,7 @@ export function SubmissionDetailPage() {
         <StaggerItem className="lg:col-span-6 space-y-5">
           {/* Status Per Tahap */}
           <GlassCard variant="elevated" padding="lg" className="space-y-4">
-            <h2 className="font-display text-base font-bold text-[#25354C] border-b border-[#E5EFFB] pb-3">
+            <h2 className="font-display text-base font-bold text-ink border-b border-border-soft pb-3">
               Status Setiap Tahap
             </h2>
             <div className="space-y-3">
@@ -299,12 +299,12 @@ export function SubmissionDetailPage() {
                     key={stepItem.id}
                     className={`rounded-2xl p-4 border transition-colors ${
                       isApproved
-                        ? 'bg-[#F2FCF6] border-[#BBEFD2]'
+                        ? 'bg-[#16271D] border-[#2C563E]'
                         : isRejected
-                          ? 'bg-[#FFF3F5] border-[#FFC4CE]'
+                          ? 'bg-[#2A1717] border-[#5C2B2A]'
                           : isCurrent
-                            ? 'bg-[#EFF7FF] border-[#9CCDF9]'
-                            : 'bg-[#F8FAFC] border-[#E3ECF7]'
+                            ? 'bg-surface-soft border-[#9CCDF9]'
+                            : 'bg-surface-soft border-border-soft'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -317,7 +317,7 @@ export function SubmissionDetailPage() {
                                 ? 'bg-danger text-white'
                                 : isCurrent
                                   ? 'bg-[#509FEB] text-white'
-                                  : 'bg-[#E2ECF7] text-ink-muted'
+                                  : 'bg-surface-hover text-ink-muted'
                           }`}
                         >
                           {isApproved ? (
@@ -329,7 +329,7 @@ export function SubmissionDetailPage() {
                           )}
                         </span>
                         <div>
-                          <div className="text-sm font-bold text-[#25354C]">
+                          <div className="text-sm font-bold text-ink">
                             Tahap {stepItem.stepOrder}: {stepItem.roleLabel}
                           </div>
                           <div className="text-xs text-ink-muted">{stepItem.approverName}</div>
@@ -338,12 +338,12 @@ export function SubmissionDetailPage() {
                       <span
                         className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                           isApproved
-                            ? 'bg-[#DCF8E9] text-[#1E7C4C]'
+                            ? 'bg-[#16271D] text-[#1E7C4C]'
                             : isRejected
-                              ? 'bg-[#FFE5E9] text-danger-deep'
+                              ? 'bg-[#2A1717] text-danger-deep'
                               : isCurrent
-                                ? 'bg-powder text-[#2166B3]'
-                                : 'bg-[#E9EFF7] text-ink-muted'
+                                ? 'bg-powder text-primary-deep'
+                                : 'bg-surface-hover text-ink-muted'
                         }`}
                       >
                         {isApproved
@@ -359,7 +359,7 @@ export function SubmissionDetailPage() {
                     </div>
 
                     {stepItem.note && (
-                      <p className="mt-2.5 text-xs text-ink bg-white/80 rounded-xl px-3 py-2 border border-white">
+                      <p className="mt-2.5 text-xs text-ink bg-surface rounded-xl px-3 py-2 border border-white">
                         Catatan: "{stepItem.note}"
                       </p>
                     )}
@@ -376,7 +376,7 @@ export function SubmissionDetailPage() {
 
           {/* Audit Timeline */}
           <GlassCard variant="elevated" padding="lg" className="space-y-4">
-            <h2 className="font-display text-base font-bold text-[#25354C] border-b border-[#E5EFFB] pb-3">
+            <h2 className="font-display text-base font-bold text-ink border-b border-border-soft pb-3">
               Timeline Audit ({auditLogs.length})
             </h2>
             <ol className="space-y-4">
@@ -404,11 +404,11 @@ export function SubmissionDetailPage() {
                       aria-hidden="true"
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-[#25354C]">
+                      <div className="text-xs font-bold text-ink">
                         {log.actorName}{' '}
-                        <span className="font-medium text-[#70829A]">({log.actorRole})</span>
+                        <span className="font-medium text-ink-muted">({log.actorRole})</span>
                       </div>
-                      <p className="text-xs text-[#4A5A71] mt-0.5 leading-relaxed">{log.note}</p>
+                      <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">{log.note}</p>
                       <div className="text-[11px] text-ink-subtle mt-1">
                         {formatDateTimeID(log.timestamp)} •{' '}
                         {log.oldStatus ? `${log.oldStatus} → ${log.newStatus}` : log.newStatus}
@@ -441,7 +441,7 @@ export function SubmissionDetailPage() {
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               placeholder="Contoh: Revisi spesifikasi pengadaan."
-              className="glass-input w-full p-3 rounded-xl text-sm text-[#25354C]"
+              className="glass-input w-full p-3 rounded-xl text-sm text-ink"
             />
           </div>
           <div className="flex justify-end gap-2">

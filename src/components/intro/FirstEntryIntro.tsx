@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { MOTION_EASE } from '../../motion';
 import { useTheme } from '../../core/theme/themeContext';
 import { DayNightBackdrop } from '../theme/DayNightBackdrop';
-import { ThemeToggle } from '../theme/ThemeToggle';
 import { BRAND_EMBLEM_LAYOUT_ID, BrandLogoMark } from '../ui/BrandLogo';
 
 interface FirstEntryIntroProps {
@@ -103,120 +102,76 @@ export function FirstEntryIntro({
     >
       {!hasManagedBackdrop && <DayNightBackdrop />}
 
-      {/* Atmospheric focal scrim: gently dims further during Phase A Logo Activation */}
+      {/* Restrained focal scrim during Phase A Logo Activation */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-0 z-1 transition-all duration-300 ease-out ${
+        className={`pointer-events-none fixed inset-0 z-1 transition-opacity duration-300 ease-out ${
           activating
-            ? 'bg-slate-950/38 dark:bg-slate-950/60 backdrop-blur-[2px]'
-            : 'bg-[radial-gradient(circle_at_center,rgba(240,250,255,0.42)_0%,rgba(240,250,255,0.08)_46%,transparent_72%)] dark:bg-[radial-gradient(circle_at_center,rgba(7,20,38,0.52)_0%,rgba(7,20,38,0.16)_46%,transparent_72%)]'
+            ? 'bg-black/45'
+            : 'bg-transparent'
         }`}
       />
 
-      {/* Discreet Day/Night toggle reachable on intro */}
-      <div
-        className={`fixed top-5 right-5 z-20 transition-opacity duration-200 ${
-          activating ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        }`}
-      >
-        <ThemeToggle />
-      </div>
-
-      <main className="relative z-10 flex flex-col items-center text-center max-w-md w-full px-4">
+      <main className="relative z-10 flex flex-col items-center text-center max-w-sm sm:max-w-[420px] w-full px-4">
         <motion.div
-          initial={prefersReduced ? { opacity: 1 } : { opacity: 1, scale: 0.96, y: 8 }}
+          initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.98, y: 6 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: prefersReduced ? 0.12 : 0.36, ease: MOTION_EASE }}
-          className="flex flex-col items-center"
+          transition={{ duration: prefersReduced ? 0.12 : 0.28, ease: MOTION_EASE }}
+          className="w-full rounded-2xl glass-card-elevated p-8 sm:p-9 flex flex-col items-center gap-6"
         >
-          {/* Logo container + Phase A Soft Emerald Activation Glow */}
-          <div className="relative mb-5 flex items-center justify-center">
+          <div className="relative flex items-center justify-center">
             {activating && !prefersReduced && (
-              <>
-                {/* Soft emerald activation aura */}
-                <motion.span
-                  aria-hidden="true"
-                  data-testid="logo-activation-glow"
-                  initial={{ scale: 0.78, opacity: 0 }}
-                  animate={{ scale: [0.78, 1.32, 1.18], opacity: [0, 0.9, 0.75] }}
-                  transition={{ duration: 0.3, ease: MOTION_EASE }}
-                  className="pointer-events-none absolute -inset-5 rounded-full bg-radial from-emerald-400/55 via-emerald-300/25 to-transparent blur-md"
-                />
-                {/* Subtle pulsing emerald activation ring */}
-                <motion.span
-                  aria-hidden="true"
-                  initial={{ scale: 0.92, opacity: 0 }}
-                  animate={{ scale: [0.92, 1.24], opacity: [0.85, 0] }}
-                  transition={{ duration: 0.3, ease: MOTION_EASE }}
-                  className="pointer-events-none absolute -inset-2 rounded-3xl border-2 border-emerald-400/80"
-                />
-              </>
-            )}
-
-            <motion.button
-              type="button"
-              onClick={handleEnterClick}
-              onPointerEnter={onPrefetchWorkspace}
-              onFocus={onPrefetchWorkspace}
-              disabled={activating}
-              aria-label="Masuk ke JENJARA"
-              animate={
-                activating && !prefersReduced
-                  ? {
-                      scale: [1, 1.08, 1.04],
-                      boxShadow:
-                        '0 0 36px rgba(16, 185, 129, 0.65), 0 0 72px rgba(52, 211, 153, 0.38)',
-                    }
-                  : { scale: 1 }
-              }
-              whileHover={activating || prefersReduced ? undefined : { scale: 1.04 }}
-              whileTap={activating || prefersReduced ? undefined : { scale: 0.96 }}
-              transition={{ duration: 0.28, ease: MOTION_EASE }}
-              className="p-5 rounded-3xl glass-floating cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 disabled:pointer-events-none"
-            >
-              <BrandLogoMark
-                sizePx={72}
-                layoutId={prefersReduced ? undefined : BRAND_EMBLEM_LAYOUT_ID}
-                glow
+              <motion.span
+                aria-hidden="true"
+                data-testid="logo-activation-glow"
+                initial={{ scale: 0.92, opacity: 0 }}
+                animate={{ scale: [0.92, 1.18], opacity: [0.65, 0] }}
+                transition={{ duration: 0.3, ease: MOTION_EASE }}
+                className="pointer-events-none absolute -inset-2.5 rounded-2xl border border-[#D6BD8A]/70"
               />
-            </motion.button>
+            )}
+            <div className="p-4 rounded-2xl bg-surface-soft border border-border-soft shadow-[inset_0_1px_0_rgba(214,189,138,0.08)] flex items-center justify-center">
+              <BrandLogoMark
+                sizePx={64}
+                layoutId={prefersReduced ? undefined : BRAND_EMBLEM_LAYOUT_ID}
+              />
+            </div>
           </div>
 
-          <motion.div
-            animate={
-              activating && !prefersReduced
-                ? { opacity: 0, y: 6, scale: 0.97 }
-                : { opacity: 1, y: 0, scale: 1 }
-            }
-            transition={{ duration: 0.2, ease: MOTION_EASE }}
-            className="flex flex-col items-center"
-          >
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B2239] dark:text-white drop-shadow-[0_2px_14px_rgba(255,255,255,0.75)] dark:drop-shadow-[0_2px_20px_rgba(4,12,26,0.92)]">
+          <div className="space-y-2.5">
+            <h1 className="font-display text-2xl sm:text-[26px] font-semibold tracking-[0.08em] text-ink leading-none">
               JENJARA
             </h1>
+            <div className="w-10 h-px bg-[#C5A46D]/60 mx-auto" aria-hidden="true" />
+            <p className="text-xs sm:text-[13px] font-medium text-primary-deep leading-snug">
+              Sistem Persetujuan Organisasi
+            </p>
+            <p className="text-xs text-ink-muted leading-relaxed max-w-[32ch] mx-auto">
+              Kelola pengajuan, proses persetujuan bertingkat, delegasi wewenang, dan riwayat aktivitas organisasi dalam satu sistem terintegrasi.
+            </p>
+          </div>
 
-            {initError && (
-              <div
-                role="alert"
-                className="mt-5 flex items-start gap-2 rounded-xl bg-[#FFF3F5] border border-[#FFC4CE] px-3.5 py-2.5 text-xs text-danger-deep text-left"
-              >
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{initError}</span>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleEnterClick}
-              onPointerEnter={onPrefetchWorkspace}
-              onFocus={onPrefetchWorkspace}
-              disabled={activating}
-              className="mt-8 inline-flex items-center justify-center gap-2.5 min-h-12 px-9 py-3 rounded-full bg-linear-to-r from-primary to-secondary hover:from-primary-strong hover:to-cyan-600 text-white font-display font-bold text-base shadow-[0_14px_34px_-8px_rgba(14,165,233,0.65),inset_0_1px_0_rgba(255,255,255,0.45)] border border-white/40 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 disabled:pointer-events-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+          {initError && (
+            <div
+              role="alert"
+              className="w-full flex items-start gap-2 rounded-lg bg-[#2A1717] border border-[#5C2B2A] px-3.5 py-2.5 text-xs text-danger-deep text-left"
             >
-              <span>{initError ? 'Coba Lagi' : 'Masuk'}</span>
-              <ArrowRight className="w-5 h-5" aria-hidden="true" />
-            </button>
-          </motion.div>
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{initError}</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleEnterClick}
+            onPointerEnter={onPrefetchWorkspace}
+            onFocus={onPrefetchWorkspace}
+            disabled={activating}
+            className="w-full inline-flex items-center justify-center gap-2 min-h-12 px-6 py-3 rounded-xl bg-linear-to-b from-[#D6BD8A] to-[#B89459] hover:from-[#E0CA9B] hover:to-[#C5A46D] text-[#101010] font-display font-semibold text-sm border border-[#E6D0A3]/35 shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.98] disabled:pointer-events-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E1D1A]"
+          >
+            <span>{initError ? 'Coba Lagi' : 'Masuk'}</span>
+            <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          </button>
         </motion.div>
       </main>
     </div>

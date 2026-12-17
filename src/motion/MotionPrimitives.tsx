@@ -105,7 +105,7 @@ export function NavigationIndicator({
       transition={prefersReduced ? { duration: 0.08 } : sidebarIndicatorTransition}
       className={
         className ||
-        'absolute inset-0 rounded-2xl bg-linear-to-r from-primary-strong/95 via-primary/95 to-accent/95 shadow-[0_10px_26px_-6px_rgba(14,165,233,0.52),inset_0_1px_0_rgba(255,255,255,0.48)] border border-white/35'
+        'absolute inset-0 rounded-xl bg-primary'
       }
     />
   );

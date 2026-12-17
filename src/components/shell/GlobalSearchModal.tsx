@@ -81,7 +81,7 @@ export function GlobalSearchModal() {
       <div className="space-y-5">
         <div className="relative">
           <Search
-            className="w-4 h-4 text-[#7892B0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -91,7 +91,7 @@ export function GlobalSearchModal() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ketik nomor PJ-2026-012, nama pemohon, atau nama halaman..."
-            className="glass-input w-full h-11 pl-10 pr-4 rounded-xl text-sm text-[#25354C] placeholder:text-ink-subtle"
+            className="glass-input w-full h-11 pl-10 pr-4 rounded-xl text-sm text-ink placeholder:text-ink-subtle"
             aria-label="Kata kunci pencarian global"
           />
         </div>
@@ -102,7 +102,7 @@ export function GlobalSearchModal() {
             Pengajuan ({matchingSubmissions.length})
           </div>
           {matchingSubmissions.length === 0 ? (
-            <div className="rounded-xl bg-[#F8FAFC] border border-[#E2ECF8] p-4 text-xs text-[#70829A] text-center">
+            <div className="rounded-xl bg-surface-soft border border-border-soft p-4 text-xs text-ink-muted text-center">
               Tidak ada pengajuan yang cocok dengan "{query}".
             </div>
           ) : (
@@ -117,7 +117,7 @@ export function GlobalSearchModal() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-bold text-primary-deep">{sub.submissionNumber}</span>
-                      <span className="text-sm font-semibold text-[#25354C] truncate">
+                      <span className="text-sm font-semibold text-ink truncate">
                         {sub.title}
                       </span>
                     </div>

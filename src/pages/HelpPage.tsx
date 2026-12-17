@@ -78,7 +78,7 @@ export function HelpPage() {
       {/* 1. Heading */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-medium text-ink leading-tight">
             Bantuan & Panduan
           </h1>
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -105,14 +105,14 @@ export function HelpPage() {
             desc: 'Ganti peran ke Kepala Unit, Manajer, atau Direktur lalu proses antrean.',
             to: '/approval-inbox',
             icon: Inbox,
-            tint: 'bg-[#E5F9EE] text-[#1E7C4C]',
+            tint: 'bg-surface-soft border border-border-soft text-success-deep',
           },
           {
             title: 'Simulasi Nominal',
             desc: 'Eksplorasi batas ambang persetujuan secara aman tanpa mengubah data.',
             to: '/simulator-jalur',
             icon: SlidersHorizontal,
-            tint: 'bg-lavender text-[#6656CC]',
+            tint: 'bg-surface-soft border border-border-soft text-ink-muted',
           },
         ].map((card) => {
           const Icon = card.icon;
@@ -127,7 +127,7 @@ export function HelpPage() {
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${card.tint}`}>
                     <Icon className="w-5 h-5" />
                   </div>
-                  <h2 className="font-display text-base font-bold text-[#25354C]">{card.title}</h2>
+                  <h2 className="font-display text-base font-medium text-ink">{card.title}</h2>
                   <p className="text-xs text-ink-muted leading-relaxed">{card.desc}</p>
                 </GlassCard>
               </Link>
@@ -137,9 +137,9 @@ export function HelpPage() {
       </div>
 
       {/* 3. Accordion Guides + Status Legend */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-7 space-y-3">
-          <h2 className="font-display text-lg font-bold text-[#25354C]">Panduan Langkah demi Langkah</h2>
+          <h2 className="font-display text-lg font-medium text-ink">Panduan langkah demi langkah</h2>
           {GUIDE_ITEMS.map((item) => {
             const expanded = openId === item.id;
             return (
@@ -148,26 +148,26 @@ export function HelpPage() {
                   type="button"
                   aria-expanded={expanded}
                   onClick={() => setOpenId(expanded ? '' : item.id)}
-                  className="w-full flex items-center justify-between gap-4 p-5 text-left hover:bg-[#F4F9FF]/70 transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-4 p-5 text-left hover:bg-surface-soft transition-colors cursor-pointer"
                 >
                   <div>
-                    <div className="font-display text-sm sm:text-base font-bold text-[#25354C]">
+                    <div className="font-display text-sm sm:text-base font-bold text-ink">
                       {item.title}
                     </div>
                     <div className="text-xs text-ink-muted mt-0.5">{item.summary}</div>
                   </div>
                   <ChevronDown
-                    className={`w-5 h-5 text-[#70829A] shrink-0 transition-transform duration-200 ${
+                    className={`w-5 h-5 text-ink-muted shrink-0 transition-transform duration-200 ${
                       expanded ? 'rotate-180 text-primary-deep' : ''
                     }`}
                   />
                 </button>
                 {expanded && (
-                  <div className="px-5 pb-5 pt-1 border-t border-[#EBF3FC]">
+                  <div className="px-5 pb-5 pt-1 border-t border-border-soft">
                     <ol className="space-y-2.5 pt-3">
                       {item.steps.map((st, idx) => (
                         <li key={`${item.id}-step-${idx + 1}`} className="flex items-start gap-3 text-xs sm:text-sm text-ink">
-                          <span className="w-5 h-5 rounded-full bg-powder text-[#2166B3] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="w-5 h-5 rounded-full bg-powder text-primary-deep text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                             {idx + 1}
                           </span>
                           <span className="leading-relaxed">{st}</span>
@@ -183,18 +183,18 @@ export function HelpPage() {
 
         {/* Status Explanations */}
         <div className="lg:col-span-5 space-y-3">
-          <h2 className="font-display text-lg font-bold text-[#25354C]">Penjelasan Status Dokumen</h2>
+          <h2 className="font-display text-lg font-medium text-ink">Penjelasan status dokumen</h2>
           <GlassCard variant="elevated" padding="md" className="space-y-3.5">
             {STATUS_EXPLANATIONS.map((item) => (
               <div
                 key={item.status}
-                className="rounded-xl bg-white/75 border border-[#E5EFFB] p-3.5 space-y-1.5"
+                className="rounded-xl bg-surface-soft border border-border-soft p-3.5 space-y-1.5"
               >
                 <StatusBadge status={item.status} size="xs" />
-                <p className="text-xs text-[#4E6178] leading-relaxed">{item.meaning}</p>
+                <p className="text-xs text-ink-muted leading-relaxed">{item.meaning}</p>
               </div>
             ))}
-            <div className="pt-2 border-t border-[#E5EFFB] flex items-center justify-between text-[11px] text-ink-muted">
+            <div className="pt-2 border-t border-border-soft flex items-center justify-between text-[11px] text-ink-muted">
               <span className="inline-flex items-center gap-1 text-[#1E7C4C] font-semibold">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Urutan ketat
               </span>

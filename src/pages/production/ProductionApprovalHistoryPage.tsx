@@ -66,7 +66,7 @@ export function ProductionApprovalHistoryPage() {
     <PageTransition className="space-y-5">
       <StaggerItem className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#25354C] tracking-[-0.02em] leading-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
             Riwayat Persetujuan
           </h1>
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
@@ -80,7 +80,7 @@ export function ProductionApprovalHistoryPage() {
 
       {error && (
         <StaggerItem>
-          <div role="alert" className="flex items-start gap-2.5 rounded-2xl bg-[#FFF3F5] border border-[#FFC4CE] p-4 text-xs sm:text-sm text-danger-deep">
+          <div role="alert" className="flex items-start gap-2.5 rounded-2xl bg-[#2A1717] border border-[#5C2B2A] p-4 text-xs sm:text-sm text-danger-deep">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -110,7 +110,7 @@ export function ProductionApprovalHistoryPage() {
                       </Link>
                       <StatusBadge status={toBadgeStatus(rec.status)} size="xs" />
                     </div>
-                    <div className="text-sm font-semibold text-[#25354C] mt-0.5">{rec.title}</div>
+                    <div className="text-sm font-semibold text-ink mt-0.5">{rec.title}</div>
                   </div>
                   <div className="text-xs text-ink-muted">
                     {formatDateTimeID(rec.completedAt ?? rec.updatedAt)}
