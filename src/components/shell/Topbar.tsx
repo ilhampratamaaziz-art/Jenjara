@@ -92,7 +92,7 @@ export function Topbar() {
           type="button"
           onClick={() => setMobileMenuOpen(true)}
           aria-label="Buka menu navigasi"
-          className="md:hidden p-1.5 sm:p-2 rounded-xl text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors cursor-pointer shrink-0"
+          className="md:hidden min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors cursor-pointer shrink-0"
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -107,7 +107,7 @@ export function Topbar() {
         <button
           type="button"
           onClick={() => setSearchModalOpen(true)}
-          className="group flex items-center justify-center lg:justify-between gap-2 lg:gap-3 w-9 lg:w-auto lg:flex-1 min-w-0 lg:max-w-md h-9 sm:h-10 px-0 lg:px-3.5 rounded-xl glass-subtle hover:border-primary/60 text-left transition-[border-color,background-color] duration-150 cursor-pointer overflow-hidden shrink-0 lg:shrink"
+          className="group flex items-center justify-center lg:justify-between gap-2 lg:gap-3 w-11 h-11 lg:w-auto lg:flex-1 min-w-0 lg:max-w-md lg:h-10 px-0 lg:px-3.5 rounded-xl glass-subtle hover:border-primary/60 text-left transition-[border-color,background-color] duration-150 cursor-pointer overflow-hidden shrink-0 lg:shrink"
           aria-label="Cari pengajuan, nomor, atau pemohon (Ctrl+K)"
         >
           <span className="flex items-center justify-center lg:justify-start gap-2 min-w-0 lg:flex-1 overflow-hidden">
@@ -140,7 +140,7 @@ export function Topbar() {
             }}
             aria-label={`Notifikasi${unreadCount > 0 ? `, ${unreadCount} belum dibaca` : ''}`}
             aria-expanded={notifOpen}
-            className="relative p-1.5 sm:p-2 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
+            className="relative min-w-11 min-h-11 md:min-w-0 md:min-h-0 md:p-2 inline-flex items-center justify-center rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
           >
             <Bell className="w-4.75 h-4.75" />
             {unreadCount > 0 && (
@@ -242,7 +242,7 @@ export function Topbar() {
           onClick={() => setSettingsModalOpen(true)}
           aria-label="Pengaturan workspace"
           title="Pengaturan"
-          className="p-1.5 sm:p-2 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
+          className="min-w-11 min-h-11 md:min-w-0 md:min-h-0 md:p-2 inline-flex items-center justify-center rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
         >
           <Settings className="w-4.75 h-4.75" />
         </button>
@@ -260,7 +260,7 @@ export function Topbar() {
             }}
             aria-expanded={roleOpen}
             aria-label="Ganti peran dan profil pengguna"
-            className="flex items-center gap-1 sm:gap-2.5 pl-1 pr-1 sm:pl-1.5 sm:pr-2.5 py-1 rounded-xl glass-subtle hover:border-border-strong transition-colors cursor-pointer"
+            className="flex items-center gap-1 sm:gap-2.5 min-h-11 md:min-h-0 pl-1.5 pr-1.5 sm:pl-1.5 sm:pr-2.5 py-1 rounded-xl glass-subtle hover:border-border-strong transition-colors cursor-pointer"
           >
             <div className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-full bg-[#242019] border border-[#5E4B2C]/80 text-[#D6BD8A] font-display font-semibold text-xs flex items-center justify-center shrink-0">
               {activeUser.avatarInitials}

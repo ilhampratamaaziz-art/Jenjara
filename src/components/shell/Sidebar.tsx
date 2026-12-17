@@ -56,15 +56,22 @@ export function Sidebar() {
     if (!mobileOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
     // Warm lazy route chunks while mobile drawer opens so navigation feels instant.
     void import('../../pages/HelpPage');
     void import('../../pages/MySubmissionsPage');
     void import('../../pages/ApprovalInboxPage');
     void import('../../pages/ApprovalHistoryPage');
     return () => {
+      window.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = prevOverflow;
     };
-  }, [mobileOpen]);
+  }, [mobileOpen, setMobileOpen]);
 
   const inboxCount = React.useMemo(() => {
     if (activeUser.role === 'approver') {
@@ -303,7 +310,7 @@ export function Sidebar() {
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Tutup navigasi"
-              className="p-2 rounded-xl text-ink-muted hover:bg-surface-hover hover:text-ink cursor-pointer shrink-0"
+              className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-ink-muted hover:bg-surface-hover hover:text-ink cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
             </button>

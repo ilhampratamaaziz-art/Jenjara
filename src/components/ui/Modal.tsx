@@ -101,7 +101,7 @@ export function Modal({
                   data-modal-close
                   onClick={onClose}
                   aria-label="Tutup dialog"
-                  className="p-2 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
+                  className="min-w-11 min-h-11 sm:min-w-9 sm:min-h-9 inline-flex items-center justify-center rounded-xl text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>

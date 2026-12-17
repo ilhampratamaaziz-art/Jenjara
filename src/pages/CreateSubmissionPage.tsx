@@ -216,15 +216,15 @@ export function CreateSubmissionPage() {
       {/* 2. 3-Step Visual Progress Bar (matches reference design) */}
       <StaggerItem>
         <GlassCard variant="elevated" padding="sm">
-          <ol className="flex items-center justify-between max-w-2xl mx-auto px-2 py-1">
+          <ol className="flex items-center justify-between max-w-2xl mx-auto px-1 sm:px-2 py-1 gap-1 sm:gap-2">
             {stepsMeta.map((s, idx) => {
               const isDone = step > s.num;
               const isActive = step === s.num;
               return (
-                <li key={s.num} className="flex items-center flex-1 last:flex-none">
-                  <div className="flex items-center gap-2.5">
+                <li key={s.num} className="flex items-center flex-1 last:flex-none min-w-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
                     <span
-                      className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center transition-all ${
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0 transition-all ${
                         isDone
                           ? 'bg-success text-[#101010]'
                           : isActive
@@ -235,7 +235,7 @@ export function CreateSubmissionPage() {
                       {isDone ? <CheckCircle2 className="w-4 h-4" /> : s.num}
                     </span>
                     <span
-                      className={`text-xs sm:text-sm font-semibold whitespace-nowrap ${
+                      className={`text-[11px] sm:text-sm font-semibold leading-tight sm:whitespace-nowrap ${
                         isActive || isDone ? 'text-ink' : 'text-ink-subtle'
                       }`}
                     >
@@ -245,7 +245,7 @@ export function CreateSubmissionPage() {
                   {idx < stepsMeta.length - 1 && (
                     <div
                       aria-hidden="true"
-                      className={`flex-1 h-0.5 mx-3 sm:mx-5 rounded-full ${
+                      className={`flex-1 min-w-2 h-0.5 mx-1.5 sm:mx-5 rounded-full ${
                         step > s.num ? 'bg-success' : 'bg-powder'
                       }`}
                     />
