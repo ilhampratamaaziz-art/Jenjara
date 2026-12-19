@@ -28,6 +28,7 @@ function AnimatedProductionRoutes() {
         <Route path="/" element={<ProductionDashboardPage />} />
         <Route path="/pengajuan-saya" element={<ProductionMySubmissionsPage />} />
         <Route path="/pengajuan-saya/baru" element={<ProductionCreateSubmissionPage />} />
+        <Route path="/pengajuan/:id/edit" element={<ProductionCreateSubmissionPage />} />
         <Route path="/pengajuan/:id" element={<ProductionSubmissionDetailPage />} />
         <Route path="/approval-inbox" element={<ProductionApprovalInboxPage />} />
         <Route path="/approval-inbox/:id" element={<ProductionApprovalDetailPage />} />

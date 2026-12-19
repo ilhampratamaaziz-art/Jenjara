@@ -10,6 +10,10 @@ import { ProductionGuard } from '../components/auth/ProductionGuard';
 import { LoginPage } from '../pages/LoginPage';
 import { ProductionApprovalDetailPage } from '../pages/production/ProductionApprovalDetailPage';
 import * as approvalsService from '../services/approvals.service';
+import * as attachmentsService from '../services/attachments.service';
+import * as delegationsService from '../services/delegations.service';
+import * as profilesService from '../services/profiles.service';
+import * as submissionsService from '../services/submissions.service';
 
 function makeAuthContext(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
   return {
@@ -165,19 +169,80 @@ describe('Phase D Frontend & Supabase Workflow Integration', () => {
 
   it('enforces reject reason validation and calls decideSubmission in ProductionApprovalDetailPage', async () => {
     const user = userEvent.setup();
+    const approvalId = '44444444-4444-4444-8444-444444444444';
+    const submissionId = '55555555-5555-4555-8555-555555555555';
+    const approverId = '66666666-6666-4666-8666-666666666666';
+
+    const getApprovalSpy = vi.spyOn(approvalsService, 'getApprovalById').mockResolvedValue({
+      id: approvalId,
+      submissionId,
+      stepOrder: 1,
+      approverLevel: 'kepala_unit',
+      originalApproverLevel: null,
+      isEscalated: false,
+      escalationReason: null,
+      roleLabelSnapshot: 'Kepala Unit',
+      subtitleSnapshot: 'Tingkat 1',
+      assignedApproverId: approverId,
+      assignedApproverNameSnapshot: 'Dr. Andi Saputra',
+      status: 'Current',
+      decidedBy: null,
+      delegationId: null,
+      decidedAt: null,
+      decisionNote: null,
+      createdAt: '2026-12-14T08:00:00Z',
+    });
+    const getSubmissionSpy = vi.spyOn(submissionsService, 'getSubmissionById').mockResolvedValue({
+      id: submissionId,
+      submissionNumber: 'PJ-2026-101',
+      applicantId: VALID_CONTEXT.userId,
+      unitId: VALID_CONTEXT.unit!.id,
+      title: 'Pengadaan Switch Laboratorium',
+      submissionType: 'Pengadaan Perangkat',
+      amount: 3_500_000,
+      description: 'Pengadaan switch jaringan 24-port gigabit.',
+      status: 'In Review',
+      ruleId: '77777777-7777-4777-8777-777777777777',
+      ruleVersion: 1,
+      ruleNameSnapshot: 'Jalur 2 Tingkat',
+      currentStepOrder: 1,
+      holdReason: null,
+      submittedAt: '2026-12-14T08:00:00Z',
+      completedAt: null,
+      createdAt: '2026-12-14T07:55:00Z',
+      updatedAt: '2026-12-14T08:00:00Z',
+    });
+    const listApprovalsSpy = vi.spyOn(approvalsService, 'listApprovalsForSubmission').mockResolvedValue([]);
+    const listAttachmentsSpy = vi.spyOn(attachmentsService, 'listSubmissionAttachments').mockResolvedValue([]);
+    const timelineSpy = vi.spyOn(submissionsService, 'getSubmissionTimeline').mockResolvedValue([]);
+    const delegationsSpy = vi.spyOn(delegationsService, 'listDelegations').mockResolvedValue([]);
+    const unitSpy = vi.spyOn(profilesService, 'getUnitById').mockResolvedValue(VALID_CONTEXT.unit);
+    const dirSpy = vi.spyOn(profilesService, 'getDirectoryProfiles').mockResolvedValue([]);
     const decideSpy = vi
       .spyOn(approvalsService, 'decideSubmission')
       .mockResolvedValue({ status: 'Approved' });
 
+    const approverAuth = makeAuthContext({
+      status: 'authenticated',
+      context: {
+        ...VALID_CONTEXT,
+        userId: approverId,
+        profile: { ...VALID_CONTEXT.profile!, id: approverId, fullName: 'Dr. Andi Saputra' },
+      },
+    });
+
     render(
-      <MemoryRouter initialEntries={['/approval-inbox/44444444-4444-4444-8444-444444444444']}>
-        <Routes>
-          <Route path="/approval-inbox/:id" element={<ProductionApprovalDetailPage />} />
-        </Routes>
-      </MemoryRouter>,
+      <AuthContext.Provider value={approverAuth}>
+        <MemoryRouter initialEntries={[`/approval-inbox/${approvalId}`]}>
+          <Routes>
+            <Route path="/approval-inbox/:id" element={<ProductionApprovalDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>,
     );
 
-    await user.click(screen.getByRole('button', { name: /Tolak Pengajuan/i }));
+    const rejectBtn = await screen.findByRole('button', { name: /Tolak Pengajuan/i });
+    await user.click(rejectBtn);
     expect(screen.getByText(/Alasan penolakan wajib diisi minimal 5 karakter/i)).toBeInTheDocument();
     expect(decideSpy).not.toHaveBeenCalled();
 
@@ -186,12 +251,21 @@ describe('Phase D Frontend & Supabase Workflow Integration', () => {
 
     await waitFor(() => {
       expect(decideSpy).toHaveBeenCalledWith(null, {
-        approvalId: '44444444-4444-4444-8444-444444444444',
+        approvalId,
         decision: 'APPROVED',
         note: 'Disetujui sesuai anggaran.',
       });
     });
     expect(screen.getByText(/Persetujuan berhasil dicatat oleh server/i)).toBeInTheDocument();
+
+    getApprovalSpy.mockRestore();
+    getSubmissionSpy.mockRestore();
+    listApprovalsSpy.mockRestore();
+    listAttachmentsSpy.mockRestore();
+    timelineSpy.mockRestore();
+    delegationsSpy.mockRestore();
+    unitSpy.mockRestore();
+    dirSpy.mockRestore();
     decideSpy.mockRestore();
   });
 });

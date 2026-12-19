@@ -196,6 +196,37 @@ export async function createDraft(
 }
 
 /**
+ * Calls `public.jenjara_update_draft`.
+ * Updates an owned Draft atomically via SECURITY DEFINER RPC (never direct table UPDATE).
+ * Requires migration `20261219013000_create_update_draft_rpc.sql` to be applied on Supabase.
+ */
+export async function updateDraft(
+  client: TypedSupabaseClient | null,
+  submissionId: string,
+  input: CreateDraftInput,
+): Promise<string> {
+  const sb = requireSupabaseClient(client);
+  const p_submission_id = assertValidUuid(submissionId, 'Submission ID');
+  const p_title = assertNonEmptyText(input.title, 'Judul pengajuan', 4, 140);
+  const p_submission_type = assertNonEmptyText(input.submissionType, 'Jenis pengajuan', 2, 80);
+  const p_amount = assertPositiveAmount(input.amount, 'Nominal pengajuan');
+  const p_description = assertNonEmptyText(input.description, 'Deskripsi pengajuan', 10, 1000);
+
+  const { data, error } = await sb.rpc('jenjara_update_draft', {
+    p_submission_id,
+    p_title,
+    p_submission_type,
+    p_amount,
+    p_description,
+  });
+
+  if (error || typeof data !== 'string') {
+    throw normalizePostgrestError(error, 'Gagal memperbarui draf pengajuan.');
+  }
+  return data;
+}
+
+/**
  * Calls `public.jenjara_submit_submission(p_submission_id)`.
  */
 export async function submitSubmission(

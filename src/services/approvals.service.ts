@@ -63,6 +63,25 @@ function mapApproval(
   };
 }
 
+export async function getApprovalById(
+  client: TypedSupabaseClient | null,
+  approvalId: string,
+): Promise<SubmissionApprovalRecord | null> {
+  const sb = requireSupabaseClient(client);
+  const validApprovalId = assertValidUuid(approvalId, 'Approval ID');
+
+  const { data, error } = await sb
+    .from('submission_approvals')
+    .select(SUBMISSION_APPROVAL_COLUMNS)
+    .eq('id', validApprovalId)
+    .maybeSingle();
+
+  if (error) {
+    throw normalizePostgrestError(error, 'Gagal memuat detail tahap persetujuan.');
+  }
+  return data ? mapApproval(data) : null;
+}
+
 export async function listApprovalsForSubmission(
   client: TypedSupabaseClient | null,
   submissionId: string,

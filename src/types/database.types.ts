@@ -1359,6 +1359,16 @@ export type Database = {
         Args: { p_submission_id: string }
         Returns: Json
       }
+      jenjara_update_draft: {
+        Args: {
+          p_amount: number
+          p_description: string
+          p_submission_id: string
+          p_submission_type: string
+          p_title: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Ban,
   Download,
+  Edit3,
   Paperclip,
   Send,
   Upload,
@@ -250,6 +251,13 @@ export function ProductionSubmissionDetailPage() {
 
         {isDraftOwner && (
           <div className="flex flex-wrap gap-2">
+            <LinkButton
+              to={`/pengajuan/${submission.id}/edit`}
+              variant="secondary"
+              leftIcon={<Edit3 className="w-4 h-4" />}
+            >
+              Edit Draf
+            </LinkButton>
             <Button
               variant="primary"
               loading={actionBusy}
