@@ -23,6 +23,7 @@ import {
 import { MOTION_EASE, PageTransition, StaggerContainer, StaggerItem } from '../motion';
 import { useWorkspaceStore } from '../store/useWorkspaceStore';
 import { ArchitecturalHeaderArt } from '../components/dashboard/ArchitecturalHeaderArt';
+import { DemoOrientationBanner } from '../components/demo/DemoOrientationBanner';
 import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 import { ApprovalFlowStepper } from '../components/ui/ApprovalFlowStepper';
 import { LinkButton } from '../components/ui/Button';
@@ -217,8 +218,7 @@ export function DashboardPage() {
               {activeUser.title}
             </span>
             {stats.inProgress > 0 && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#2B2316] border border-[#C5A46D]/55 text-[#D6BD8A] text-xs font-medium tabular-nums">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D6BD8A]" aria-hidden="true" />
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#2B2316] border border-[#C5A46D]/55 text-[#D6BD8A] text-xs font-medium tabular-nums">
                 {stats.inProgress} aktif diproses
               </span>
             )}
@@ -244,6 +244,9 @@ export function DashboardPage() {
           </LinkButton>
         </div>
       </StaggerItem>
+
+      {/* Optional non-blocking orientation banner shown once on first Demo entry */}
+      <DemoOrientationBanner />
 
       {/* 2. Compact Four KPI Cards */}
       <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5" staggerDelay={0.045}>
@@ -341,7 +344,7 @@ export function DashboardPage() {
                       <span
                         className={`text-[11px] font-semibold tabular-nums transition-colors ${
                           isHighlighted
-                            ? 'px-2 py-0.5 rounded bg-primary text-[#101010]'
+                            ? 'px-2 py-0.5 rounded bg-primary text-canvas'
                             : 'text-ink-muted'
                         }`}
                       >

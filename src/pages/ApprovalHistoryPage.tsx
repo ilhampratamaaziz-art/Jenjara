@@ -70,6 +70,7 @@ export function ApprovalHistoryPage() {
 
   const actionLabels: Record<string, string> = {
     CREATED: 'Draf Dibuat',
+    DRAFT_UPDATED: 'Draf Diperbarui',
     SUBMITTED: 'Pengajuan Dikirim',
     APPROVED_STEP: 'Disetujui Tahap',
     APPROVED_FINAL: 'Persetujuan Akhir',
@@ -145,6 +146,7 @@ export function ApprovalHistoryPage() {
                 <option value="REJECTED">Ditolak</option>
                 <option value="CANCELLED">Dibatalkan</option>
                 <option value="CREATED">Draf Dibuat</option>
+                <option value="DRAFT_UPDATED">Draf Diperbarui</option>
               </select>
             </div>
 
@@ -239,14 +241,14 @@ export function ApprovalHistoryPage() {
                       <span>{log.actorName}</span>
                       <span className="text-ink-muted font-normal">({log.actorRole})</span>
                     </div>
-                    <div className="text-[11px] text-[#7D8EA3]">
+                    <div className="text-[11px] text-ink-subtle tabular-nums">
                       {formatDateTimeID(log.timestamp)}
                     </div>
                     <Link
                       to={`/pengajuan/${log.submissionId}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary-deep hover:text-primary-deep"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary-deep hover:underline"
                     >
-                      Buka Dokumen <ArrowRight className="w-3.5 h-3.5" />
+                      Buka Dokumen <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>

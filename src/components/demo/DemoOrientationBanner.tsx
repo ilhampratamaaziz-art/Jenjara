@@ -1,0 +1,155 @@
+import { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Compass, GitBranch, UserCheck, X } from 'lucide-react';
+import {
+  markDemoGuideSeenFlag,
+  readDemoGuideSeenFlag,
+} from '../../core/demoGuideStorage';
+import { MOTION_EASE, MOTION_TIMINGS } from '../../motion';
+import { Button, LinkButton } from '../ui/Button';
+import { GlassCard } from '../ui/GlassCard';
+
+const ORIENTATION_ITEMS = [
+  {
+    title: 'Alur Berjenjang Otomatis',
+    description:
+      'Jalur persetujuan (Kepala Unit, Manajer, Direktur) ditentukan otomatis dari nominal dan dikunci saat dokumen dikirim.',
+    Icon: GitBranch,
+  },
+  {
+    title: 'Fitur yang Dapat Dicoba',
+    description:
+      'Buat & edit draf, proses persetujuan/penolakan, delegasi wewenang, usulan aturan Maker-Checker, simulator jalur, dan audit trail.',
+    Icon: Compass,
+  },
+  {
+    title: 'Cara Ganti Persona',
+    description:
+      'Klik profil di kanan atas untuk berpindah peran antara Pemohon, Kepala Unit, Manajer, Direktur, dan Auditor tanpa masuk akun.',
+    Icon: UserCheck,
+  },
+] as const;
+
+/**
+ * Non-blocking first-entry orientation banner shown once on Dashboard.
+ * Uses the project's shared MOTION_EASE & stagger timing and respects prefers-reduced-motion.
+ */
+export function DemoOrientationBanner() {
+  const prefersReduced = useReducedMotion();
+  const [visible, setVisible] = useState<boolean>(() => !readDemoGuideSeenFlag());
+
+  if (!visible) return null;
+
+  const dismiss = () => {
+    markDemoGuideSeenFlag();
+    setVisible(false);
+  };
+
+  return (
+    <motion.div
+      initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.99 }}
+      animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: prefersReduced ? 0.12 : 0.34, ease: MOTION_EASE }}
+    >
+      <GlassCard
+        variant="elevated"
+        padding="md"
+        className="relative overflow-hidden border-[#C5A46D]/40 bg-linear-to-br from-[#211C15]/95 via-[#181613]/95 to-[#141311]/95"
+        role="region"
+        aria-label="Pengenalan singkat JENJARA"
+        data-testid="demo-orientation-banner"
+      >
+        <motion.div
+          initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: prefersReduced ? 0.1 : 0.28, delay: prefersReduced ? 0 : 0.06, ease: MOTION_EASE }}
+          className="flex items-start justify-between gap-3 mb-3.5"
+        >
+          <div className="min-w-0">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#2B2316] border border-[#C5A46D]/45 text-[11px] font-semibold text-[#D6BD8A] mb-1.5">
+              Mode Simulasi Tanpa Login
+            </span>
+            <h2 className="font-display text-base sm:text-lg font-semibold text-ink leading-snug">
+              Selamat datang di JENJARA — Sistem Persetujuan Organisasi
+            </h2>
+            <p className="text-xs sm:text-[13px] text-ink-muted mt-1 leading-relaxed max-w-[78ch]">
+              JENJARA menertibkan pengajuan dan persetujuan organisasi yang sebelumnya tersebar di
+              chat atau berkas terpisah agar keputusan berjalan jelas, berurutan, dan mudah diaudit.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={dismiss}
+            aria-label="Lewati pengenalan"
+            title="Lewati"
+            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors shrink-0 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </motion.div>
+
+        <motion.div
+          initial="initial"
+          animate="animate"
+          variants={{
+            initial: {},
+            animate: {
+              transition: {
+                staggerChildren: prefersReduced ? 0 : MOTION_TIMINGS.staggerDelay,
+                delayChildren: prefersReduced ? 0 : 0.12,
+              },
+            },
+          }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-2.5 mb-3.5"
+        >
+          {ORIENTATION_ITEMS.map(({ title, description, Icon }) => (
+            <motion.div
+              key={title}
+              variants={{
+                initial: prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8 },
+                animate: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: prefersReduced ? 0.1 : 0.26, ease: MOTION_EASE },
+                },
+              }}
+              className="rounded-xl bg-surface-soft/80 border border-border-soft px-3.5 py-2.5 space-y-1"
+            >
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#D6BD8A]">
+                <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{title}</span>
+              </div>
+              <p className="text-[11px] text-ink-muted leading-relaxed">{description}</p>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        <motion.div
+          initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: prefersReduced ? 0.1 : 0.24, delay: prefersReduced ? 0 : 0.24, ease: MOTION_EASE }}
+          className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-border-soft"
+        >
+          <p className="text-[11px] text-ink-subtle">
+            Anda bebas menjelajahi menu mana pun. Pengenalan ini dapat dibuka kembali melalui halaman Bantuan.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={dismiss}>
+              Lewati
+            </Button>
+            <LinkButton
+              to="/bantuan"
+              variant="primary"
+              size="sm"
+              onClick={dismiss}
+              rightIcon={<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
+            >
+              Panduan &amp; Skenario Demo
+            </LinkButton>
+          </div>
+        </motion.div>
+      </GlassCard>
+    </motion.div>
+  );
+}

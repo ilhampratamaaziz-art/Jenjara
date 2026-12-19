@@ -171,22 +171,28 @@ export function RouteSimulatorPage() {
               </div>
             </div>
 
-            {/* Aturan Contoh Info Box */}
+            {/* Live Active Rules Info Box */}
             <div className="rounded-xl bg-surface-soft border border-border-soft p-4 space-y-2">
               <div className="flex items-center gap-1.5 text-xs font-medium text-ink">
                 <Info className="w-4 h-4 text-ink-muted" strokeWidth={1.75} />
-                Aturan aktif (Konfigurasi simulasi)
+                Aturan aktif (sesuai tata kelola)
               </div>
               <ul className="text-xs text-ink-muted space-y-1.5 leading-relaxed tabular-nums">
-                <li>
-                  • <strong>&lt; Rp1.000.000</strong> → Kepala Unit
-                </li>
-                <li>
-                  • <strong>Rp1.000.000 – &lt; Rp5.000.000</strong> → Kepala Unit → Manajer
-                </li>
-                <li>
-                  • <strong>≥ Rp5.000.000</strong> → Kepala Unit → Manajer → Direktur
-                </li>
+                {rules.map((rule) => {
+                  const rangeLabel =
+                    rule.maxAmount === null
+                      ? `≥ ${formatRupiah(rule.minAmount)}`
+                      : rule.minAmount === 0
+                        ? `< ${formatRupiah(rule.maxAmount)}`
+                        : `${formatRupiah(rule.minAmount)} – < ${formatRupiah(rule.maxAmount)}`;
+                  return (
+                    <li key={rule.id}>
+                      • <strong>{rangeLabel}</strong> →{' '}
+                      {rule.steps.map((s) => s.label).join(' → ')}
+                      {rule.version && rule.version > 1 ? ` (v${rule.version})` : ''}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </GlassCard>

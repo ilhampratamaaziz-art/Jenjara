@@ -4,11 +4,13 @@ import { formatDateTimeID } from '../core/formatters';
 import type { AuditLog } from '../core/types';
 import { PageTransition, StaggerItem } from '../motion';
 import { useWorkspaceStore } from '../store/useWorkspaceStore';
+import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { GlassCard } from '../components/ui/GlassCard';
 
 const ACTION_LABELS: Record<AuditLog['action'], string> = {
   CREATED: 'Draf Dibuat',
+  DRAFT_UPDATED: 'Draf Diperbarui',
   SUBMITTED: 'Diajukan',
   APPROVED_STEP: 'Tahap Disetujui',
   APPROVED_FINAL: 'Disetujui Final',
@@ -64,11 +66,12 @@ export function AuditTrailPage() {
       <StaggerItem>
         <GlassCard variant="elevated" padding="sm" className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
             <input
               id="audit-trail-search"
               name="auditSearch"
               type="search"
+              aria-label="Cari aktor, nomor, atau catatan audit"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari aktor, nomor, atau catatan..."
@@ -99,20 +102,63 @@ export function AuditTrailPage() {
             icon={<ClipboardList className="w-7 h-7" />}
             title="Tidak ada catatan aktivitas"
             description="Ubah filter pencarian untuk melihat aktivitas lain."
+            action={
+              (query.trim() !== '' || actionFilter !== 'ALL') ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setQuery('');
+                    setActionFilter('ALL');
+                  }}
+                >
+                  Reset Filter
+                </Button>
+              ) : undefined
+            }
           />
         ) : (
           <GlassCard variant="elevated" padding="none" className="overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile-friendly card list */}
+            <div className="md:hidden divide-y divide-border-soft">
+              {filtered.map((log) => (
+                <div key={`m-${log.id}`} className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-ink">{log.actorName}</div>
+                      <div className="text-[11px] text-ink-subtle">{log.actorRole}</div>
+                    </div>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${actionBadge(log.action)}`}
+                    >
+                      {ACTION_LABELS[log.action]}
+                    </span>
+                  </div>
+                  <div className="text-xs font-semibold text-ink leading-snug">
+                    {log.submissionNumber} — {log.submissionTitle}
+                  </div>
+                  {log.note && (
+                    <div className="text-xs text-ink-muted leading-relaxed">{log.note}</div>
+                  )}
+                  <div className="text-[11px] text-ink-subtle tabular-nums">
+                    {formatDateTimeID(log.timestamp)}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop & tablet table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-surface-soft border-b border-border-soft text-[11px] font-bold uppercase tracking-wider text-[#6F829B]">
+                  <tr className="bg-surface-soft border-b border-border-soft text-[11px] font-bold uppercase tracking-wider text-ink-subtle">
                     <th className="py-3.5 px-5">Waktu</th>
                     <th className="py-3.5 px-4">Aktor</th>
                     <th className="py-3.5 px-4">Aktivitas</th>
                     <th className="py-3.5 px-5">Objek & Catatan</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EBF3FC]">
+                <tbody className="divide-y divide-border-soft">
                   {filtered.map((log) => (
                     <tr key={log.id} className="hover:bg-surface-hover transition-colors">
                       <td className="py-3.5 px-5 text-xs text-ink-muted whitespace-nowrap">
