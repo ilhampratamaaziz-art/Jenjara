@@ -5,6 +5,8 @@ import type {
   ApproverLevel,
   AuditLog,
   CreateSubmissionInput,
+  DemoDelegation,
+  DemoRuleChangeRequest,
   RoutingValidationResult,
   Submission,
   SubmissionApproval,
@@ -14,7 +16,7 @@ import type {
 } from './types';
 
 /**
- * Konfigurasi aturan jalur persetujuan (Asumsi Demo AXIS 2026).
+ * Konfigurasi aturan jalur persetujuan default.
  * Dirancang terpusat dan mudah disesuaikan untuk kebijakan organisasi nyata.
  */
 export const APPROVER_DIRECTORY: Record<
@@ -276,6 +278,91 @@ export function createSubmissionRecord(params: {
   return { submission, auditLog };
 }
 
+export function updateDraftRecord(params: {
+  submission: Submission;
+  input: CreateSubmissionInput;
+  actor: User;
+  units: Unit[];
+  rules?: ApprovalRule[];
+  nowIso?: string;
+}): { submission: Submission; auditLog: AuditLog } {
+  const { submission, input, actor, units, rules = DEFAULT_APPROVAL_RULES } = params;
+  if (submission.status !== 'Draft') {
+    throw new Error('Hanya pengajuan berstatus Draft yang dapat diedit.');
+  }
+  if (submission.applicantId !== actor.id) {
+    throw new Error('Akses ditolak: hanya pemilik pengajuan yang dapat mengedit draf ini.');
+  }
+
+  const validation = validateSubmissionInput(input);
+  if (!validation.valid) {
+    const firstMsg = Object.values(validation.errors)[0];
+    throw new Error(firstMsg || 'Data pengajuan tidak valid.');
+  }
+
+  const unit = units.find((u) => u.id === input.unitId);
+  if (!unit) {
+    throw new Error('Unit atau divisi tidak ditemukan.');
+  }
+
+  const nextTitle = input.title.trim();
+  const nextAmount = Math.round(input.amount);
+  const nextDescription = input.description.trim();
+  const nextAttachments = input.attachments ?? submission.attachments;
+  const nowIso = params.nowIso ?? new Date().toISOString();
+
+  const { rule, steps } = generateApprovalRoute(nextAmount, {
+    asDraft: true,
+    rules,
+    idPrefix: submission.id,
+  });
+
+  const changedFields: string[] = [];
+  if (submission.title !== nextTitle) changedFields.push('judul');
+  if (submission.type !== input.type) changedFields.push('jenis');
+  if (submission.amount !== nextAmount) changedFields.push('nominal');
+  if (submission.unitId !== unit.id) changedFields.push('unit');
+  if (submission.description !== nextDescription) changedFields.push('deskripsi');
+  if (submission.attachments.length !== nextAttachments.length) changedFields.push('lampiran');
+
+  const updated: Submission = {
+    ...submission,
+    title: nextTitle,
+    type: input.type,
+    amount: nextAmount,
+    unitId: unit.id,
+    unitName: unit.name,
+    description: nextDescription,
+    status: 'Draft',
+    ruleId: rule.id,
+    ruleName: rule.name,
+    approvalRoute: steps,
+    currentStepOrder: null,
+    attachments: nextAttachments,
+    updatedAt: nowIso,
+  };
+
+  const auditLog: AuditLog = {
+    id: createUniqueId('log'),
+    submissionId: updated.id,
+    submissionNumber: updated.submissionNumber,
+    submissionTitle: updated.title,
+    actorId: actor.id,
+    actorName: actor.name,
+    actorRole: 'Pemohon',
+    action: 'DRAFT_UPDATED',
+    oldStatus: 'Draft',
+    newStatus: 'Draft',
+    note:
+      changedFields.length > 0
+        ? `Draf diperbarui (${changedFields.join(', ')}). Belum dikirim ke jalur persetujuan.`
+        : 'Draf disimpan ulang tanpa perubahan nilai.',
+    timestamp: nowIso,
+  };
+
+  return { submission: updated, auditLog };
+}
+
 export function submitDraftSubmission(params: {
   submission: Submission;
   actor: User;
@@ -327,17 +414,71 @@ export function getCurrentApproverStep(submission: Submission): SubmissionApprov
   );
 }
 
-export function canApproverActOnSubmission(submission: Submission, approver: User): boolean {
+export type EffectiveDelegationStatus = 'ACTIVE' | 'SCHEDULED' | 'EXPIRED' | 'REVOKED';
+
+export function getEffectiveDelegationStatus(
+  delegation: DemoDelegation,
+  nowMs: number = Date.now(),
+): EffectiveDelegationStatus {
+  if (delegation.status === 'REVOKED') return 'REVOKED';
+  if (delegation.status === 'EXPIRED') return 'EXPIRED';
+  const fromMs = Date.parse(delegation.validFrom);
+  const untilMs = Date.parse(delegation.validUntil);
+  if (!Number.isFinite(fromMs) || !Number.isFinite(untilMs)) return 'EXPIRED';
+  if (nowMs < fromMs) return 'SCHEDULED';
+  if (nowMs >= untilMs) return 'EXPIRED';
+  return 'ACTIVE';
+}
+
+export function findMatchingActiveDelegation(
+  submission: Submission,
+  approver: User,
+  delegations: DemoDelegation[] = [],
+  nowMs: number = Date.now(),
+): DemoDelegation | null {
+  if (submission.status !== 'Pending' && submission.status !== 'In Review') {
+    return null;
+  }
+  if (approver.role !== 'approver' || !approver.approverLevel) return null;
+  if (submission.applicantId === approver.id) return null; // Anti-self-approval
+  const currentStep = getCurrentApproverStep(submission);
+  if (!currentStep) return null;
+
+  return (
+    delegations.find((d) => {
+      if (getEffectiveDelegationStatus(d, nowMs) !== 'ACTIVE') return false;
+      if (d.delegateId !== approver.id) return false;
+      if (d.delegatorId !== currentStep.approverId) return false;
+      if (d.approverLevel !== currentStep.level) return false;
+      if (d.unitId !== submission.unitId) return false;
+      return true;
+    }) ?? null
+  );
+}
+
+export function canApproverActOnSubmission(
+  submission: Submission,
+  approver: User,
+  delegations: DemoDelegation[] = [],
+  nowMs: number = Date.now(),
+): boolean {
   if (submission.status !== 'Pending' && submission.status !== 'In Review') {
     return false;
   }
   const currentStep = getCurrentApproverStep(submission);
   if (!currentStep) return false;
-  if (!approver.approverLevel) return false;
-  return currentStep.level === approver.approverLevel;
+  if (approver.role !== 'approver' || !approver.approverLevel) return false;
+  if (submission.applicantId === approver.id) return false; // Anti-self-approval
+  if (currentStep.level === approver.approverLevel) return true;
+  return Boolean(findMatchingActiveDelegation(submission, approver, delegations, nowMs));
 }
 
-function assertCanProcessDecision(submission: Submission, approver: User): SubmissionApproval {
+function assertCanProcessDecision(
+  submission: Submission,
+  approver: User,
+  delegations: DemoDelegation[] = [],
+  nowMs: number = Date.now(),
+): { currentStep: SubmissionApproval; activeDelegation: DemoDelegation | null } {
   if (
     submission.status === 'Approved' ||
     submission.status === 'Rejected' ||
@@ -360,13 +501,28 @@ function assertCanProcessDecision(submission: Submission, approver: User): Submi
     throw new Error('Tahap persetujuan ini sudah diproses sebelumnya (persetujuan ganda ditolak).');
   }
 
-  if (!approver.approverLevel || approver.approverLevel !== currentStep.level) {
+  if (submission.applicantId === approver.id) {
+    throw new Error('Anti-self-approval: pemohon tidak diizinkan menyetujui atau menolak pengajuannya sendiri.');
+  }
+
+  if (approver.role !== 'approver' || !approver.approverLevel) {
     throw new Error(
       `Akses ditolak: Tahap saat ini adalah giliran ${currentStep.roleLabel}, bukan ${approver.title}.`,
     );
   }
 
-  return currentStep;
+  if (approver.approverLevel === currentStep.level) {
+    return { currentStep, activeDelegation: null };
+  }
+
+  const matchingDelegation = findMatchingActiveDelegation(submission, approver, delegations, nowMs);
+  if (matchingDelegation) {
+    return { currentStep, activeDelegation: matchingDelegation };
+  }
+
+  throw new Error(
+    `Akses ditolak: Tahap saat ini adalah giliran ${currentStep.roleLabel} (${currentStep.approverName}), bukan ${approver.title}.`,
+  );
 }
 
 export function processStepApproval(params: {
@@ -374,11 +530,25 @@ export function processStepApproval(params: {
   approver: User;
   note?: string;
   nowIso?: string;
+  delegations?: DemoDelegation[];
+  nowMs?: number;
 }): { submission: Submission; auditLog: AuditLog; isFinalApproval: boolean } {
-  const { submission, approver, note = '' } = params;
-  const currentStep = assertCanProcessDecision(submission, approver);
+  const { submission, approver, note = '', delegations = [], nowMs } = params;
   const nowIso = params.nowIso ?? new Date().toISOString();
+  const effectiveNowMs = nowMs ?? Date.parse(nowIso);
+  const { currentStep, activeDelegation } = assertCanProcessDecision(
+    submission,
+    approver,
+    delegations,
+    Number.isFinite(effectiveNowMs) ? effectiveNowMs : Date.now(),
+  );
   const trimmedNote = note.trim();
+  const delegationTag = activeDelegation
+    ? ` [Delegasi dari ${activeDelegation.delegatorName} (${activeDelegation.approverLevel})]`
+    : '';
+  const actorRoleText = activeDelegation
+    ? `${currentStep.roleLabel} (Delegasi dari ${activeDelegation.delegatorName})`
+    : currentStep.roleLabel;
 
   const nextStepOrder = currentStep.stepOrder + 1;
   const hasNextStep = submission.approvalRoute.some((s) => s.stepOrder === nextStepOrder);
@@ -390,9 +560,11 @@ export function processStepApproval(params: {
         ...step,
         status: 'Approved',
         approverId: approver.id,
-        approverName: approver.name,
+        approverName: activeDelegation
+          ? `${approver.name} (a.n. ${activeDelegation.delegatorName})`
+          : approver.name,
         decidedAt: nowIso,
-        note: trimmedNote || 'Disetujui sesuai ketentuan.',
+        note: `${trimmedNote || 'Disetujui sesuai ketentuan.'}${delegationTag}`,
       };
     }
     if (!isFinalApproval && step.stepOrder === nextStepOrder) {
@@ -416,6 +588,11 @@ export function processStepApproval(params: {
   };
 
   const nextStepLabel = updatedRoute.find((s) => s.stepOrder === nextStepOrder)?.roleLabel;
+  const baseAuditNote =
+    trimmedNote ||
+    (isFinalApproval
+      ? `Disetujui penuh pada tahap akhir oleh ${currentStep.roleLabel}.`
+      : `Disetujui oleh ${currentStep.roleLabel}. Dilanjutkan ke ${nextStepLabel}.`);
 
   const auditLog: AuditLog = {
     id: createUniqueId('log'),
@@ -424,15 +601,11 @@ export function processStepApproval(params: {
     submissionTitle: submission.title,
     actorId: approver.id,
     actorName: approver.name,
-    actorRole: currentStep.roleLabel,
+    actorRole: actorRoleText,
     action: isFinalApproval ? 'APPROVED_FINAL' : 'APPROVED_STEP',
     oldStatus,
     newStatus,
-    note:
-      trimmedNote ||
-      (isFinalApproval
-        ? `Disetujui penuh pada tahap akhir oleh ${currentStep.roleLabel}.`
-        : `Disetujui oleh ${currentStep.roleLabel}. Dilanjutkan ke ${nextStepLabel}.`),
+    note: `${baseAuditNote}${delegationTag}`,
     timestamp: nowIso,
   };
 
@@ -444,15 +617,29 @@ export function processStepRejection(params: {
   approver: User;
   reason: string;
   nowIso?: string;
+  delegations?: DemoDelegation[];
+  nowMs?: number;
 }): { submission: Submission; auditLog: AuditLog } {
-  const { submission, approver, reason } = params;
+  const { submission, approver, reason, delegations = [], nowMs } = params;
   const trimmedReason = reason.trim();
   if (trimmedReason.length < 5) {
     throw new Error('Alasan penolakan wajib diisi minimal 5 karakter.');
   }
 
-  const currentStep = assertCanProcessDecision(submission, approver);
   const nowIso = params.nowIso ?? new Date().toISOString();
+  const effectiveNowMs = nowMs ?? Date.parse(nowIso);
+  const { currentStep, activeDelegation } = assertCanProcessDecision(
+    submission,
+    approver,
+    delegations,
+    Number.isFinite(effectiveNowMs) ? effectiveNowMs : Date.now(),
+  );
+  const delegationTag = activeDelegation
+    ? ` [Delegasi dari ${activeDelegation.delegatorName} (${activeDelegation.approverLevel})]`
+    : '';
+  const actorRoleText = activeDelegation
+    ? `${currentStep.roleLabel} (Delegasi dari ${activeDelegation.delegatorName})`
+    : currentStep.roleLabel;
 
   const updatedRoute: SubmissionApproval[] = submission.approvalRoute.map((step) => {
     if (step.stepOrder === currentStep.stepOrder) {
@@ -460,9 +647,11 @@ export function processStepRejection(params: {
         ...step,
         status: 'Rejected',
         approverId: approver.id,
-        approverName: approver.name,
+        approverName: activeDelegation
+          ? `${approver.name} (a.n. ${activeDelegation.delegatorName})`
+          : approver.name,
         decidedAt: nowIso,
-        note: trimmedReason,
+        note: `${trimmedReason}${delegationTag}`,
       };
     }
     if (step.stepOrder > currentStep.stepOrder) {
@@ -490,15 +679,93 @@ export function processStepRejection(params: {
     submissionTitle: submission.title,
     actorId: approver.id,
     actorName: approver.name,
-    actorRole: currentStep.roleLabel,
+    actorRole: actorRoleText,
     action: 'REJECTED',
     oldStatus,
     newStatus: 'Rejected',
-    note: trimmedReason,
+    note: `${trimmedReason}${delegationTag}`,
     timestamp: nowIso,
   };
 
   return { submission: updatedSubmission, auditLog };
+}
+
+/**
+ * Applies an approved rule change request to the live Demo rules array while keeping
+ * adjacent tier boundaries contiguous (no accidental gaps or overlaps).
+ * Existing submissions keep their own snapshotted approvalRoute untouched.
+ */
+function formatRuleDescription(minAmount: number, maxAmount: number | null, stepCount: number): string {
+  const fmt = (val: number) => `Rp${new Intl.NumberFormat('id-ID').format(val)}`;
+  const stepLabel = `${stepCount} tahap persetujuan`;
+  if (maxAmount === null) {
+    return `Nominal ${fmt(minAmount)} ke atas melalui ${stepLabel}.`;
+  }
+  if (minAmount === 0) {
+    return `Nominal di bawah ${fmt(maxAmount)} melalui ${stepLabel}.`;
+  }
+  return `Nominal ${fmt(minAmount)} hingga di bawah ${fmt(maxAmount)} melalui ${stepLabel}.`;
+}
+
+export function applyApprovedRuleChange(
+  rules: ApprovalRule[],
+  approvedRequest: DemoRuleChangeRequest,
+  nowIso: string = new Date().toISOString(),
+): ApprovalRule[] {
+  const targetIdx = rules.findIndex((r) => r.id === approvedRequest.ruleId);
+  if (targetIdx === -1) return rules;
+
+  const previous = rules[targetIdx];
+  const nextMinForTarget = approvedRequest.proposedMinAmount;
+  const nextMaxForTarget =
+    previous.maxAmount === null ? null : approvedRequest.proposedMaxAmount;
+
+  const nextRules = rules.map((r, idx) => {
+    if (idx === targetIdx) {
+      return {
+        ...r,
+        minAmount: nextMinForTarget,
+        maxAmount: nextMaxForTarget,
+        description: formatRuleDescription(nextMinForTarget, nextMaxForTarget, r.steps.length),
+        version: approvedRequest.proposedVersion,
+        updatedAt: nowIso,
+      };
+    }
+    // Keep the immediately preceding tier's upper cap aligned when lower bound shifts
+    if (
+      idx === targetIdx - 1 &&
+      r.maxAmount !== null &&
+      r.maxAmount === previous.minAmount &&
+      nextMinForTarget !== previous.minAmount &&
+      nextMinForTarget > r.minAmount
+    ) {
+      return {
+        ...r,
+        maxAmount: nextMinForTarget,
+        description: formatRuleDescription(r.minAmount, nextMinForTarget, r.steps.length),
+        updatedAt: nowIso,
+      };
+    }
+    // Keep the immediately following tier boundary aligned when expanding OR shrinking a finite upper cap
+    if (
+      idx === targetIdx + 1 &&
+      previous.maxAmount !== null &&
+      r.minAmount === previous.maxAmount &&
+      nextMaxForTarget !== null &&
+      nextMaxForTarget !== r.minAmount &&
+      (r.maxAmount === null || nextMaxForTarget < r.maxAmount)
+    ) {
+      return {
+        ...r,
+        minAmount: nextMaxForTarget,
+        description: formatRuleDescription(nextMaxForTarget, r.maxAmount, r.steps.length),
+        updatedAt: nowIso,
+      };
+    }
+    return r;
+  });
+
+  return nextRules;
 }
 
 export function cancelSubmissionRecord(params: {

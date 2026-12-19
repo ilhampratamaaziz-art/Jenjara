@@ -15,7 +15,11 @@ import {
 } from 'lucide-react';
 import { canUseDemoRoleSwitcher } from '../core/authConfig';
 import { formatDateTimeID, formatFileSize, formatRupiah } from '../core/formatters';
-import { canApproverActOnSubmission, getCurrentApproverStep } from '../core/routingEngine';
+import {
+  canApproverActOnSubmission,
+  findMatchingActiveDelegation,
+  getCurrentApproverStep,
+} from '../core/routingEngine';
 import { DEMO_PERSONAS } from '../core/seedData';
 import { PageTransition, StaggerContainer, StaggerItem } from '../motion';
 import { useWorkspaceStore } from '../store/useWorkspaceStore';
@@ -29,6 +33,7 @@ export function ApprovalDetailPage() {
   const { id } = useParams<{ id: string }>();
 
   const submission = useWorkspaceStore((s) => s.submissions.find((item) => item.id === id));
+  const delegations = useWorkspaceStore((s) => s.delegations);
   const allAuditLogs = useWorkspaceStore((s) => s.auditLogs);
   const auditLogs = useMemo(
     () =>
@@ -64,7 +69,10 @@ export function ApprovalDetailPage() {
   }
 
   const currentStep = getCurrentApproverStep(submission);
-  const canAct = canApproverActOnSubmission(submission, activeUser);
+  const canAct = canApproverActOnSubmission(submission, activeUser, delegations);
+  const activeDelegation = canAct
+    ? findMatchingActiveDelegation(submission, activeUser, delegations)
+    : null;
   const demoSwitcherEnabled = canUseDemoRoleSwitcher();
   const matchingDemoApprover = currentStep
     ? DEMO_PERSONAS.find((p) => p.approverLevel === currentStep.level)
@@ -164,26 +172,26 @@ export function ApprovalDetailPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[#7D8EA3]">
-                  <UserCircle2 className="w-3.5 h-3.5" /> Pemohon
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-ink-muted">
+                  <UserCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Pemohon
                 </div>
                 <div className="font-bold text-ink mt-1">{submission.applicantName}</div>
               </div>
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[#7D8EA3]">
-                  <Building2 className="w-3.5 h-3.5" /> Unit / Divisi
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-ink-muted">
+                  <Building2 className="w-3.5 h-3.5" aria-hidden="true" /> Unit / Divisi
                 </div>
                 <div className="font-bold text-ink mt-1">{submission.unitName}</div>
               </div>
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[#7D8EA3]">
-                  <FileText className="w-3.5 h-3.5" /> Jenis
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-ink-muted">
+                  <FileText className="w-3.5 h-3.5" aria-hidden="true" /> Jenis
                 </div>
                 <div className="font-bold text-ink mt-1">{submission.type}</div>
               </div>
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[#7D8EA3]">
-                  <Calendar className="w-3.5 h-3.5" /> Diajukan
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-ink-muted">
+                  <Calendar className="w-3.5 h-3.5" aria-hidden="true" /> Diajukan
                 </div>
                 <div className="font-bold text-ink mt-1">
                   {formatDateTimeID(submission.createdAt)}
@@ -195,13 +203,13 @@ export function ApprovalDetailPage() {
               <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 Nominal Diajukan
               </span>
-              <span className="font-display text-2xl font-extrabold text-primary-deep">
+              <span className="font-display text-2xl font-extrabold text-primary-deep tabular-nums">
                 {formatRupiah(submission.amount)}
               </span>
             </div>
 
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-[#7D8EA3] mb-1.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-1.5">
                 Justifikasi & Rincian
               </div>
               <p className="text-sm text-ink leading-relaxed bg-surface rounded-xl p-4 border border-border-soft">
@@ -211,7 +219,7 @@ export function ApprovalDetailPage() {
 
             {submission.attachments.length > 0 && (
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#7D8EA3] mb-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">
                   Lampiran Pendukung
                 </div>
                 <ul className="space-y-2">
@@ -290,8 +298,13 @@ export function ApprovalDetailPage() {
             {canAct && currentStep ? (
               <div className="space-y-4">
                 <div className="rounded-xl bg-surface-soft border border-primary/45 p-3.5 text-xs text-primary-deep">
-                  <strong>Giliran Anda ({currentStep.roleLabel}):</strong> Tinjau informasi di
-                  samping lalu berikan keputusan. Setiap keputusan dicatat permanen pada audit log.
+                  <strong>
+                    {activeDelegation
+                      ? `Giliran Anda via Delegasi dari ${activeDelegation.delegatorName} (${currentStep.roleLabel}):`
+                      : `Giliran Anda (${currentStep.roleLabel}):`}
+                  </strong>{' '}
+                  Tinjau informasi di samping lalu berikan keputusan. Setiap keputusan dicatat
+                  permanen pada audit log.
                 </div>
 
                 <div>
@@ -350,24 +363,50 @@ export function ApprovalDetailPage() {
               </div>
             ) : submission.status === 'Approved' ? (
               <div className="rounded-2xl bg-[#16271D] border border-[#2C563E] p-5 text-center space-y-2">
-                <CheckCircle2 className="w-9 h-9 text-success-deep mx-auto" />
-                <div className="font-display font-bold text-[#1E7C4C]">
+                <CheckCircle2 className="w-9 h-9 text-success-deep mx-auto" aria-hidden="true" />
+                <div className="font-display font-bold text-success-deep">
                   Persetujuan Telah Selesai
                 </div>
-                <p className="text-xs text-[#3C6E54] leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                   Seluruh jenjang persetujuan untuk {submission.submissionNumber} telah disetujui.
                   Tidak dapat dilakukan persetujuan ulang.
                 </p>
               </div>
             ) : submission.status === 'Rejected' ? (
               <div className="rounded-2xl bg-[#2A1717] border border-[#5C2B2A] p-5 text-center space-y-2">
-                <XCircle className="w-9 h-9 text-danger-deep mx-auto" />
-                <div className="font-display font-bold text-[#B6324A]">
+                <XCircle className="w-9 h-9 text-danger-deep mx-auto" aria-hidden="true" />
+                <div className="font-display font-bold text-danger-deep">
                   Workflow Dihentikan (Ditolak)
                 </div>
-                <p className="text-xs text-[#7D434E] leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                   Pengajuan ini telah ditolak sehingga tahap lanjutan otomatis dihentikan.
                 </p>
+              </div>
+            ) : activeUser.role === 'jury' ? (
+              <div className="rounded-2xl bg-surface-soft border border-border-strong p-5 space-y-3">
+                <div className="text-sm font-bold text-ink">
+                  Mode Auditor (Read-Only)
+                </div>
+                <p className="text-xs text-ink-muted leading-relaxed">
+                  Mode Auditor (Read-Only): Anda dapat meninjau dokumen dan riwayat persetujuan,
+                  tetapi tidak memiliki kewenangan untuk menyetujui atau menolak pengajuan.
+                </p>
+                {demoSwitcherEnabled && currentStep && matchingDemoApprover && (
+                  <>
+                    <Button
+                      variant="primary"
+                      size="md"
+                      leftIcon={<UserCheck className="w-4 h-4" />}
+                      onClick={() => setActivePersona(matchingDemoApprover.id)}
+                      className="w-full"
+                    >
+                      Beralih ke {currentStep.roleLabel}
+                    </Button>
+                    <p className="text-[11px] text-ink-subtle leading-relaxed">
+                      Tersedia pada mode simulasi lokal dan dinonaktifkan saat autentikasi aktif.
+                    </p>
+                  </>
+                )}
               </div>
             ) : currentStep && matchingDemoApprover ? (
               <div className="rounded-2xl bg-surface-soft border border-border-strong p-5 space-y-3">

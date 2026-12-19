@@ -1,5 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,7 +11,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { canCreateSubmission } from '../core/accessControl';
+import { canCreateSubmission, canEditDraftByUser } from '../core/accessControl';
 import { canUseDemoRoleSwitcher } from '../core/authConfig';
 import { formatFileSize, formatRupiah } from '../core/formatters';
 import {
@@ -24,44 +24,100 @@ import type { Attachment, SubmissionType } from '../core/types';
 import { PageTransition, StaggerItem } from '../motion';
 import { useWorkspaceStore } from '../store/useWorkspaceStore';
 import { ApprovalFlowStepper } from '../components/ui/ApprovalFlowStepper';
-import { Button } from '../components/ui/Button';
+import { Button, LinkButton } from '../components/ui/Button';
+import { EmptyState } from '../components/ui/EmptyState';
 import { GlassCard } from '../components/ui/GlassCard';
+import { Modal } from '../components/ui/Modal';
+import { StatusBadge } from '../components/ui/StatusBadge';
 
 const QUICK_AMOUNTS = [500_000, 1_500_000, 3_500_000, 7_500_000];
 
 export function CreateSubmissionPage() {
   const navigate = useNavigate();
+  const { id: editId } = useParams<{ id: string }>();
+  const isEditMode = Boolean(editId);
   const [searchParams] = useSearchParams();
   const initialNominalParam = Number(searchParams.get('nominal'));
 
   const createSubmission = useWorkspaceStore((s) => s.createSubmission);
+  const updateDraft = useWorkspaceStore((s) => s.updateDraft);
+  const existingSubmission = useWorkspaceStore((s) =>
+    editId ? s.submissions.find((item) => item.id === editId) : undefined,
+  );
   const rules = useWorkspaceStore((s) => s.rules);
   const activeUser = useWorkspaceStore((s) => s.getActiveUser());
   const setActivePersona = useWorkspaceStore((s) => s.setActivePersona);
   const canCreate = canCreateSubmission(activeUser);
+  const canEditExisting = existingSubmission ? canEditDraftByUser(activeUser, existingSubmission) : false;
   const demoSwitcherEnabled = canUseDemoRoleSwitcher();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [title, setTitle] = useState('');
-  const [type, setType] = useState<SubmissionType>('Pengadaan Barang');
-  const [amountInput, setAmountInput] = useState<string>(
-    Number.isFinite(initialNominalParam) && initialNominalParam >= 1000
-      ? String(initialNominalParam)
-      : '3000000',
+  const [title, setTitle] = useState(() => existingSubmission?.title ?? '');
+  const [type, setType] = useState<SubmissionType>(
+    () => existingSubmission?.type ?? 'Pengadaan Barang',
   );
-  const [unitId, setUnitId] = useState<string>(UNITS[0].id);
-  const [description, setDescription] = useState('');
-  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [amountInput, setAmountInput] = useState<string>(() => {
+    if (existingSubmission) return String(existingSubmission.amount);
+    return Number.isFinite(initialNominalParam) && initialNominalParam >= 1000
+      ? String(initialNominalParam)
+      : '3000000';
+  });
+  const [unitId, setUnitId] = useState<string>(() => existingSubmission?.unitId ?? UNITS[0].id);
+  const [description, setDescription] = useState(() => existingSubmission?.description ?? '');
+  const [attachments, setAttachments] = useState<Attachment[]>(
+    () => existingSubmission?.attachments ?? [],
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [createdNumber, setCreatedNumber] = useState<string>('');
+  const [savedAsDraft, setSavedAsDraft] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [discardModalOpen, setDiscardModalOpen] = useState(false);
   const submitLockRef = useRef(false);
+  const hydratedEditIdRef = useRef<string | null>(existingSubmission?.id ?? null);
+
+  useEffect(() => {
+    if (!isEditMode || !existingSubmission) return;
+    if (hydratedEditIdRef.current === existingSubmission.id) return;
+    hydratedEditIdRef.current = existingSubmission.id;
+    setTitle(existingSubmission.title);
+    setType(existingSubmission.type);
+    setAmountInput(String(existingSubmission.amount));
+    setUnitId(existingSubmission.unitId);
+    setDescription(existingSubmission.description);
+    setAttachments(existingSubmission.attachments);
+  }, [isEditMode, existingSubmission]);
 
   const parsedAmount = useMemo(() => {
     const cleaned = amountInput.replace(/[^\d]/g, '');
     return cleaned ? Number.parseInt(cleaned, 10) : 0;
   }, [amountInput]);
+
+  const isDirty = useMemo(() => {
+    if (!isEditMode || !existingSubmission) return false;
+    const prevAttIds = existingSubmission.attachments.map((a) => a.id).join(',');
+    const nextAttIds = attachments.map((a) => a.id).join(',');
+    return (
+      title !== existingSubmission.title ||
+      type !== existingSubmission.type ||
+      parsedAmount !== existingSubmission.amount ||
+      unitId !== existingSubmission.unitId ||
+      description !== existingSubmission.description ||
+      prevAttIds !== nextAttIds
+    );
+  }, [isEditMode, existingSubmission, title, type, parsedAmount, unitId, description, attachments]);
+
+  const handleRequestCancelEdit = () => {
+    if (!editId) {
+      navigate('/pengajuan-saya');
+      return;
+    }
+    if (isDirty) {
+      setDiscardModalOpen(true);
+      return;
+    }
+    navigate(`/pengajuan/${editId}`);
+  };
 
   const liveRoute = useMemo(() => {
     if (parsedAmount < 1000) return null;
@@ -157,7 +213,7 @@ export function CreateSubmissionPage() {
       unitId,
       description,
       attachments,
-      saveAsDraft,
+      saveAsDraft: isEditMode ? true : saveAsDraft,
     });
     if (!validation.valid) {
       setErrors(validation.errors);
@@ -168,6 +224,20 @@ export function CreateSubmissionPage() {
     submitLockRef.current = true;
     setIsSubmitting(true);
     try {
+      if (isEditMode && editId) {
+        updateDraft(editId, {
+          title,
+          type,
+          amount: parsedAmount,
+          unitId,
+          description,
+          attachments,
+          saveAsDraft: true,
+        });
+        navigate(`/pengajuan/${editId}`);
+        return;
+      }
+
       const created = createSubmission({
         title,
         type,
@@ -179,12 +249,66 @@ export function CreateSubmissionPage() {
       });
       setCreatedId(created.id);
       setCreatedNumber(created.submissionNumber);
+      setSavedAsDraft(saveAsDraft);
       setStep(3);
+    } catch (err) {
+      setErrors({
+        form: err instanceof Error ? err.message : 'Gagal menyimpan pengajuan.',
+      });
+      setStep(1);
     } finally {
       submitLockRef.current = false;
       setIsSubmitting(false);
     }
   };
+
+  if (isEditMode) {
+    if (!existingSubmission) {
+      return (
+        <PageTransition>
+          <EmptyState
+            title="Draf tidak ditemukan"
+            description="Pengajuan yang ingin diedit tidak tersedia di workspace ini."
+            action={
+              <LinkButton to="/pengajuan-saya" variant="primary">
+                Kembali ke Pengajuan Saya
+              </LinkButton>
+            }
+          />
+        </PageTransition>
+      );
+    }
+    if (existingSubmission.status !== 'Draft') {
+      return (
+        <PageTransition>
+          <EmptyState
+            title="Pengajuan tidak dapat diedit"
+            description={`Pengajuan ${existingSubmission.submissionNumber} sudah berstatus ${existingSubmission.status} sehingga isinya tidak dapat diubah.`}
+            action={
+              <LinkButton to={`/pengajuan/${existingSubmission.id}`} variant="primary">
+                Lihat Detail Pengajuan
+              </LinkButton>
+            }
+          />
+        </PageTransition>
+      );
+    }
+    if (!canEditExisting) {
+      return (
+        <PageTransition>
+          <EmptyState
+            title="Akses ditolak"
+            description="Hanya pemilik draf dengan izin pemohon yang dapat mengedit draf pengajuan ini."
+            action={
+              <LinkButton to={`/pengajuan/${existingSubmission.id}`} variant="primary">
+                Kembali ke Detail
+              </LinkButton>
+            }
+          />
+        </PageTransition>
+      );
+    }
+  }
 
   const stepsMeta = [
     { num: 1, label: 'Isi Formulir' },
@@ -197,23 +321,41 @@ export function CreateSubmissionPage() {
       {/* 1. Heading & Back Link */}
       <StaggerItem className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <Link
-            to="/pengajuan-saya"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-subtle text-xs font-semibold text-primary-deep hover:border-primary transition-all mb-2.5"
+          <button
+            type="button"
+            onClick={handleRequestCancelEdit}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-subtle text-xs font-semibold text-primary-deep hover:border-primary transition-all mb-2.5 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Kembali ke Pengajuan Saya
-          </Link>
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
-            Buat Pengajuan Baru
-          </h1>
+            {isEditMode ? 'Kembali ke Detail Draf' : 'Kembali ke Pengajuan Saya'}
+          </button>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] leading-tight">
+              {isEditMode ? 'Edit Draf Pengajuan' : 'Buat Pengajuan Baru'}
+            </h1>
+            {isEditMode && <StatusBadge status="Draft" />}
+          </div>
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
-            Lengkapi rincian pengajuan untuk menentukan jalur persetujuan.
+            {isEditMode && existingSubmission
+              ? `Perbarui informasi ${existingSubmission.submissionNumber} sebelum dikirim ke jalur persetujuan. Status tetap Draf sampai Anda menekan Kirim.`
+              : 'Lengkapi rincian pengajuan untuk menentukan jalur persetujuan.'}
           </p>
         </div>
       </StaggerItem>
 
+      {errors.form && (
+        <StaggerItem>
+          <div
+            role="alert"
+            className="rounded-xl bg-[#2A1717] border border-[#5C2B2A] p-3.5 text-xs text-danger-deep"
+          >
+            {errors.form}
+          </div>
+        </StaggerItem>
+      )}
+
       {/* 2. 3-Step Visual Progress Bar (matches reference design) */}
+      {!isEditMode && (
       <StaggerItem>
         <GlassCard variant="elevated" padding="sm">
           <ol className="flex items-center justify-between max-w-2xl mx-auto px-1 sm:px-2 py-1 gap-1 sm:gap-2">
@@ -256,6 +398,7 @@ export function CreateSubmissionPage() {
           </ol>
         </GlassCard>
       </StaggerItem>
+      )}
 
       {/* Read-only Jury Notice in Demo Mode */}
       {!canCreate && (
@@ -520,25 +663,51 @@ export function CreateSubmissionPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border-soft">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    loading={isSubmitting}
-                    disabled={isSubmitting || !canCreate}
-                    leftIcon={<Save className="w-4 h-4" />}
-                    onClick={() => handleFinalSubmit(true)}
-                  >
-                    Simpan Draf
-                  </Button>
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    disabled={isSubmitting || !canCreate}
-                    rightIcon={<ArrowRight className="w-4 h-4" />}
-                  >
-                    Lanjut ke Konfirmasi
-                  </Button>
+                  {isEditMode ? (
+                    <>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={isSubmitting}
+                        onClick={handleRequestCancelEdit}
+                      >
+                        Batal
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="lg"
+                        loading={isSubmitting}
+                        disabled={isSubmitting || !canEditExisting}
+                        leftIcon={<Save className="w-4 h-4" />}
+                        onClick={() => handleFinalSubmit(true)}
+                      >
+                        Simpan Perubahan
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        loading={isSubmitting}
+                        disabled={isSubmitting || !canCreate}
+                        leftIcon={<Save className="w-4 h-4" />}
+                        onClick={() => handleFinalSubmit(true)}
+                      >
+                        Simpan Draf
+                      </Button>
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        size="lg"
+                        disabled={isSubmitting || !canCreate}
+                        rightIcon={<ArrowRight className="w-4 h-4" />}
+                      >
+                        Lanjut ke Konfirmasi
+                      </Button>
+                    </>
+                  )}
                 </div>
               </form>
             </GlassCard>
@@ -685,11 +854,12 @@ export function CreateSubmissionPage() {
                 {createdNumber}
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-ink mt-3">
-                Pengajuan Berhasil Disimpan!
+                {savedAsDraft ? 'Draf Pengajuan Berhasil Disimpan!' : 'Pengajuan Berhasil Dikirim!'}
               </h2>
               <p className="text-sm text-ink-muted mt-2 leading-relaxed">
-                Jalur persetujuan otomatis telah dikunci dan aktivitas pertama tercatat pada audit
-                timeline.
+                {savedAsDraft
+                  ? 'Pengajuan tersimpan sebagai draf dan belum dikirim ke jalur persetujuan. Anda dapat meninjau atau mengirimnya kapan saja dari halaman detail.'
+                  : 'Jalur persetujuan otomatis telah dikunci dan aktivitas pertama tercatat pada audit timeline.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -712,6 +882,28 @@ export function CreateSubmissionPage() {
           </GlassCard>
         </StaggerItem>
       )}
+      <Modal
+        open={discardModalOpen}
+        onClose={() => setDiscardModalOpen(false)}
+        title="Buang Perubahan Draf?"
+        description="Perubahan yang belum disimpan akan hilang dan draf tetap seperti versi sebelumnya."
+        size="sm"
+      >
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={() => setDiscardModalOpen(false)}>
+            Lanjutkan Mengedit
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              setDiscardModalOpen(false);
+              if (editId) navigate(`/pengajuan/${editId}`);
+            }}
+          >
+            Ya, Buang Perubahan
+          </Button>
+        </div>
+      </Modal>
     </PageTransition>
   );
 }

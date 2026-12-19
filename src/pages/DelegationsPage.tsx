@@ -1,5 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { AlertCircle, Ban, Plus, UserCheck } from 'lucide-react';
+import { canCreateDemoDelegationByUser } from '../core/accessControl';
+import {
+  getEffectiveDelegationStatus,
+  type EffectiveDelegationStatus,
+} from '../core/routingEngine';
 import { DEMO_PERSONAS, UNITS } from '../core/seedData';
 import type { ApproverLevel, DemoDelegation } from '../core/types';
 import { PageTransition, StaggerItem } from '../motion';
@@ -15,14 +20,16 @@ const LEVEL_LABELS: Record<ApproverLevel, string> = {
   direktur: 'Direktur',
 };
 
-function statusBadge(status: DemoDelegation['status']) {
+function statusBadge(status: EffectiveDelegationStatus) {
   if (status === 'ACTIVE') return 'bg-[#16271D] text-success-deep border-[#2C563E]';
+  if (status === 'SCHEDULED') return 'bg-powder text-primary-deep border-primary/45';
   if (status === 'REVOKED') return 'bg-[#2A1717] text-danger-deep border-[#5C2B2A]';
   return 'bg-surface-soft text-ink-muted border-border-strong';
 }
 
-function statusLabel(status: DemoDelegation['status']) {
+function statusLabel(status: EffectiveDelegationStatus) {
   if (status === 'ACTIVE') return 'Aktif';
+  if (status === 'SCHEDULED') return 'Terjadwal';
   if (status === 'REVOKED') return 'Dicabut';
   return 'Kedaluwarsa';
 }
@@ -68,7 +75,7 @@ export function DelegationsPage() {
   const [validUntil, setValidUntil] = useState(defaultEndStr);
   const [reason, setReason] = useState('');
 
-  const canCreate = activeUser.role === 'approver';
+  const canCreate = canCreateDemoDelegationByUser(activeUser);
   const isDirektur = activeUser.role === 'approver' && activeUser.approverLevel === 'direktur';
 
   const handleCreate = (e: React.FormEvent) => {
@@ -133,8 +140,9 @@ export function DelegationsPage() {
       {!canCreate && (
         <StaggerItem>
           <div className="rounded-xl bg-surface-soft border border-border-strong px-4 py-3 text-xs text-ink-muted">
-            Beralih ke peran <strong>Kepala Unit</strong>, <strong>Manajer</strong>, atau{' '}
-            <strong>Direktur</strong> untuk membuat atau mencabut delegasi.
+            {activeUser.role === 'jury'
+              ? 'Mode Auditor (Read-Only): Anda dapat memantau seluruh delegasi wewenang, tetapi tidak dapat membuat atau mencabut delegasi.'
+              : 'Peran Pemohon tidak memiliki kewenangan persetujuan untuk didelegasikan. Beralih ke Kepala Unit, Manajer, atau Direktur untuk membuat atau mencabut delegasi.'}
           </div>
         </StaggerItem>
       )}
@@ -148,10 +156,74 @@ export function DelegationsPage() {
           />
         ) : (
           <GlassCard variant="elevated" padding="none" className="overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile-friendly card list */}
+            <div className="md:hidden divide-y divide-border-soft">
+              {delegations.map((dlg) => {
+                const effectiveStatus = getEffectiveDelegationStatus(dlg);
+                const canRevoke =
+                  (effectiveStatus === 'ACTIVE' || effectiveStatus === 'SCHEDULED') &&
+                  (dlg.delegatorId === activeUser.id || isDirektur);
+                return (
+                  <div key={`m-${dlg.id}`} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm text-ink leading-snug">
+                          {dlg.delegatorName} → {dlg.delegateName}
+                        </div>
+                        <div className="text-xs text-ink-muted mt-0.5 leading-relaxed">
+                          {dlg.reason}
+                        </div>
+                      </div>
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${statusBadge(effectiveStatus)}`}
+                      >
+                        {statusLabel(effectiveStatus)}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="rounded-lg bg-surface-soft border border-border-soft px-2.5 py-1.5">
+                        <div className="text-[10px] text-ink-subtle">Lingkup</div>
+                        <div className="font-medium text-ink mt-0.5">{LEVEL_LABELS[dlg.approverLevel]}</div>
+                        <div className="text-[11px] text-ink-muted truncate">{dlg.unitName}</div>
+                      </div>
+                      <div className="rounded-lg bg-surface-soft border border-border-soft px-2.5 py-1.5">
+                        <div className="text-[10px] text-ink-subtle">Periode</div>
+                        <div className="font-medium text-ink mt-0.5 leading-snug">
+                          {formatDelegationDateID(dlg.validFrom)} – {formatDelegationDateID(dlg.validUntil)}
+                        </div>
+                      </div>
+                    </div>
+                    {dlg.revokeReason && (
+                      <div className="text-[11px] text-danger-deep">
+                        Dicabut oleh {dlg.revokedByName}: {dlg.revokeReason}
+                      </div>
+                    )}
+                    {canRevoke && (
+                      <div className="pt-0.5">
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          leftIcon={<Ban className="w-3.5 h-3.5" />}
+                          onClick={() => {
+                            setFormError(null);
+                            setRevokeReason('');
+                            setRevokeTarget(dlg);
+                          }}
+                        >
+                          Cabut Delegasi
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop & tablet table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-surface-soft border-b border-border-soft text-[11px] font-bold uppercase tracking-wider text-[#6F829B]">
+                  <tr className="bg-surface-soft border-b border-border-soft text-[11px] font-bold uppercase tracking-wider text-ink-subtle">
                     <th className="py-3.5 px-5">Pemberi → Penerima</th>
                     <th className="py-3.5 px-4">Lingkup</th>
                     <th className="py-3.5 px-4">Periode</th>
@@ -159,10 +231,12 @@ export function DelegationsPage() {
                     <th className="py-3.5 px-5 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EBF3FC]">
+                <tbody className="divide-y divide-border-soft">
                   {delegations.map((dlg) => {
+                    const effectiveStatus = getEffectiveDelegationStatus(dlg);
                     const canRevoke =
-                      dlg.status === 'ACTIVE' && (dlg.delegatorId === activeUser.id || isDirektur);
+                      (effectiveStatus === 'ACTIVE' || effectiveStatus === 'SCHEDULED') &&
+                      (dlg.delegatorId === activeUser.id || isDirektur);
                     return (
                       <tr key={dlg.id} className="hover:bg-surface-hover transition-colors">
                         <td className="py-4 px-5">
@@ -185,9 +259,9 @@ export function DelegationsPage() {
                         </td>
                         <td className="py-4 px-4 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${statusBadge(dlg.status)}`}
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${statusBadge(effectiveStatus)}`}
                           >
-                            {statusLabel(dlg.status)}
+                            {statusLabel(effectiveStatus)}
                           </span>
                         </td>
                         <td className="py-4 px-5 text-right whitespace-nowrap">
@@ -253,13 +327,15 @@ export function DelegationsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="dlg-level" className="block text-xs font-semibold text-ink mb-1.5">
-                Jenjang
+                Jenjang (sesuai peran Anda)
               </label>
               <select
                 id="dlg-level"
                 value={approverLevel}
+                disabled
+                aria-readonly="true"
                 onChange={(e) => setApproverLevel(e.target.value as ApproverLevel)}
-                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-ink"
+                className="glass-input w-full h-10 px-3 rounded-xl text-sm text-ink opacity-80"
               >
                 <option value="kepala_unit">Kepala Unit</option>
                 <option value="manajer">Manajer</option>

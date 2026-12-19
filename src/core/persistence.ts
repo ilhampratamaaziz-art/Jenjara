@@ -58,6 +58,49 @@ function sanitizePersistedState(state: PersistedWorkspaceState): PersistedWorksp
     ? state.activePersonaId
     : DEFAULT_PERSONA_ID;
 
+  const validRules =
+    Array.isArray(state.rules) &&
+    state.rules.length > 0 &&
+    state.rules.every(
+      (r) =>
+        r &&
+        typeof r.id === 'string' &&
+        typeof r.minAmount === 'number' &&
+        Number.isFinite(r.minAmount) &&
+        (r.maxAmount === null || (typeof r.maxAmount === 'number' && Number.isFinite(r.maxAmount))) &&
+        Array.isArray(r.steps) &&
+        r.steps.length > 0,
+    )
+      ? deduplicateById(state.rules)
+      : undefined;
+
+  const validDelegations =
+    Array.isArray(state.delegations) &&
+    state.delegations.every(
+      (d) =>
+        d &&
+        typeof d.id === 'string' &&
+        typeof d.delegatorId === 'string' &&
+        typeof d.delegateId === 'string' &&
+        typeof d.validFrom === 'string' &&
+        typeof d.validUntil === 'string',
+    )
+      ? deduplicateById(state.delegations)
+      : undefined;
+
+  const validRuleChanges =
+    Array.isArray(state.ruleChangeRequests) &&
+    state.ruleChangeRequests.every(
+      (r) =>
+        r &&
+        typeof r.id === 'string' &&
+        typeof r.ruleId === 'string' &&
+        typeof r.makerId === 'string' &&
+        typeof r.status === 'string',
+    )
+      ? deduplicateById(state.ruleChangeRequests)
+      : undefined;
+
   return {
     ...state,
     schemaVersion: SCHEMA_VERSION,
@@ -67,6 +110,9 @@ function sanitizePersistedState(state: PersistedWorkspaceState): PersistedWorksp
     ),
     notifications: deduplicateById(state.notifications).slice(0, 25),
     activePersonaId: validPersona,
+    rules: validRules,
+    delegations: validDelegations,
+    ruleChangeRequests: validRuleChanges,
   };
 }
 

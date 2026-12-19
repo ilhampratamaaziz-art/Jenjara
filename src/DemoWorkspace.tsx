@@ -69,6 +69,7 @@ function AnimatedRoutes() {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/pengajuan-saya" element={<LazyMySubmissionsPage />} />
           <Route path="/pengajuan-saya/baru" element={<LazyCreateSubmissionPage />} />
+          <Route path="/pengajuan/:id/edit" element={<LazyCreateSubmissionPage />} />
           <Route path="/pengajuan/:id" element={<LazySubmissionDetailPage />} />
           <Route path="/approval-inbox" element={<LazyApprovalInboxPage />} />
           <Route path="/approval-inbox/:id" element={<LazyApprovalDetailPage />} />

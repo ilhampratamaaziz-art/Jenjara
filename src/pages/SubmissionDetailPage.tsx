@@ -7,6 +7,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock3,
+  Edit3,
   FileText,
   Paperclip,
   Send,
@@ -15,7 +16,7 @@ import {
   UserCircle2,
   XCircle,
 } from 'lucide-react';
-import { canCancelSubmissionByUser } from '../core/accessControl';
+import { canCancelSubmissionByUser, canCreateSubmission, canEditDraftByUser } from '../core/accessControl';
 import { canUseDemoRoleSwitcher } from '../core/authConfig';
 import { formatDateTimeID, formatFileSize, formatRupiah } from '../core/formatters';
 import { canApproverActOnSubmission, getCurrentApproverStep } from '../core/routingEngine';
@@ -34,6 +35,7 @@ export function SubmissionDetailPage() {
   const navigate = useNavigate();
 
   const submission = useWorkspaceStore((s) => s.submissions.find((item) => item.id === id));
+  const delegations = useWorkspaceStore((s) => s.delegations);
   const allAuditLogs = useWorkspaceStore((s) => s.auditLogs);
   const auditLogs = useMemo(
     () =>
@@ -73,9 +75,13 @@ export function SubmissionDetailPage() {
   const totalStepsCount = submission.approvalRoute.length;
   const progressPercent =
     totalStepsCount > 0 ? Math.round((approvedStepsCount / totalStepsCount) * 100) : 0;
-  const canApproveNow = canApproverActOnSubmission(submission, activeUser);
+  const canApproveNow = canApproverActOnSubmission(submission, activeUser, delegations);
   const canCancelOwn = canCancelSubmissionByUser(activeUser, submission);
-  const canSendOwnDraft = submission.status === 'Draft' && submission.applicantId === activeUser.id;
+  const canSendOwnDraft =
+    submission.status === 'Draft' &&
+    canCreateSubmission(activeUser) &&
+    submission.applicantId === activeUser.id;
+  const canEditOwnDraft = canEditDraftByUser(activeUser, submission);
   const demoSwitcherEnabled = canUseDemoRoleSwitcher();
   const matchingDemoApprover = currentStep
     ? DEMO_PERSONAS.find((p) => p.approverLevel === currentStep.level)
@@ -113,6 +119,15 @@ export function SubmissionDetailPage() {
 
         {/* Contextual Actions */}
         <div className="flex flex-wrap items-center gap-2.5">
+          {canEditOwnDraft && (
+            <LinkButton
+              to={`/pengajuan/${submission.id}/edit`}
+              variant="secondary"
+              leftIcon={<Edit3 className="w-4 h-4" />}
+            >
+              Edit Draf
+            </LinkButton>
+          )}
           {canSendOwnDraft && (
             <Button
               variant="primary"
@@ -166,7 +181,7 @@ export function SubmissionDetailPage() {
               <p className="text-xs text-ink-muted mt-0.5">{submission.ruleName}</p>
             </div>
             {currentStep && (
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-powder/85 border border-[#A7D3FA] text-xs font-semibold text-primary-deep">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-powder/85 border border-primary/40 text-xs font-semibold text-primary-deep">
                 <Clock3 className="w-3.5 h-3.5" />
                 Saat ini di: {currentStep.roleLabel} ({currentStep.approverName})
               </div>
@@ -338,7 +353,7 @@ export function SubmissionDetailPage() {
                       <span
                         className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                           isApproved
-                            ? 'bg-[#16271D] text-[#1E7C4C]'
+                            ? 'bg-[#16271D] text-success-deep'
                             : isRejected
                               ? 'bg-[#2A1717] text-danger-deep'
                               : isCurrent
@@ -359,7 +374,7 @@ export function SubmissionDetailPage() {
                     </div>
 
                     {stepItem.note && (
-                      <p className="mt-2.5 text-xs text-ink bg-surface rounded-xl px-3 py-2 border border-white">
+                      <p className="mt-2.5 text-xs text-ink bg-surface rounded-xl px-3 py-2 border border-border-soft">
                         Catatan: "{stepItem.note}"
                       </p>
                     )}

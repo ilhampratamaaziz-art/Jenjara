@@ -12,7 +12,11 @@ import {
 } from 'lucide-react';
 import { canUseDemoRoleSwitcher } from '../core/authConfig';
 import { formatRelativeTimeID, formatRupiah } from '../core/formatters';
-import { canApproverActOnSubmission, getCurrentApproverStep } from '../core/routingEngine';
+import {
+  canApproverActOnSubmission,
+  findMatchingActiveDelegation,
+  getCurrentApproverStep,
+} from '../core/routingEngine';
 import { DEMO_PERSONAS, SUBMISSION_TYPES } from '../core/seedData';
 import type { Submission, SubmissionType } from '../core/types';
 import { PageTransition, StaggerItem } from '../motion';
@@ -28,6 +32,7 @@ type InboxSortOption = 'newest' | 'oldest' | 'amount_desc' | 'amount_asc';
 
 export function ApprovalInboxPage() {
   const submissions = useWorkspaceStore((s) => s.submissions);
+  const delegations = useWorkspaceStore((s) => s.delegations);
   const activeUser = useWorkspaceStore((s) => s.getActiveUser());
   const setActivePersona = useWorkspaceStore((s) => s.setActivePersona);
   const approveSubmission = useWorkspaceStore((s) => s.approveSubmission);
@@ -51,13 +56,13 @@ export function ApprovalInboxPage() {
 
   const waitingList = useMemo(() => {
     if (activeUser.role === 'approver') {
-      return submissions.filter((s) => canApproverActOnSubmission(s, activeUser));
+      return submissions.filter((s) => canApproverActOnSubmission(s, activeUser, delegations));
     }
     if (activeUser.role === 'applicant') {
       return [];
     }
     return submissions.filter((s) => s.status === 'Pending' || s.status === 'In Review');
-  }, [submissions, activeUser]);
+  }, [submissions, activeUser, delegations]);
 
   const inProgressList = useMemo(
     () => submissions.filter((s) => s.status === 'Pending' || s.status === 'In Review'),
@@ -150,12 +155,16 @@ export function ApprovalInboxPage() {
                 <div className="text-xs font-bold text-ink">
                   {activeUser.role === 'approver'
                     ? `Bertugas sebagai ${activeUser.name} — ${activeUser.title}`
-                    : `Simulasi Peran: ${activeUser.title}`}
+                    : activeUser.role === 'jury'
+                      ? `Mode Auditor (Read-Only) — ${activeUser.name}`
+                      : `Simulasi Peran: ${activeUser.title}`}
                 </div>
                 <p className="text-xs text-ink-muted mt-0.5">
                   {activeUser.role === 'approver'
                     ? 'Anda hanya dapat memproses pengajuan yang sedang berada pada giliran jenjang Anda.'
-                    : 'Pergantian peran ini digunakan untuk simulasi alur kerja secara lokal.'}
+                    : activeUser.role === 'jury'
+                      ? 'Mode Auditor (Read-Only): Anda dapat meninjau dokumen dan riwayat persetujuan, tetapi tidak memiliki kewenangan untuk menyetujui atau menolak pengajuan.'
+                      : 'Pergantian peran ini digunakan untuk simulasi alur kerja secara lokal.'}
                 </p>
               </div>
             </div>
@@ -165,7 +174,7 @@ export function ApprovalInboxPage() {
                 {approverPersonas.map((p) => {
                   const isSelected = activeUser.id === p.id;
                   const countForLevel = submissions.filter((s) =>
-                    canApproverActOnSubmission(s, p),
+                    canApproverActOnSubmission(s, p, delegations),
                   ).length;
                   return (
                     <button
@@ -362,7 +371,10 @@ export function ApprovalInboxPage() {
                 <tbody className="divide-y divide-border-soft text-sm">
                   {currentList.map((sub) => {
                     const currentStep = getCurrentApproverStep(sub);
-                    const canAct = canApproverActOnSubmission(sub, activeUser);
+                    const canAct = canApproverActOnSubmission(sub, activeUser, delegations);
+                    const activeDlg = canAct
+                      ? findMatchingActiveDelegation(sub, activeUser, delegations)
+                      : null;
                     return (
                       <tr key={sub.id} className="hover:bg-surface-hover focus-within:bg-surface-hover transition-colors">
                         <td className="py-3.5 px-5 whitespace-nowrap">
@@ -380,7 +392,7 @@ export function ApprovalInboxPage() {
                           >
                             {sub.title}
                           </Link>
-                          <div className="flex items-center gap-2 mt-1">
+                          <div className="flex items-center flex-wrap gap-2 mt-1">
                             <StatusBadge
                               status={sub.status}
                               customLabel={
@@ -388,6 +400,11 @@ export function ApprovalInboxPage() {
                               }
                               size="xs"
                             />
+                            {activeDlg && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2B2316] text-[#D6BD8A] border border-[#5E4B2C]">
+                                Via Delegasi: {activeDlg.delegatorName}
+                              </span>
+                            )}
                           </div>
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
@@ -460,21 +477,31 @@ export function ApprovalInboxPage() {
             <div className="md:hidden divide-y divide-border-soft">
               {currentList.map((sub) => {
                 const currentStep = getCurrentApproverStep(sub);
-                const canAct = canApproverActOnSubmission(sub, activeUser);
+                const canAct = canApproverActOnSubmission(sub, activeUser, delegations);
+                const activeDlg = canAct
+                  ? findMatchingActiveDelegation(sub, activeUser, delegations)
+                  : null;
                 return (
                   <div key={sub.id} className="p-4 space-y-3 hover:bg-surface-hover transition-colors">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center flex-wrap justify-between gap-2">
                       <Link
                         to={`/approval-inbox/${sub.id}`}
                         className="text-xs font-bold text-primary-deep"
                       >
                         {sub.submissionNumber}
                       </Link>
-                      <StatusBadge
-                        status={sub.status}
-                        customLabel={currentStep ? `Giliran ${currentStep.roleLabel}` : undefined}
-                        size="xs"
-                      />
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <StatusBadge
+                          status={sub.status}
+                          customLabel={currentStep ? `Giliran ${currentStep.roleLabel}` : undefined}
+                          size="xs"
+                        />
+                        {activeDlg && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2B2316] text-[#D6BD8A] border border-[#5E4B2C]">
+                            Via Delegasi
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <Link
                       to={`/approval-inbox/${sub.id}`}

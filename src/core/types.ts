@@ -65,6 +65,8 @@ export interface ApprovalRule {
   maxAmount: number | null; // null means unbounded upper limit; maxAmount is exclusive when non-null
   steps: ApprovalRuleStep[];
   isDemoAssumption: boolean;
+  version?: number;
+  updatedAt?: string;
 }
 
 export interface SubmissionApproval {
@@ -98,6 +100,7 @@ export interface AuditLog {
   actorRole: string;
   action:
     | 'CREATED'
+    | 'DRAFT_UPDATED'
     | 'SUBMITTED'
     | 'APPROVED_STEP'
     | 'APPROVED_FINAL'
@@ -195,6 +198,7 @@ export interface PersistedWorkspaceState {
   lastUpdatedAt: string;
   delegations?: DemoDelegation[];
   ruleChangeRequests?: DemoRuleChangeRequest[];
+  rules?: ApprovalRule[];
 }
 
 export interface CreateSubmissionInput {

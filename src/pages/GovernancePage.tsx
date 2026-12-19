@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AlertCircle, CheckCircle2, Plus, ShieldCheck, XCircle } from 'lucide-react';
+import { canDecideRuleChangeByUser, canProposeRuleChangeByUser } from '../core/accessControl';
 import { formatDateTimeID, formatRupiah } from '../core/formatters';
 import type { DemoRuleChangeRequest } from '../core/types';
 import { PageTransition, StaggerItem } from '../motion';
@@ -39,7 +40,7 @@ export function GovernancePage() {
   const [summary, setSummary] = useState('');
   const [reason, setReason] = useState('');
 
-  const canPropose = activeUser.role !== 'jury';
+  const canPropose = canProposeRuleChangeByUser(activeUser);
 
   const handlePropose = (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,6 +99,53 @@ export function GovernancePage() {
       </StaggerItem>
 
       <StaggerItem>
+        <GlassCard variant="elevated" padding="sm" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-sm font-bold text-ink">
+              Aturan Jalur Persetujuan Aktif
+            </h2>
+            <span className="text-[11px] text-ink-muted">
+              Maker &amp; Checker: <strong className="text-ink">Kepala Unit, Manajer, Direktur</strong> (pembuat ≠ penyetuju)
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            {rules.map((r) => (
+              <div
+                key={r.id}
+                className="rounded-xl bg-surface-soft border border-border-soft px-3.5 py-2.5 text-xs space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-ink truncate">{r.name}</span>
+                  <span className="px-1.5 py-0.5 rounded-md bg-powder text-primary-deep text-[10px] font-bold shrink-0">
+                    v{r.version ?? 1}
+                  </span>
+                </div>
+                <div className="font-bold text-primary-deep tabular-nums">
+                  {r.maxAmount === null
+                    ? `≥ ${formatRupiah(r.minAmount)}`
+                    : `${formatRupiah(r.minAmount)} – < ${formatRupiah(r.maxAmount)}`}
+                </div>
+                <div className="text-[11px] text-ink-subtle">
+                  {r.steps.map((st) => st.label).join(' → ')}
+                  {r.updatedAt ? ` • Diperbarui ${formatDateTimeID(r.updatedAt)}` : ''}
+                </div>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+      </StaggerItem>
+
+      {!canPropose && (
+        <StaggerItem>
+          <div className="rounded-xl bg-surface-soft border border-border-strong px-4 py-3 text-xs text-ink-muted">
+            {activeUser.role === 'jury'
+              ? 'Mode Auditor (Read-Only): Anda dapat meninjau aturan aktif dan riwayat usulan perubahan, tetapi tidak dapat mengajukan atau memutuskan perubahan aturan.'
+              : 'Peran Pemohon tidak memiliki kewenangan Maker untuk mengusulkan perubahan aturan. Beralih ke Kepala Unit, Manajer, atau Direktur untuk membuat usulan.'}
+          </div>
+        </StaggerItem>
+      )}
+
+      <StaggerItem>
         {requests.length === 0 ? (
           <EmptyState
             icon={<ShieldCheck className="w-7 h-7" />}
@@ -109,7 +157,7 @@ export function GovernancePage() {
             {requests.map((req) => {
               const isMaker = req.makerId === activeUser.id;
               const canReview =
-                req.status === 'PENDING' && activeUser.role === 'approver' && !isMaker;
+                req.status === 'PENDING' && canDecideRuleChangeByUser(activeUser, req.makerId);
               return (
                 <GlassCard key={req.id} variant="elevated" padding="md" className="space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">

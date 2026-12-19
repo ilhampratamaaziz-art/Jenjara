@@ -1,8 +1,16 @@
 import { create } from 'zustand';
-import { canCancelSubmissionByUser, canCreateSubmission } from '../core/accessControl';
+import {
+  canCancelSubmissionByUser,
+  canCreateDemoDelegationByUser,
+  canCreateSubmission,
+  canDecideRuleChangeByUser,
+  canEditDraftByUser,
+  canProposeRuleChangeByUser,
+} from '../core/accessControl';
 import { canUseDemoRoleSwitcher } from '../core/authConfig';
 import { localStoragePersistence, SCHEMA_VERSION } from '../core/persistence';
 import {
+  applyApprovedRuleChange,
   cancelSubmissionRecord,
   createSubmissionRecord,
   createUniqueId,
@@ -10,6 +18,7 @@ import {
   processStepApproval,
   processStepRejection,
   submitDraftSubmission,
+  updateDraftRecord,
 } from '../core/routingEngine';
 import { SEED_DEMO_DELEGATIONS, SEED_DEMO_RULE_CHANGES } from '../core/governanceSeedData';
 import { DEFAULT_PERSONA_ID, DEMO_PERSONAS, UNITS } from '../core/seedData';
@@ -60,6 +69,7 @@ interface WorkspaceStore {
 
   // Core workflow actions (delegate strictly to centralized routingEngine)
   createSubmission: (input: CreateSubmissionInput) => Submission;
+  updateDraft: (submissionId: string, input: CreateSubmissionInput) => Submission;
   submitDraft: (submissionId: string) => Submission;
   approveSubmission: (submissionId: string, note?: string) => Submission;
   rejectSubmission: (submissionId: string, reason: string) => Submission;
@@ -120,8 +130,9 @@ function persistSlice(state: {
   auditLogs: AuditLog[];
   notifications: NotificationItem[];
   activePersonaId: string;
-  delegations?: DemoDelegation[];
-  ruleChangeRequests?: DemoRuleChangeRequest[];
+  delegations: DemoDelegation[];
+  ruleChangeRequests: DemoRuleChangeRequest[];
+  rules: ApprovalRule[];
 }) {
   localStoragePersistence.save({
     schemaVersion: SCHEMA_VERSION,
@@ -131,6 +142,7 @@ function persistSlice(state: {
     activePersonaId: state.activePersonaId,
     delegations: state.delegations,
     ruleChangeRequests: state.ruleChangeRequests,
+    rules: state.rules,
     lastUpdatedAt: new Date().toISOString(),
   });
 }
@@ -139,7 +151,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   submissions: initialState.submissions,
   auditLogs: initialState.auditLogs,
   notifications: initialState.notifications,
-  rules: DEFAULT_APPROVAL_RULES,
+  rules: initialState.rules ?? DEFAULT_APPROVAL_RULES,
   delegations: initialState.delegations ?? SEED_DEMO_DELEGATIONS,
   ruleChangeRequests: initialState.ruleChangeRequests ?? SEED_DEMO_RULE_CHANGES,
   activePersonaId: initialState.activePersonaId,
@@ -191,7 +203,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     const state = get();
     const activeUser = state.getActiveUser();
     if (!canCreateSubmission(activeUser)) {
-      throw new Error('Mode Juri bersifat read-only. Beralih ke peran Pemohon untuk membuat pengajuan.');
+      throw new Error('Peran Auditor bersifat read-only. Beralih ke peran Pemohon untuk membuat pengajuan.');
     }
     const applicant = activeUser;
 
@@ -231,11 +243,57 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       auditLogs: nextLogs,
       notifications: nextNotifications,
       activePersonaId: state.activePersonaId,
+      delegations: state.delegations,
+      ruleChangeRequests: state.ruleChangeRequests,
+      rules: state.rules,
     });
 
     get().pushToast({
       title: input.saveAsDraft ? 'Draf berhasil disimpan' : 'Pengajuan berhasil dikirim',
       description: `${submission.submissionNumber} — ${submission.ruleName}`,
+      tone: 'success',
+    });
+
+    return submission;
+  },
+
+  updateDraft: (submissionId, input) => {
+    const state = get();
+    const target = state.submissions.find((s) => s.id === submissionId);
+    if (!target) throw new Error('Pengajuan tidak ditemukan.');
+    const actor = state.getActiveUser();
+    if (!canEditDraftByUser(actor, target)) {
+      throw new Error('Akses ditolak: hanya pemilik draf yang berhak mengedit pengajuan ini.');
+    }
+
+    const { submission, auditLog } = updateDraftRecord({
+      submission: target,
+      input,
+      actor,
+      units: UNITS,
+      rules: state.rules,
+    });
+
+    const nextSubmissions = state.submissions.map((s) => (s.id === submissionId ? submission : s));
+    const nextLogs = [auditLog, ...state.auditLogs];
+
+    set({
+      submissions: nextSubmissions,
+      auditLogs: nextLogs,
+    });
+    persistSlice({
+      submissions: nextSubmissions,
+      auditLogs: nextLogs,
+      notifications: state.notifications,
+      activePersonaId: state.activePersonaId,
+      delegations: state.delegations,
+      ruleChangeRequests: state.ruleChangeRequests,
+      rules: state.rules,
+    });
+
+    get().pushToast({
+      title: 'Perubahan draf disimpan',
+      description: `${submission.submissionNumber} diperbarui dan tetap berstatus Draf.`,
       tone: 'success',
     });
 
@@ -277,6 +335,9 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       auditLogs: nextLogs,
       notifications: nextNotifications,
       activePersonaId: state.activePersonaId,
+      delegations: state.delegations,
+      ruleChangeRequests: state.ruleChangeRequests,
+      rules: state.rules,
     });
 
     get().pushToast({
@@ -298,6 +359,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       submission: target,
       approver,
       note,
+      delegations: state.delegations,
     });
 
     const nextStep = submission.approvalRoute.find((st) => st.status === 'Current');
@@ -329,6 +391,9 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       auditLogs: nextLogs,
       notifications: nextNotifications,
       activePersonaId: state.activePersonaId,
+      delegations: state.delegations,
+      ruleChangeRequests: state.ruleChangeRequests,
+      rules: state.rules,
     });
 
     get().pushToast({
@@ -352,6 +417,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       submission: target,
       approver,
       reason,
+      delegations: state.delegations,
     });
 
     const newNotif: NotificationItem = {
@@ -378,6 +444,9 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       auditLogs: nextLogs,
       notifications: nextNotifications,
       activePersonaId: state.activePersonaId,
+      delegations: state.delegations,
+      ruleChangeRequests: state.ruleChangeRequests,
+      rules: state.rules,
     });
 
     get().pushToast({
@@ -416,6 +485,9 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       auditLogs: nextLogs,
       notifications: state.notifications,
       activePersonaId: state.activePersonaId,
+      delegations: state.delegations,
+      ruleChangeRequests: state.ruleChangeRequests,
+      rules: state.rules,
     });
 
     get().pushToast({
@@ -465,8 +537,11 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   createDemoDelegation: (input) => {
     const state = get();
     const actor = state.getActiveUser();
-    if (actor.role !== 'approver') {
+    if (!canCreateDemoDelegationByUser(actor)) {
       throw new Error('Hanya peran Approver yang dapat membuat delegasi kewenangan.');
+    }
+    if (input.approverLevel !== actor.approverLevel) {
+      throw new Error('Anda hanya dapat mendelegasikan jenjang kewenangan yang Anda miliki.');
     }
     const delegate = DEMO_PERSONAS.find((p) => p.id === input.delegateId);
     if (!delegate || delegate.id === actor.id || delegate.role !== 'approver') {
@@ -599,15 +674,24 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   createDemoRuleChangeRequest: (input) => {
     const state = get();
     const actor = state.getActiveUser();
-    if (actor.role === 'jury') {
-      throw new Error('Mode Juri bersifat read-only. Beralih ke peran lain untuk mengusulkan perubahan.');
+    if (!canProposeRuleChangeByUser(actor)) {
+      throw new Error('Hanya peran Maker (Kepala Unit, Manajer, atau Direktur) yang dapat mengusulkan perubahan aturan.');
     }
-    const rule = state.rules.find((r) => r.id === input.ruleId);
+    const ruleIdx = state.rules.findIndex((r) => r.id === input.ruleId);
+    const rule = ruleIdx >= 0 ? state.rules[ruleIdx] : undefined;
     if (!rule) {
       throw new Error('Aturan persetujuan tidak ditemukan.');
     }
     if (input.proposedMinAmount < 0 || input.proposedMaxAmount <= input.proposedMinAmount) {
       throw new Error('Batas atas nominal harus lebih besar dari batas bawah.');
+    }
+    const prevRule = ruleIdx > 0 ? state.rules[ruleIdx - 1] : undefined;
+    if (prevRule && input.proposedMinAmount <= prevRule.minAmount) {
+      throw new Error('Batas bawah tidak boleh tumpang tindih dengan jenjang aturan sebelumnya.');
+    }
+    const nextRule = ruleIdx + 1 < state.rules.length ? state.rules[ruleIdx + 1] : undefined;
+    if (nextRule && nextRule.maxAmount !== null && input.proposedMaxAmount >= nextRule.maxAmount) {
+      throw new Error('Batas atas tidak boleh melebihi batas atas jenjang aturan berikutnya.');
     }
     if (input.summary.trim().length < 5) {
       throw new Error('Ringkasan perubahan minimal 5 karakter.');
@@ -673,10 +757,10 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     if (!target || target.status !== 'PENDING') {
       throw new Error('Permintaan perubahan aturan yang menunggu tinjauan tidak ditemukan.');
     }
-    if (actor.role !== 'approver') {
-      throw new Error('Hanya peran Approver (Checker) yang dapat memutuskan perubahan aturan.');
-    }
-    if (target.makerId === actor.id) {
+    if (!canDecideRuleChangeByUser(actor, target.makerId)) {
+      if (actor.role !== 'approver') {
+        throw new Error('Hanya peran Approver (Checker) yang dapat memutuskan perubahan aturan.');
+      }
       throw new Error('Prinsip Maker-Checker: pembuat usulan tidak boleh menyetujui atau menolak usulannya sendiri.');
     }
     if (decision === 'REJECTED' && note.trim().length < 5) {
@@ -693,6 +777,11 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       decidedAt: nowIso,
     };
 
+    const nextRules =
+      decision === 'APPROVED'
+        ? applyApprovedRuleChange(state.rules, updated, nowIso)
+        : state.rules;
+
     const auditLog: AuditLog = {
       id: createUniqueId('aud'),
       submissionId: updated.id,
@@ -704,16 +793,19 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       action: decision === 'APPROVED' ? 'RULE_APPROVED' : 'RULE_REJECTED',
       oldStatus: 'Pending',
       newStatus: decision === 'APPROVED' ? 'Approved' : 'Rejected',
-      note: updated.decisionNote ?? '',
+      note:
+        decision === 'APPROVED'
+          ? `${updated.decisionNote} (Diterapkan ke aturan aktif v${updated.proposedVersion}: Rp${updated.proposedMinAmount.toLocaleString('id-ID')} – Rp${updated.proposedMaxAmount.toLocaleString('id-ID')}).`
+          : updated.decisionNote ?? '',
       timestamp: nowIso,
     };
 
     const nextRequests = state.ruleChangeRequests.map((r) => (r.id === requestId ? updated : r));
     const nextLogs = [auditLog, ...state.auditLogs];
-    set({ ruleChangeRequests: nextRequests, auditLogs: nextLogs });
-    persistSlice({ ...state, ruleChangeRequests: nextRequests, auditLogs: nextLogs });
+    set({ ruleChangeRequests: nextRequests, rules: nextRules, auditLogs: nextLogs });
+    persistSlice({ ...state, ruleChangeRequests: nextRequests, rules: nextRules, auditLogs: nextLogs });
     get().pushToast({
-      title: decision === 'APPROVED' ? 'Perubahan aturan disetujui' : 'Perubahan aturan ditolak',
+      title: decision === 'APPROVED' ? 'Perubahan aturan disetujui & diterapkan' : 'Perubahan aturan ditolak',
       description: `${updated.ruleName} (v${updated.proposedVersion})`,
       tone: decision === 'APPROVED' ? 'success' : 'danger',
     });
@@ -726,13 +818,14 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
       submissions: fresh.submissions,
       auditLogs: fresh.auditLogs,
       notifications: fresh.notifications,
+      rules: DEFAULT_APPROVAL_RULES,
       delegations: SEED_DEMO_DELEGATIONS,
       ruleChangeRequests: SEED_DEMO_RULE_CHANGES,
       activePersonaId: fresh.activePersonaId,
     });
     get().pushToast({
       title: 'Data demo berhasil direset',
-      description: 'Seluruh pengajuan, riwayat, dan notifikasi kembali ke kondisi awal.',
+      description: 'Seluruh pengajuan, delegasi, aturan, riwayat, dan notifikasi kembali ke kondisi awal.',
       tone: 'info',
     });
   },

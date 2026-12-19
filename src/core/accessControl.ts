@@ -2,7 +2,7 @@ import { resolveAuthRuntimeConfig } from './authConfig';
 import type { ApproverLevel, Submission, User } from './types';
 
 /**
- * Role produksi resmi JENJARA (tidak mencakup Juri/Pengunjung).
+ * Role produksi resmi JENJARA (tidak mencakup Auditor/Peninjau read-only).
  */
 export type ProductionRole = 'applicant' | ApproverLevel;
 
@@ -120,11 +120,11 @@ export const ROLE_PERMISSION_SPECS: Record<EffectiveAccessRole, RolePermissionSp
   },
   jury: {
     role: 'jury',
-    label: 'Juri / Pengunjung (Demo Read-Only)',
+    label: 'Auditor / Peninjau (Read-Only)',
     isProductionRole: false,
     readOnly: true,
     description:
-      'Hanya tersedia pada Demo Mode dengan akses read-only untuk meninjau workflow dan simulator.',
+      'Akses baca penuh untuk meninjau alur kerja, tata kelola, simulator, dan audit trail.',
     permissions: {
       'submission:create': false,
       'submission:view_own': false,
@@ -174,6 +174,24 @@ export function hasPermission(user: User, permission: PermissionKey): boolean {
 
 export function canCreateSubmission(user: User): boolean {
   return hasPermission(user, 'submission:create');
+}
+
+export function canEditDraftByUser(user: User, submission: Submission): boolean {
+  if (!canCreateSubmission(user)) return false;
+  if (submission.status !== 'Draft') return false;
+  return submission.applicantId === user.id;
+}
+
+export function canCreateDemoDelegationByUser(user: User): boolean {
+  return user.role === 'approver' && Boolean(user.approverLevel);
+}
+
+export function canProposeRuleChangeByUser(user: User): boolean {
+  return user.role === 'approver' && Boolean(user.approverLevel);
+}
+
+export function canDecideRuleChangeByUser(user: User, makerId: string): boolean {
+  return user.role === 'approver' && Boolean(user.approverLevel) && user.id !== makerId;
 }
 
 export function canCancelSubmissionByUser(user: User, submission: Submission): boolean {

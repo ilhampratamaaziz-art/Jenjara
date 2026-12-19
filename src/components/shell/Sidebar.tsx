@@ -5,13 +5,16 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   FileText,
   HelpCircle,
   History,
   Home,
   Inbox,
   Settings,
+  ShieldCheck,
   SlidersHorizontal,
+  UserCheck,
   X,
 } from 'lucide-react';
 import { canApproverActOnSubmission } from '../../core/routingEngine';
@@ -40,6 +43,7 @@ export function Sidebar() {
   const location = useLocation();
   const prefersReduced = useReducedMotion();
   const submissions = useWorkspaceStore((s) => s.submissions);
+  const delegations = useWorkspaceStore((s) => s.delegations);
   const activeUser = useWorkspaceStore((s) => s.getActiveUser());
   const collapsed = useWorkspaceStore((s) => s.sidebarCollapsed);
   const toggleCollapsed = useWorkspaceStore((s) => s.toggleSidebarCollapsed);
@@ -74,12 +78,10 @@ export function Sidebar() {
   }, [mobileOpen, setMobileOpen]);
 
   const inboxCount = React.useMemo(() => {
-    if (activeUser.role === 'approver') {
-      return submissions.filter((sub) => canApproverActOnSubmission(sub, activeUser)).length;
-    }
-    return submissions.filter((sub) => sub.status === 'Pending' || sub.status === 'In Review')
+    if (activeUser.role !== 'approver') return 0;
+    return submissions.filter((sub) => canApproverActOnSubmission(sub, activeUser, delegations))
       .length;
-  }, [submissions, activeUser]);
+  }, [submissions, activeUser, delegations]);
 
   const primaryItems: NavItemConfig[] = [
     {
@@ -117,6 +119,30 @@ export function Sidebar() {
       to: '/simulator-jalur',
       icon: SlidersHorizontal,
       matchPrefixes: ['/simulator-jalur'],
+    },
+  ];
+
+  const governanceItems: NavItemConfig[] = [
+    {
+      id: 'delegations',
+      label: 'Delegasi Kewenangan',
+      to: '/delegasi',
+      icon: UserCheck,
+      matchPrefixes: ['/delegasi'],
+    },
+    {
+      id: 'governance',
+      label: 'Tata Kelola Aturan',
+      to: '/governance',
+      icon: ShieldCheck,
+      matchPrefixes: ['/governance'],
+    },
+    {
+      id: 'audit-trail',
+      label: 'Audit Trail',
+      to: '/audit-trail',
+      icon: ClipboardList,
+      matchPrefixes: ['/audit-trail'],
     },
   ];
 
@@ -340,6 +366,22 @@ export function Sidebar() {
           const navEl = (
             <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 space-y-3">
               {renderNavList(primaryItems, layoutSuffix, isCollapsedView)}
+              <div className="border-t border-border-soft pt-3">
+                <AnimatePresence initial={false}>
+                  {!isCollapsedView && (
+                    <motion.div
+                      initial={prefersReduced ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.16 }}
+                      className="px-3 pb-1.5 text-xs font-medium text-ink-subtle whitespace-nowrap"
+                    >
+                      Tata Kelola
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                {renderNavList(governanceItems, layoutSuffix, isCollapsedView)}
+              </div>
               <div className="border-t border-border-soft pt-3">
                 <AnimatePresence initial={false}>
                   {!isCollapsedView && (
