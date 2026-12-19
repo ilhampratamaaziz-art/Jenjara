@@ -743,6 +743,7 @@ export function applyApprovedRuleChange(
         ...r,
         maxAmount: nextMinForTarget,
         description: formatRuleDescription(r.minAmount, nextMinForTarget, r.steps.length),
+        version: (r.version ?? 1) + 1,
         updatedAt: nowIso,
       };
     }
@@ -759,6 +760,7 @@ export function applyApprovedRuleChange(
         ...r,
         minAmount: nextMaxForTarget,
         description: formatRuleDescription(nextMaxForTarget, r.maxAmount, r.steps.length),
+        version: (r.version ?? 1) + 1,
         updatedAt: nowIso,
       };
     }

@@ -353,6 +353,8 @@ describe('Tahap 4 — Demo Mode Governance (Maker-Checker & Live Rule Applicatio
     expect(tier2.version).toBe(approvedReq.proposedVersion);
     expect(tier2.updatedAt).toBeDefined();
     expect(tier3.minAmount).toBe(7_500_000); // contiguous boundary
+    expect(tier3.version).toBe(2); // auto-aligned adjacent tier bumps version too
+    expect(tier3.updatedAt).toBeDefined();
 
     const reloaded = localStoragePersistence.load();
     expect(reloaded.rules?.find((r) => r.id === 'rule-tier-2')?.maxAmount).toBe(7_500_000);

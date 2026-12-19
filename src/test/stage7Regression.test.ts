@@ -210,6 +210,116 @@ describe('Tahap 7 — Full Regression & Demo Security Guards', () => {
     });
     expect(shifted.find((r) => r.id === 'rule-tier-1')?.maxAmount).toBe(1_500_000);
     expect(shifted.find((r) => r.id === 'rule-tier-2')?.minAmount).toBe(1_500_000);
+    expect(shifted.find((r) => r.id === 'rule-tier-1')?.version).toBe(2);
+    expect(shifted.find((r) => r.id === 'rule-tier-3')?.version).toBeUndefined(); // untouched tier stays unbumped
+  });
+
+  it('Tahap 10.2 — keeps adjacent rule versions synchronized, prevents duplicate version numbers, preserves snapshots, and routes new submissions accurately', () => {
+    // Capture old submission snapshot (sub-012 = Rp7.500.000, 3 tiers)
+    const oldSubBefore = useWorkspaceStore
+      .getState()
+      .submissions.find((s) => s.id === 'sub-012')!;
+    const oldRouteSnapshot = oldSubBefore.approvalRoute.map((st) => ({ ...st }));
+
+    // Test 1 & Test 2: Maker proposes tier-2 1M–7M, Checker approves -> tier-2 v2 AND tier-3 v2; tier-1 stays untouched (v1/undefined)
+    useWorkspaceStore.getState().setActivePersona('usr-mgr-01');
+    const propTier2 = useWorkspaceStore.getState().createDemoRuleChangeRequest({
+      ruleId: 'rule-tier-2',
+      proposedMinAmount: 1_000_000,
+      proposedMaxAmount: 7_000_000,
+      summary: 'Naikkan batas tier 2 ke Rp7 juta.',
+      reason: 'Pengujian sinkronisasi versi tier 2 dan tier 3.',
+    });
+    expect(propTier2.proposedVersion).toBe(2);
+
+    // Rejected proposal on tier-2 must not break next version calculation (Test 7)
+    const propRejected = useWorkspaceStore.getState().createDemoRuleChangeRequest({
+      ruleId: 'rule-tier-2',
+      proposedMinAmount: 1_000_000,
+      proposedMaxAmount: 8_000_000,
+      summary: 'Usulan tier 2 yang ditolak.',
+      reason: 'Memastikan riwayat proposal ditolak tidak mengacaukan versi.',
+    });
+
+    useWorkspaceStore.getState().setActivePersona('usr-dir-01');
+    useWorkspaceStore
+      .getState()
+      .decideDemoRuleChangeRequest(propRejected.id, 'REJECTED', 'Nominal terlalu tinggi.');
+    useWorkspaceStore
+      .getState()
+      .decideDemoRuleChangeRequest(propTier2.id, 'APPROVED', 'Disetujui ke Rp7 juta.');
+
+    const rulesAfterApprove = useWorkspaceStore.getState().rules;
+    const t1 = rulesAfterApprove.find((r) => r.id === 'rule-tier-1')!;
+    const t2 = rulesAfterApprove.find((r) => r.id === 'rule-tier-2')!;
+    const t3 = rulesAfterApprove.find((r) => r.id === 'rule-tier-3')!;
+
+    expect(t1.version).toBeUndefined(); // untouched
+    expect(t2.maxAmount).toBe(7_000_000);
+    expect(t2.version).toBe(2);
+    expect(t3.minAmount).toBe(7_000_000);
+    expect(t3.version).toBe(2);
+    expect(t3.updatedAt).toBeDefined();
+
+    // Test 3: New proposal for auto-aligned Tier 3 MUST propose v3, NOT duplicate v2
+    useWorkspaceStore.getState().setActivePersona('usr-mgr-01');
+    const propTier3 = useWorkspaceStore.getState().createDemoRuleChangeRequest({
+      ruleId: 'rule-tier-3',
+      proposedMinAmount: 8_000_000,
+      proposedMaxAmount: 50_000_000,
+      summary: 'Geser batas bawah tier 3 ke Rp8 juta.',
+      reason: 'Memastikan tidak ada duplikasi nomor versi pada tier 3.',
+    });
+    expect(propTier3.currentVersion).toBe(2);
+    expect(propTier3.proposedVersion).toBe(3);
+
+    // Test 4: Reverse direction — approving Tier 3 (min 8M) shifts Tier 2 upper cap to 8M and bumps Tier 2 to v3; Tier 1 stays untouched
+    useWorkspaceStore.getState().setActivePersona('usr-dir-01');
+    useWorkspaceStore
+      .getState()
+      .decideDemoRuleChangeRequest(propTier3.id, 'APPROVED', 'Disetujui geser ke Rp8 juta.');
+
+    const rulesAfterReverse = useWorkspaceStore.getState().rules;
+    expect(rulesAfterReverse.find((r) => r.id === 'rule-tier-1')?.version).toBeUndefined();
+    expect(rulesAfterReverse.find((r) => r.id === 'rule-tier-2')?.maxAmount).toBe(8_000_000);
+    expect(rulesAfterReverse.find((r) => r.id === 'rule-tier-2')?.version).toBe(3);
+    expect(rulesAfterReverse.find((r) => r.id === 'rule-tier-3')?.minAmount).toBe(8_000_000);
+    expect(rulesAfterReverse.find((r) => r.id === 'rule-tier-3')?.version).toBe(3);
+
+    // Test 5: Old submission snapshot remains untouched
+    const oldSubAfter = useWorkspaceStore
+      .getState()
+      .submissions.find((s) => s.id === 'sub-012')!;
+    expect(oldSubAfter.ruleId).toBe(oldSubBefore.ruleId);
+    expect(oldSubAfter.ruleName).toBe(oldSubBefore.ruleName);
+    expect(oldSubAfter.approvalRoute).toEqual(oldRouteSnapshot);
+
+    // Test 6: New submission routing with zero gap/overlap (using 7M/8M boundary cleanly)
+    useWorkspaceStore.getState().setActivePersona('usr-app-01');
+    const sub6m = useWorkspaceStore.getState().createSubmission({
+      title: 'Uji Routing 6 Juta',
+      type: 'Pengadaan Barang',
+      amount: 6_000_000,
+      unitId: 'unit-ops',
+      description: 'Pengajuan baru di bawah batas baru tier 2.',
+      saveAsDraft: false,
+    });
+    const sub8m = useWorkspaceStore.getState().createSubmission({
+      title: 'Uji Routing 8 Juta',
+      type: 'Pengadaan Barang',
+      amount: 8_000_000,
+      unitId: 'unit-ops',
+      description: 'Pengajuan baru tepat di batas bawah baru tier 3.',
+      saveAsDraft: false,
+    });
+    expect(sub6m.approvalRoute).toHaveLength(2);
+    expect(sub8m.approvalRoute).toHaveLength(3);
+
+    // Test 7: Historical proposals preserved untouched
+    const allReqs = useWorkspaceStore.getState().ruleChangeRequests;
+    expect(allReqs.find((r) => r.id === propRejected.id)?.status).toBe('REJECTED');
+    expect(allReqs.find((r) => r.id === propTier2.id)?.status).toBe('APPROVED');
+    expect(allReqs.find((r) => r.id === propTier3.id)?.status).toBe('APPROVED');
   });
 
   it('safely sanitizes tampered LocalStorage fields without crashing and resets all slices cleanly', () => {

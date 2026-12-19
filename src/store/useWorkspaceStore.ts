@@ -703,7 +703,7 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     const existingForRule = state.ruleChangeRequests.filter((r) => r.ruleId === rule.id);
     const highestVersion = existingForRule.reduce(
       (max, r) => Math.max(max, r.status === 'APPROVED' ? r.proposedVersion : r.currentVersion),
-      1,
+      rule.version ?? 1,
     );
     const nowIso = new Date().toISOString();
     const created: DemoRuleChangeRequest = {
