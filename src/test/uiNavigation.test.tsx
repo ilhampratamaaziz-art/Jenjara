@@ -226,7 +226,7 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     await user.click(screen.getByRole('button', { name: /Kirim Pengajuan/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/Pengajuan Berhasil Disimpan!/i)).toBeInTheDocument();
+      expect(screen.getByText(/Pengajuan Berhasil Dikirim!/i)).toBeInTheDocument();
     });
 
     // Return to Dashboard and verify live count updated from 12 -> 13
