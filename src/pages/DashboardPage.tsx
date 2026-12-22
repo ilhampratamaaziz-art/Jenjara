@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowDown,
   ArrowRight,
   BarChart3,
   CheckCircle2,
@@ -24,6 +25,7 @@ import { MOTION_EASE, PageTransition, StaggerContainer, StaggerItem } from '../m
 import { useWorkspaceStore } from '../store/useWorkspaceStore';
 import { ArchitecturalHeaderArt } from '../components/dashboard/ArchitecturalHeaderArt';
 import { DemoOrientationBanner } from '../components/demo/DemoOrientationBanner';
+import { GovernanceInnovationSection } from '../components/demo/GovernanceInnovationSection';
 import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 import { ApprovalFlowStepper } from '../components/ui/ApprovalFlowStepper';
 import { LinkButton } from '../components/ui/Button';
@@ -200,6 +202,19 @@ export function DashboardPage() {
     [monthlyTrend],
   );
 
+  const isApplicantRole = activeUser.role === 'applicant';
+
+  const scrollToInnovation = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      const target = document.getElementById('innovation-positioning-heading');
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+      }
+    },
+    [prefersReduced],
+  );
+
   return (
     <PageTransition className="space-y-4">
       {/* 1. Welcome Header with Dark Luxury Gold Architectural Office Illustration */}
@@ -222,17 +237,25 @@ export function DashboardPage() {
                 {stats.inProgress} aktif diproses
               </span>
             )}
+            <a
+              href="#innovation-positioning-heading"
+              onClick={scrollToInnovation}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-xs font-medium text-primary-deep hover:text-ink transition-colors"
+            >
+              <span>Mengapa JENJARA?</span>
+              <ArrowDown className="w-3 h-3" aria-hidden="true" />
+            </a>
           </div>
         </div>
 
         <div className="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
           <LinkButton
-            to="/approval-inbox"
+            to={isApplicantRole ? '/pengajuan-saya' : '/approval-inbox'}
             variant="secondary"
             size="sm"
             rightIcon={<ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />}
           >
-            Buka inbox
+            {isApplicantRole ? 'Riwayat Pengajuan' : 'Buka inbox'}
           </LinkButton>
           <LinkButton
             to="/pengajuan-saya/baru"
@@ -741,6 +764,11 @@ export function DashboardPage() {
           </div>
         </GlassCard>
       </StaggerContainer>
+
+      {/* 7. Innovation, Benefit & Feasibility Positioning (Demo Showcase) */}
+      <StaggerItem>
+        <GovernanceInnovationSection />
+      </StaggerItem>
     </PageTransition>
   );
 }

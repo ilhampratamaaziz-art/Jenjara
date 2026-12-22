@@ -10,6 +10,7 @@ import {
   Edit3,
   FileText,
   Paperclip,
+  RotateCcw,
   Send,
   ShieldCheck,
   UserCheck,
@@ -82,6 +83,10 @@ export function SubmissionDetailPage() {
     canCreateSubmission(activeUser) &&
     submission.applicantId === activeUser.id;
   const canEditOwnDraft = canEditDraftByUser(activeUser, submission);
+  const canResubmitOwnRejected =
+    submission.status === 'Rejected' &&
+    canCreateSubmission(activeUser) &&
+    submission.applicantId === activeUser.id;
   const demoSwitcherEnabled = canUseDemoRoleSwitcher();
   const matchingDemoApprover = currentStep
     ? DEMO_PERSONAS.find((p) => p.approverLevel === currentStep.level)
@@ -126,6 +131,15 @@ export function SubmissionDetailPage() {
               leftIcon={<Edit3 className="w-4 h-4" />}
             >
               Edit Draf
+            </LinkButton>
+          )}
+          {canResubmitOwnRejected && (
+            <LinkButton
+              to={`/pengajuan-saya/baru?resubmit=${submission.id}`}
+              variant="primary"
+              leftIcon={<RotateCcw className="w-4 h-4" />}
+            >
+              Ajukan Ulang
             </LinkButton>
           )}
           {canSendOwnDraft && (

@@ -38,35 +38,54 @@ export function CreateSubmissionPage() {
   const isEditMode = Boolean(editId);
   const [searchParams] = useSearchParams();
   const initialNominalParam = Number(searchParams.get('nominal'));
+  const resubmitId = !isEditMode ? searchParams.get('resubmit') : null;
 
   const createSubmission = useWorkspaceStore((s) => s.createSubmission);
   const updateDraft = useWorkspaceStore((s) => s.updateDraft);
   const existingSubmission = useWorkspaceStore((s) =>
     editId ? s.submissions.find((item) => item.id === editId) : undefined,
   );
+  const resubmitCandidate = useWorkspaceStore((s) =>
+    resubmitId ? s.submissions.find((item) => item.id === resubmitId) : undefined,
+  );
   const rules = useWorkspaceStore((s) => s.rules);
   const activeUser = useWorkspaceStore((s) => s.getActiveUser());
   const setActivePersona = useWorkspaceStore((s) => s.setActivePersona);
   const canCreate = canCreateSubmission(activeUser);
   const canEditExisting = existingSubmission ? canEditDraftByUser(activeUser, existingSubmission) : false;
+  const resubmitSource =
+    !isEditMode &&
+    canCreate &&
+    resubmitCandidate &&
+    resubmitCandidate.status === 'Rejected' &&
+    resubmitCandidate.applicantId === activeUser.id
+      ? resubmitCandidate
+      : undefined;
+  const prefillSource = isEditMode ? existingSubmission : resubmitSource;
   const demoSwitcherEnabled = canUseDemoRoleSwitcher();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [title, setTitle] = useState(() => existingSubmission?.title ?? '');
+  const [title, setTitle] = useState(() => prefillSource?.title ?? '');
   const [type, setType] = useState<SubmissionType>(
-    () => existingSubmission?.type ?? 'Pengadaan Barang',
+    () => prefillSource?.type ?? 'Pengadaan Barang',
   );
   const [amountInput, setAmountInput] = useState<string>(() => {
-    if (existingSubmission) return String(existingSubmission.amount);
+    if (prefillSource) return String(prefillSource.amount);
     return Number.isFinite(initialNominalParam) && initialNominalParam >= 1000
       ? String(initialNominalParam)
       : '3000000';
   });
-  const [unitId, setUnitId] = useState<string>(() => existingSubmission?.unitId ?? UNITS[0].id);
-  const [description, setDescription] = useState(() => existingSubmission?.description ?? '');
-  const [attachments, setAttachments] = useState<Attachment[]>(
-    () => existingSubmission?.attachments ?? [],
-  );
+  const [unitId, setUnitId] = useState<string>(() => prefillSource?.unitId ?? UNITS[0].id);
+  const [description, setDescription] = useState(() => prefillSource?.description ?? '');
+  const [attachments, setAttachments] = useState<Attachment[]>(() => {
+    if (isEditMode) return existingSubmission?.attachments ?? [];
+    if (!resubmitSource) return [];
+    const now = Date.now();
+    return resubmitSource.attachments.map((att, idx) => ({
+      ...att,
+      id: `att-resubmit-${now}-${idx}`,
+    }));
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [createdNumber, setCreatedNumber] = useState<string>('');
@@ -75,6 +94,7 @@ export function CreateSubmissionPage() {
   const [discardModalOpen, setDiscardModalOpen] = useState(false);
   const submitLockRef = useRef(false);
   const hydratedEditIdRef = useRef<string | null>(existingSubmission?.id ?? null);
+  const hydratedResubmitIdRef = useRef<string | null>(resubmitSource?.id ?? null);
 
   useEffect(() => {
     if (!isEditMode || !existingSubmission) return;
@@ -87,6 +107,24 @@ export function CreateSubmissionPage() {
     setDescription(existingSubmission.description);
     setAttachments(existingSubmission.attachments);
   }, [isEditMode, existingSubmission]);
+
+  useEffect(() => {
+    if (isEditMode || !resubmitSource) return;
+    if (hydratedResubmitIdRef.current === resubmitSource.id) return;
+    hydratedResubmitIdRef.current = resubmitSource.id;
+    const now = Date.now();
+    setTitle(resubmitSource.title);
+    setType(resubmitSource.type);
+    setAmountInput(String(resubmitSource.amount));
+    setUnitId(resubmitSource.unitId);
+    setDescription(resubmitSource.description);
+    setAttachments(
+      resubmitSource.attachments.map((att, idx) => ({
+        ...att,
+        id: `att-resubmit-${now}-${idx}`,
+      })),
+    );
+  }, [isEditMode, resubmitSource]);
 
   const parsedAmount = useMemo(() => {
     const cleaned = amountInput.replace(/[^\d]/g, '');
@@ -338,10 +376,26 @@ export function CreateSubmissionPage() {
           <p className="text-sm text-ink-muted mt-1 leading-relaxed">
             {isEditMode && existingSubmission
               ? `Perbarui informasi ${existingSubmission.submissionNumber} sebelum dikirim ke jalur persetujuan. Status tetap Draf sampai Anda menekan Kirim.`
-              : 'Lengkapi rincian pengajuan untuk menentukan jalur persetujuan.'}
+              : resubmitSource
+                ? `Data diisi ulang dari ${resubmitSource.submissionNumber} yang ditolak. Kirim untuk membuat nomor pengajuan baru tanpa mengubah riwayat lama.`
+                : 'Lengkapi rincian pengajuan untuk menentukan jalur persetujuan.'}
           </p>
         </div>
       </StaggerItem>
+
+      {resubmitSource && step === 1 && (
+        <StaggerItem>
+          <div
+            role="status"
+            data-testid="resubmit-info-banner"
+            className="rounded-xl bg-powder/55 border border-primary/45 p-3.5 text-xs text-ink leading-relaxed"
+          >
+            <strong className="text-primary-deep">Pengajuan Ulang:</strong> Formulir terisi otomatis dari{' '}
+            <span className="font-semibold text-ink">{resubmitSource.submissionNumber}</span> (Ditolak).
+            Pengajuan lama dan seluruh catatan Audit Trail-nya tetap tersimpan utuh sebagai arsip.
+          </div>
+        </StaggerItem>
+      )}
 
       {errors.form && (
         <StaggerItem>

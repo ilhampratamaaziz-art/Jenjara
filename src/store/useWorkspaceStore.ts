@@ -516,8 +516,34 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   },
 
   pushToast: (toast) => {
+    const MAX_ACTIVE_TOASTS = 2;
+    const isModeDemoToast = toast.title.startsWith('Mode Demo:');
     const id = createUniqueId('toast');
-    set((s) => ({ toasts: [...s.toasts, { ...toast, id }].slice(-4) }));
+    const currentToasts = get().toasts;
+
+    const clearTimer = (toastId: string) => {
+      const pendingTimer = toastTimerMap.get(toastId);
+      if (pendingTimer !== undefined) {
+        window.clearTimeout(pendingTimer);
+        toastTimerMap.delete(toastId);
+      }
+    };
+
+    const deduped = isModeDemoToast
+      ? currentToasts.filter((t) => {
+          const isDuplicate = t.title.startsWith('Mode Demo:');
+          if (isDuplicate) clearTimer(t.id);
+          return !isDuplicate;
+        })
+      : currentToasts;
+
+    const combined = [...deduped, { ...toast, id }];
+    const evicted = combined.slice(0, Math.max(0, combined.length - MAX_ACTIVE_TOASTS));
+    for (const old of evicted) {
+      clearTimer(old.id);
+    }
+
+    set({ toasts: combined.slice(-MAX_ACTIVE_TOASTS) });
     const timerId = window.setTimeout(() => {
       toastTimerMap.delete(id);
       get().dismissToast(id);

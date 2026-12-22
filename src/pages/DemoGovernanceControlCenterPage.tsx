@@ -358,31 +358,47 @@ export function DemoGovernanceControlCenterPage() {
         <div
           role="tablist"
           aria-label="Menu Governance Control Center"
-          className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-surface-soft border border-border-soft p-1.5"
+          className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-1.5 rounded-2xl bg-surface-soft border border-border-soft p-1.5"
         >
-          {[
+          {([
             { id: 'policies' as DemoGovTab, label: `Kebijakan & Aturan (${rules.length})`, icon: ShieldCheck },
             { id: 'maker' as DemoGovTab, label: 'Workspace Maker', icon: FileDiff },
             { id: 'checker' as DemoGovTab, label: `Workspace Checker (${pendingRequests.length})`, icon: ClipboardCheck },
             { id: 'history' as DemoGovTab, label: `Riwayat Governance (${requests.length})`, icon: History },
-          ].map((t) => {
+          ] as const).map((t, idx, list) => {
             const active = tab === t.id;
             const Icon = t.icon;
+            const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+              let nextIdx = -1;
+              if (e.key === 'ArrowRight') nextIdx = (idx + 1) % list.length;
+              else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + list.length) % list.length;
+              else if (e.key === 'Home') nextIdx = 0;
+              else if (e.key === 'End') nextIdx = list.length - 1;
+              if (nextIdx >= 0) {
+                e.preventDefault();
+                setTab(list[nextIdx].id);
+                const parent = e.currentTarget.parentElement;
+                const buttons = parent?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                buttons?.[nextIdx]?.focus();
+              }
+            };
             return (
               <button
                 key={t.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                tabIndex={active ? 0 : -1}
+                onKeyDown={handleKeyDown}
                 onClick={() => setTab(t.id)}
-                className={`min-h-10 px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`min-h-11 sm:min-h-10 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center sm:justify-start gap-1.5 leading-tight text-center sm:text-left transition-colors cursor-pointer ${
                   active
                     ? 'bg-primary text-canvas shadow-xs'
                     : 'text-ink-muted hover:text-ink hover:bg-surface-hover'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{t.label}</span>
+                <span className="min-w-0 wrap-break-word">{t.label}</span>
               </button>
             );
           })}

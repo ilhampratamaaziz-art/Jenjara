@@ -34,7 +34,7 @@ export function ToastContainer() {
     <div
       aria-live="polite"
       aria-atomic="true"
-      className="fixed bottom-5 right-5 z-60 flex flex-col gap-2.5 w-[calc(100vw-2.5rem)] max-w-sm pointer-events-none"
+      className="fixed bottom-3 left-3 right-3 sm:left-auto sm:bottom-5 sm:right-5 z-60 flex flex-col gap-2 sm:gap-2.5 sm:w-[calc(100vw-2.5rem)] sm:max-w-sm pointer-events-none"
     >
       <AnimatePresence mode="popLayout">
         {toasts.map((toast) => {
@@ -42,15 +42,15 @@ export function ToastContainer() {
           return (
             <ToastTransition
               key={toast.id}
-              className={`pointer-events-auto glass-floating rounded-2xl p-3.5 border ${border} flex items-start gap-3`}
+              className={`pointer-events-auto glass-floating rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border ${border} flex items-start gap-2.5 sm:gap-3`}
             >
-              <div className={`p-2 rounded-xl shrink-0 ${iconBg}`}>
-                <Icon className="w-4 h-4" aria-hidden="true" />
+              <div className={`p-1.5 sm:p-2 rounded-lg sm:rounded-xl shrink-0 ${iconBg}`}>
+                <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1 pt-0.5">
-                <p className="text-sm font-semibold text-ink leading-snug">{toast.title}</p>
+                <p className="text-xs sm:text-sm font-semibold text-ink leading-snug">{toast.title}</p>
                 {toast.description && (
-                  <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">
+                  <p className="text-[11px] sm:text-xs text-ink-muted mt-0.5 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
                     {toast.description}
                   </p>
                 )}
@@ -59,9 +59,9 @@ export function ToastContainer() {
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="Tutup notifikasi"
-                className="p-1 rounded-lg text-ink-subtle hover:text-ink hover:bg-powder/50 transition-colors cursor-pointer"
+                className="min-w-7 min-h-7 inline-flex items-center justify-center rounded-lg text-ink-subtle hover:text-ink hover:bg-powder/50 transition-colors cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
             </ToastTransition>
           );
