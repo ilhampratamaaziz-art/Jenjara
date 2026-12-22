@@ -28,7 +28,7 @@ const QUICK_ROUTES = [
   { label: 'Simulator Jalur', to: '/simulator-jalur', icon: SlidersHorizontal, keywords: 'simulasi nominal routing' },
   { label: 'Audit Trail', to: '/audit-trail', icon: History, keywords: 'audit jejak log sistem' },
   { label: 'Delegasi Persetujuan', to: '/delegasi', icon: UserCheck, keywords: 'delegasi wewenang pengganti' },
-  { label: 'Tata Kelola Aturan', to: '/governance', icon: Shield, keywords: 'governance maker checker aturan' },
+  { label: 'Governance Control Center', to: '/tata-kelola/aturan', icon: Shield, keywords: 'governance tata kelola aturan maker checker' },
   { label: 'Bantuan', to: '/bantuan', icon: HelpCircle, keywords: 'faq panduan cara' },
   { label: 'Dokumentasi', to: '/dokumentasi', icon: BookOpen, keywords: 'arsitektur aturan peran' },
 ];

@@ -11,8 +11,6 @@ export function SettingsModal() {
   const auditLogs = useWorkspaceStore((s) => s.auditLogs);
   const delegations = useWorkspaceStore((s) => s.delegations);
   const ruleChangeRequests = useWorkspaceStore((s) => s.ruleChangeRequests);
-  const sidebarCollapsed = useWorkspaceStore((s) => s.sidebarCollapsed);
-  const toggleSidebarCollapsed = useWorkspaceStore((s) => s.toggleSidebarCollapsed);
   const resetDemoData = useWorkspaceStore((s) => s.resetDemoData);
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -50,14 +48,14 @@ export function SettingsModal() {
           <div className="h-px bg-border-soft" />
           <div className="flex items-center justify-between gap-4">
             <div>
-              <div className="text-sm font-bold text-ink">Mode Sidebar Ringkas</div>
+              <div className="text-sm font-bold text-ink">Navigasi Utama</div>
               <div className="text-xs text-ink-muted mt-0.5">
-                Tampilkan sidebar ikon saja di layar desktop untuk ruang kerja lebih luas.
+                Kapsul mengambang di bagian atas agar ruang kerja horizontal lebih lapang.
               </div>
             </div>
-            <Button variant="secondary" size="sm" onClick={toggleSidebarCollapsed}>
-              {sidebarCollapsed ? 'Perluas' : 'Ringkas'}
-            </Button>
+            <span className="px-2.5 py-1 rounded-lg bg-surface-hover border border-border-strong text-xs font-semibold text-ink shrink-0">
+              Floating Capsule
+            </span>
           </div>
         </div>
 

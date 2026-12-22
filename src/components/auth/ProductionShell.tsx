@@ -11,6 +11,7 @@ import {
   Inbox,
   LogOut,
   Menu,
+  ShieldCheck,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
@@ -37,6 +38,10 @@ const NAV_ITEMS = [
   { label: 'Approval Inbox', to: '/approval-inbox', icon: Inbox },
   { label: 'Riwayat Persetujuan', to: '/riwayat-persetujuan', icon: History },
   { label: 'Simulator Jalur', to: '/simulator-jalur', icon: SlidersHorizontal },
+];
+
+const GOVERNANCE_ITEMS = [
+  { label: 'Governance Control Center', to: '/tata-kelola/aturan', icon: ShieldCheck },
 ];
 
 const SUPPORT_ITEMS = [
@@ -72,6 +77,14 @@ export function ProductionShell({ children }: { children: ReactNode }) {
   const { hasManagedBackdrop } = useTheme();
 
   const rolesLabel = context?.roleAssignments.map((r) => formatServerRoleLabel(r.role)).join(', ') ?? '';
+  const canAccessGovernance = Boolean(
+    context?.roleAssignments.some(
+      (r) =>
+        r.isActive &&
+        !r.revokedAt &&
+        (r.role === 'business_policy_admin' || r.role === 'compliance_auditor'),
+    ),
+  );
   const displayName = context?.profile?.fullName ?? context?.email ?? 'Pengguna';
   const initials = context?.profile?.avatarInitials || displayName.slice(0, 2).toUpperCase();
 
@@ -140,6 +153,14 @@ export function ProductionShell({ children }: { children: ReactNode }) {
       <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto space-y-5">
         <LayoutGroup id="jenjara-production-nav">
           {renderLinks(NAV_ITEMS)}
+          {canAccessGovernance && (
+            <div className="border-t border-border-soft pt-4 space-y-2 mt-5">
+              <div className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
+                Tata Kelola
+              </div>
+              {renderLinks(GOVERNANCE_ITEMS)}
+            </div>
+          )}
           <div className="border-t border-border-soft pt-4 space-y-2 mt-5">
             <div className="px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
               Panduan

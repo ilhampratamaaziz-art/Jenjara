@@ -27,8 +27,10 @@ const LazyApprovalHistoryPage = lazy(() =>
 const LazyDelegationsPage = lazy(() =>
   import('./pages/DelegationsPage').then((m) => ({ default: m.DelegationsPage })),
 );
-const LazyGovernancePage = lazy(() =>
-  import('./pages/GovernancePage').then((m) => ({ default: m.GovernancePage })),
+const LazyDemoGovernanceControlCenterPage = lazy(() =>
+  import('./pages/DemoGovernanceControlCenterPage').then((m) => ({
+    default: m.DemoGovernanceControlCenterPage,
+  })),
 );
 const LazyAuditTrailPage = lazy(() =>
   import('./pages/AuditTrailPage').then((m) => ({ default: m.AuditTrailPage })),
@@ -75,7 +77,8 @@ function AnimatedRoutes() {
           <Route path="/approval-inbox/:id" element={<LazyApprovalDetailPage />} />
           <Route path="/riwayat-persetujuan" element={<LazyApprovalHistoryPage />} />
           <Route path="/delegasi" element={<LazyDelegationsPage />} />
-          <Route path="/governance" element={<LazyGovernancePage />} />
+          <Route path="/governance" element={<LazyDemoGovernanceControlCenterPage />} />
+          <Route path="/tata-kelola/aturan" element={<LazyDemoGovernanceControlCenterPage />} />
           <Route path="/audit-trail" element={<LazyAuditTrailPage />} />
           <Route path="/simulator-jalur" element={<LazyRouteSimulatorPage />} />
           <Route path="/bantuan" element={<LazyHelpPage />} />

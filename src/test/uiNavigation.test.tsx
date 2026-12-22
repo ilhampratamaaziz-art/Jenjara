@@ -26,28 +26,25 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     expect(screen.getByRole('navigation', { name: /Navigasi utama/i })).toBeInTheDocument();
   });
 
-  it('toggles collapsible sidebar smoothly and persists preference (with tablet default collapsed)', async () => {
+  it('renders Floating Top Navigation with Lainnya dropdown and mobile menu sheet', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // jsdom defaults innerWidth to 1024px (tablet range), so sidebar starts collapsed by default
-    const expandBtn = await screen.findByRole('button', { name: /Perluas sidebar/i });
-    expect(expandBtn).toHaveAttribute('aria-expanded', 'false');
-
-    await user.click(expandBtn);
-    const collapseBtn = screen.getByRole('button', { name: /Kecilkan sidebar/i });
-    expect(collapseBtn).toHaveAttribute('aria-expanded', 'true');
-    expect(window.localStorage.getItem('jenjara_sidebar_collapsed_v1')).toBe('false');
-
-    await user.click(collapseBtn);
-    expect(screen.getByRole('button', { name: /Perluas sidebar/i })).toHaveAttribute(
-      'aria-expanded',
-      'false',
+    const nav = await screen.findByRole('navigation', { name: /Navigasi utama/i }, { timeout: 5000 });
+    expect(within(nav).getByRole('link', { name: 'Governance Control Center' })).toHaveAttribute(
+      'href',
+      '/tata-kelola/aturan',
     );
-    expect(window.localStorage.getItem('jenjara_sidebar_collapsed_v1')).toBe('true');
+    expect(screen.queryByRole('button', { name: /Perluas sidebar/i })).not.toBeInTheDocument();
+
+    // Open mobile navigation sheet
+    await user.click(screen.getByRole('button', { name: /Buka menu navigasi/i }));
+    const sheet = await screen.findByLabelText('Menu navigasi seluler');
+    expect(within(sheet).getByRole('link', { name: /Delegasi Kewenangan/i })).toBeInTheDocument();
+    await user.click(within(sheet).getByRole('button', { name: /Tutup navigasi/i }));
   });
 
-  it('navigates across pages while keeping Global Sidebar mounted and wrapping every page in PageTransition', async () => {
+  it('navigates across pages while keeping Floating Top Navigation mounted and wrapping every page in PageTransition', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -86,8 +83,9 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     );
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
 
-    // Navigate to Simulator Jalur
-    await user.click(within(nav).getByRole('link', { name: /Simulator Jalur/i }));
+    // Navigate to Simulator Jalur via Lainnya dropdown
+    await user.click(within(nav).getByRole('button', { name: /Lainnya/i }));
+    await user.click(await screen.findByRole('menuitem', { name: /Simulator Jalur/i }));
     await waitFor(
       () => {
         expect(
@@ -103,8 +101,9 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     expect(screen.getAllByText(/1 Tingkat Persetujuan/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Jalur 1 Tingkat \(Operasional Kecil\)/i)).toBeInTheDocument();
 
-    // Navigate to Bantuan
-    await user.click(within(nav).getByRole('link', { name: /Bantuan/i }));
+    // Navigate to Bantuan via Lainnya dropdown
+    await user.click(within(nav).getByRole('button', { name: /Lainnya/i }));
+    await user.click(await screen.findByRole('menuitem', { name: /Bantuan/i }));
     await waitFor(
       () => {
         expect(screen.getByRole('heading', { name: /Bantuan & Panduan/i })).toBeInTheDocument();
@@ -113,8 +112,9 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     );
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
 
-    // Navigate to Dokumentasi
-    await user.click(within(nav).getByRole('link', { name: /Dokumentasi/i }));
+    // Navigate to Dokumentasi via Lainnya dropdown
+    await user.click(within(nav).getByRole('button', { name: /Lainnya/i }));
+    await user.click(await screen.findByRole('menuitem', { name: /Dokumentasi/i }));
     await waitFor(
       () => {
         expect(screen.getByRole('heading', { name: /Dokumentasi & Arsitektur/i })).toBeInTheDocument();
@@ -122,27 +122,31 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
       { timeout: 6000 },
     );
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
-    // Verify sticky sidebar positioning (must NOT be overridden by 'relative')
-    const aside = nav.closest('aside');
-    expect(aside).toHaveClass('sticky');
-    expect(aside).not.toHaveClass('relative');
+    // Verify fixed floating capsule navbar wrapper positioning
+    const fixedWrap = nav.closest('header')?.parentElement;
+    expect(fixedWrap).toHaveClass('fixed');
     expect(screen.getByRole('navigation', { name: /Navigasi utama/i })).toBe(nav);
   });
 
-  it('supports repeated multi-route navigation (Dashboard -> Pengajuan Saya -> Approval Inbox -> Simulator -> Dashboard) preserving sidebar and glass transitions', async () => {
+  it('supports repeated multi-route navigation (Dashboard -> Pengajuan Saya -> Approval Inbox -> Simulator -> Dashboard) preserving floating navbar and glass transitions', async () => {
     const user = userEvent.setup();
     render(<App />);
     const nav = await screen.findByRole('navigation', { name: /Navigasi utama/i });
 
-    const steps: Array<{ link: RegExp; heading: RegExp }> = [
+    const steps: Array<{ link: RegExp; heading: RegExp; viaMore?: boolean }> = [
       { link: /Pengajuan Saya/i, heading: /Pengajuan Saya/i },
       { link: /Approval Inbox/i, heading: /Approval Inbox/i },
-      { link: /Simulator Jalur/i, heading: /Simulator Jalur Persetujuan/i },
+      { link: /Simulator Jalur/i, heading: /Simulator Jalur Persetujuan/i, viaMore: true },
       { link: /Dashboard/i, heading: /Selamat datang kembali/i },
     ];
 
     for (const s of steps) {
-      await user.click(within(nav).getByRole('link', { name: s.link }));
+      if (s.viaMore) {
+        await user.click(within(nav).getByRole('button', { name: /Lainnya/i }));
+        await user.click(await screen.findByRole('menuitem', { name: s.link }));
+      } else {
+        await user.click(within(nav).getByRole('link', { name: s.link }));
+      }
       await waitFor(() => {
         expect(screen.getByRole('heading', { name: s.heading })).toBeInTheDocument();
       });

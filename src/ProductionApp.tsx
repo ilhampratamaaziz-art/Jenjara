@@ -10,6 +10,7 @@ import { ProductionApprovalHistoryPage } from './pages/production/ProductionAppr
 import { ProductionApprovalInboxPage } from './pages/production/ProductionApprovalInboxPage';
 import { ProductionCreateSubmissionPage } from './pages/production/ProductionCreateSubmissionPage';
 import { ProductionDashboardPage } from './pages/production/ProductionDashboardPage';
+import { ProductionGovernanceControlCenterPage } from './pages/production/ProductionGovernanceControlCenterPage';
 import { ProductionMySubmissionsPage } from './pages/production/ProductionMySubmissionsPage';
 import { ProductionSubmissionDetailPage } from './pages/production/ProductionSubmissionDetailPage';
 import { RouteSimulatorPage } from './pages/RouteSimulatorPage';
@@ -33,6 +34,7 @@ function AnimatedProductionRoutes() {
         <Route path="/approval-inbox" element={<ProductionApprovalInboxPage />} />
         <Route path="/approval-inbox/:id" element={<ProductionApprovalDetailPage />} />
         <Route path="/riwayat-persetujuan" element={<ProductionApprovalHistoryPage />} />
+        <Route path="/tata-kelola/aturan" element={<ProductionGovernanceControlCenterPage />} />
         <Route path="/simulator-jalur" element={<RouteSimulatorPage />} />
         <Route path="/bantuan" element={<HelpPage />} />
         <Route path="/dokumentasi" element={<DocumentationPage />} />
