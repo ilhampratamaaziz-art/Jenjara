@@ -14,7 +14,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
       <div className="w-14 h-14 rounded-2xl bg-powder border border-primary/30 flex items-center justify-center text-primary-deep mb-4 shadow-sm">
         {icon ?? <Inbox className="w-7 h-7" aria-hidden="true" />}
       </div>
-      <h3 className="font-display text-base font-bold text-ink">{title}</h3>
+      <h2 className="font-display text-base font-bold text-ink">{title}</h2>
       <p className="text-sm text-ink-muted mt-1.5 max-w-md leading-relaxed">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>

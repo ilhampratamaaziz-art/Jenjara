@@ -549,7 +549,7 @@ export function CreateSubmissionPage() {
                           setAmountInput(String(val));
                           if (errors.amount) setErrors((p) => ({ ...p, amount: '' }));
                         }}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                        className={`min-h-10 sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                           parsedAmount === val
                             ? 'bg-powder text-primary-deep border-primary'
                             : 'bg-surface-soft text-ink-muted border-border-soft hover:bg-surface-hover'
@@ -615,7 +615,7 @@ export function CreateSubmissionPage() {
                   </label>
                   <label
                     htmlFor="sub-files"
-                    className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#A7D3FA] bg-surface-soft hover:bg-surface-soft px-4 py-3.5 text-xs font-semibold text-primary-deep cursor-pointer transition-colors"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-primary/50 bg-surface-soft hover:bg-surface-hover px-4 py-3.5 text-xs font-semibold text-primary-deep cursor-pointer transition-colors"
                   >
                     <Paperclip className="w-4 h-4" />
                     <span>Pilih berkas RAB / Proposal / Penawaran (maks. 5 berkas)</span>
@@ -770,13 +770,13 @@ export function CreateSubmissionPage() {
 
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5 sm:col-span-2">
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   Judul Pengajuan
                 </dt>
                 <dd className="font-bold text-ink mt-1">{title}</dd>
               </div>
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   Jenis & Unit
                 </dt>
                 <dd className="font-semibold text-ink mt-1">
@@ -784,7 +784,7 @@ export function CreateSubmissionPage() {
                 </dd>
               </div>
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   Nominal
                 </dt>
                 <dd className="font-display font-extrabold text-lg text-primary-deep mt-0.5">
@@ -792,7 +792,7 @@ export function CreateSubmissionPage() {
                 </dd>
               </div>
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5 sm:col-span-2">
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   Deskripsi
                 </dt>
                 <dd className="text-ink mt-1 leading-relaxed">{description}</dd>

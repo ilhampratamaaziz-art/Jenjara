@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, ArrowRight } from 'lucide-react';
+import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { MOTION_EASE } from '../../motion';
 import { useTheme } from '../../core/theme/themeContext';
@@ -167,10 +167,20 @@ export function FirstEntryIntro({
             onPointerEnter={onPrefetchWorkspace}
             onFocus={onPrefetchWorkspace}
             disabled={activating}
+            aria-busy={activating}
             className="w-full inline-flex items-center justify-center gap-2 min-h-12 px-6 py-3 rounded-xl bg-linear-to-b from-[#D6BD8A] to-[#B89459] hover:from-[#E0CA9B] hover:to-[#C5A46D] text-[#101010] font-display font-semibold text-sm border border-[#E6D0A3]/35 shadow-sm transition-[transform,background-color] duration-150 active:scale-[0.98] disabled:pointer-events-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#1E1D1A]"
           >
-            <span>{initError ? 'Coba Lagi' : 'Masuk'}</span>
-            <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            {activating ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span>Memuat...</span>
+              </>
+            ) : (
+              <>
+                <span>{initError ? 'Coba Lagi' : 'Masuk'}</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              </>
+            )}
           </button>
         </motion.div>
       </main>

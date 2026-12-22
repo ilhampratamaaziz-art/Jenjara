@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowUpDown,
   CheckCircle2,
+  ChevronDown,
   Eye,
   RotateCcw,
   Search,
@@ -181,7 +182,7 @@ export function ApprovalInboxPage() {
                       key={p.id}
                       type="button"
                       onClick={() => setActivePersona(p.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow] duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
+                      className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold border whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow] duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
                         isSelected
                           ? 'bg-primary text-white border-primary-strong/30 shadow-xs'
                           : 'bg-surface-soft text-ink border-border-soft hover:border-primary hover:bg-surface-hover'
@@ -231,7 +232,7 @@ export function ApprovalInboxPage() {
                     aria-selected={active}
                     type="button"
                     onClick={() => setTab(t.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 cursor-pointer ${
+                    className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 cursor-pointer ${
                       active
                         ? 'bg-primary text-white shadow-2xs'
                         : 'text-ink-muted hover:bg-surface-hover hover:text-ink'
@@ -243,8 +244,8 @@ export function ApprovalInboxPage() {
               })}
             </div>
 
-            <div className="flex flex-wrap xl:flex-nowrap items-center gap-2">
-              <div className="relative w-full sm:w-52 xl:w-56">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap xl:flex-nowrap items-center gap-2">
+              <div className="col-span-2 relative w-full sm:w-52 xl:w-56">
                 <Search
                   className="w-4 h-4 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
@@ -257,27 +258,33 @@ export function ApprovalInboxPage() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Cari pengajuan, pemohon..."
                   aria-label="Cari di Approval Inbox"
-                  className="glass-input w-full h-9 pl-9 pr-3 rounded-xl text-xs text-ink"
+                  className="glass-input w-full h-10 sm:h-9 pl-9 pr-3 rounded-xl text-xs text-ink"
                 />
               </div>
 
-              <select
-                id="approval-inbox-type-filter"
-                name="inboxTypeFilter"
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value as 'ALL' | SubmissionType)}
-                aria-label="Filter jenis pengajuan di Inbox"
-                className="glass-input h-9 px-3 rounded-xl text-xs font-semibold text-ink"
-              >
-                <option value="ALL">Semua Jenis</option>
-                {SUBMISSION_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+              <div className="relative flex items-center w-full sm:w-auto">
+                <select
+                  id="approval-inbox-type-filter"
+                  name="inboxTypeFilter"
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value as 'ALL' | SubmissionType)}
+                  aria-label="Filter jenis pengajuan di Inbox"
+                  className="glass-input appearance-none w-full sm:w-auto h-10 sm:h-9 pl-3 pr-8 rounded-xl text-xs font-semibold text-ink cursor-pointer"
+                >
+                  <option value="ALL">Semua Jenis</option>
+                  {SUBMISSION_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="w-3.5 h-3.5 text-ink-subtle absolute right-3 pointer-events-none"
+                  aria-hidden="true"
+                />
+              </div>
 
-              <div className="relative flex items-center">
+              <div className="relative flex items-center w-full sm:w-auto">
                 <ArrowUpDown
                   className="w-3.5 h-3.5 text-ink-subtle absolute left-2.5 pointer-events-none"
                   aria-hidden="true"
@@ -288,13 +295,17 @@ export function ApprovalInboxPage() {
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as InboxSortOption)}
                   aria-label="Urutkan antrean Inbox"
-                  className="glass-input h-9 pl-8 pr-3 rounded-xl text-xs font-semibold text-ink"
+                  className="glass-input appearance-none w-full sm:w-auto h-10 sm:h-9 pl-8 pr-8 rounded-xl text-xs font-semibold text-ink cursor-pointer"
                 >
                   <option value="newest">Terbaru</option>
                   <option value="oldest">Terlama</option>
                   <option value="amount_desc">Nominal Tertinggi</option>
                   <option value="amount_asc">Nominal Terendah</option>
                 </select>
+                <ChevronDown
+                  className="w-3.5 h-3.5 text-ink-subtle absolute right-3 pointer-events-none"
+                  aria-hidden="true"
+                />
               </div>
 
               {(query !== '' || typeFilter !== 'ALL' || sortBy !== 'newest') && (
@@ -305,7 +316,7 @@ export function ApprovalInboxPage() {
                     setTypeFilter('ALL');
                     setSortBy('newest');
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary hover:bg-surface-hover cursor-pointer"
+                  className="col-span-2 justify-self-start sm:justify-self-auto min-h-10 sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-primary hover:bg-surface-hover cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   Reset

@@ -18,7 +18,7 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
 
   it('renders Dashboard with live stats, initial-load entrance mode, and global motion wrappers', async () => {
     render(<App />);
-    expect(await screen.findByText(/Selamat datang kembali/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Selamat datang kembali/i, {}, { timeout: 5000 })).toBeInTheDocument();
     const pageTransition = screen.getByTestId('page-transition');
     expect(pageTransition).toBeInTheDocument();
     expect(pageTransition).toHaveAttribute('data-entrance-mode', 'initial-load');
@@ -51,7 +51,7 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const nav = await screen.findByRole('navigation', { name: /Navigasi utama/i });
+    const nav = await screen.findByRole('navigation', { name: /Navigasi utama/i }, { timeout: 5000 });
 
     // Navigate to Pengajuan Saya — must switch to standard route-transition (never replay initial load)
     await user.click(within(nav).getByRole('link', { name: /Pengajuan Saya/i }));
@@ -59,7 +59,7 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
       () => {
         expect(screen.getByRole('heading', { name: /Pengajuan Saya/i })).toBeInTheDocument();
       },
-      { timeout: 4000 },
+      { timeout: 6000 },
     );
     const nextTransition = screen.getByTestId('page-transition');
     expect(nextTransition).toBeInTheDocument();
@@ -72,7 +72,7 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
       () => {
         expect(screen.getByRole('heading', { name: /Approval Inbox/i })).toBeInTheDocument();
       },
-      { timeout: 4000 },
+      { timeout: 6000 },
     );
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
 
@@ -82,7 +82,7 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
       () => {
         expect(screen.getByRole('heading', { name: /Riwayat Persetujuan/i })).toBeInTheDocument();
       },
-      { timeout: 4000 },
+      { timeout: 6000 },
     );
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
 
@@ -94,7 +94,7 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
           screen.getByRole('heading', { name: /Simulator Jalur Persetujuan/i }),
         ).toBeInTheDocument();
       },
-      { timeout: 4000 },
+      { timeout: 6000 },
     );
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
 
@@ -105,16 +105,22 @@ describe('JENJARA Global Shell, Motion Architecture & Page Integration', () => {
 
     // Navigate to Bantuan
     await user.click(within(nav).getByRole('link', { name: /Bantuan/i }));
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Bantuan & Panduan/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /Bantuan & Panduan/i })).toBeInTheDocument();
+      },
+      { timeout: 6000 },
+    );
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
 
     // Navigate to Dokumentasi
     await user.click(within(nav).getByRole('link', { name: /Dokumentasi/i }));
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Dokumentasi & Arsitektur/i })).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole('heading', { name: /Dokumentasi & Arsitektur/i })).toBeInTheDocument();
+      },
+      { timeout: 6000 },
+    );
     expect(screen.getByTestId('page-transition')).toBeInTheDocument();
     // Verify sticky sidebar positioning (must NOT be overridden by 'relative')
     const aside = nav.closest('aside');

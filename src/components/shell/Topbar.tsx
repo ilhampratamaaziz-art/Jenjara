@@ -46,8 +46,19 @@ export function Topbar() {
 
   const notifRef = useRef<HTMLDivElement>(null);
   const roleRef = useRef<HTMLDivElement>(null);
+  const roleTriggerRef = useRef<HTMLButtonElement>(null);
+  const roleItemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
+
+  useEffect(() => {
+    if (!roleOpen) return;
+    const activeIdx = Math.max(0, DEMO_PERSONAS.findIndex((p) => p.id === activeUser.id));
+    const frame = window.requestAnimationFrame(() => {
+      roleItemRefs.current[activeIdx]?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [roleOpen, activeUser.id]);
 
   // Global Ctrl+K / Cmd+K shortcut for search & outside click handler for dropdowns
   useEffect(() => {
@@ -58,7 +69,10 @@ export function Topbar() {
       }
       if (e.key === 'Escape') {
         setNotifOpen(false);
-        setRoleOpen(false);
+        if (roleOpen) {
+          setRoleOpen(false);
+          roleTriggerRef.current?.focus();
+        }
       }
     };
 
@@ -77,7 +91,28 @@ export function Topbar() {
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('mousedown', onMouseDown);
     };
-  }, [setSearchModalOpen]);
+  }, [setSearchModalOpen, roleOpen]);
+
+  const handleRoleMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const count = DEMO_PERSONAS.length;
+    if (count === 0) return;
+    const currentIdx = roleItemRefs.current.findIndex((el) => el === document.activeElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      roleItemRefs.current[(currentIdx + 1) % count]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      roleItemRefs.current[(currentIdx - 1 + count) % count]?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      roleItemRefs.current[0]?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      roleItemRefs.current[count - 1]?.focus();
+    } else if (e.key === 'Tab') {
+      setRoleOpen(false);
+    }
+  };
 
   return (
     <motion.header
@@ -131,7 +166,7 @@ export function Topbar() {
       {/* Right: Notification, Help, Settings, Profile + Role Switcher */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {/* Notifications */}
-        <div className="relative" ref={notifRef}>
+        <div className="sm:relative" ref={notifRef}>
           <button
             type="button"
             onClick={() => {
@@ -153,7 +188,7 @@ export function Topbar() {
 
           <AnimatePresence>
             {notifOpen && (
-              <DropdownTransition className="absolute right-0 mt-2.5 w-80 sm:w-90 glass-dropdown rounded-2xl overflow-hidden z-40">
+              <DropdownTransition className="absolute inset-x-0 top-full mt-2.5 w-auto sm:inset-x-auto sm:right-0 sm:top-auto sm:w-90 glass-dropdown rounded-2xl overflow-hidden z-40">
                 <div className="flex items-center justify-between px-4 py-3 border-b border-border-soft">
                   <div>
                     <h3 className="font-display text-sm font-bold text-ink">Notifikasi</h3>
@@ -253,12 +288,15 @@ export function Topbar() {
         {/* Profile & Role Switcher */}
         <div className="relative" ref={roleRef}>
           <button
+            ref={roleTriggerRef}
             type="button"
             onClick={() => {
               setRoleOpen((v) => !v);
               setNotifOpen(false);
             }}
             aria-expanded={roleOpen}
+            aria-haspopup="menu"
+            aria-controls="role-switcher-menu"
             aria-label="Ganti peran dan profil pengguna"
             className="flex items-center gap-1 sm:gap-2.5 min-h-11 md:min-h-0 pl-1.5 pr-1.5 sm:pl-1.5 sm:pr-2.5 py-1 rounded-xl glass-subtle hover:border-border-strong transition-colors cursor-pointer"
           >
@@ -292,8 +330,14 @@ export function Topbar() {
                   </p>
                 </div>
 
-                <div className="p-2 space-y-1">
-                  {DEMO_PERSONAS.map((persona) => {
+                <div
+                  id="role-switcher-menu"
+                  role="menu"
+                  aria-label="Pilih peran"
+                  onKeyDown={handleRoleMenuKeyDown}
+                  className="p-2 space-y-1"
+                >
+                  {DEMO_PERSONAS.map((persona, idx) => {
                     const isSelected = persona.id === activeUser.id;
                     const RoleIcon =
                       persona.role === 'approver'
@@ -304,10 +348,16 @@ export function Topbar() {
                     return (
                       <button
                         key={persona.id}
+                        ref={(el) => {
+                          roleItemRefs.current[idx] = el;
+                        }}
                         type="button"
+                        role="menuitemradio"
+                        aria-checked={isSelected}
                         onClick={() => {
                           setActivePersona(persona.id);
                           setRoleOpen(false);
+                          roleTriggerRef.current?.focus();
                         }}
                         className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
                           isSelected

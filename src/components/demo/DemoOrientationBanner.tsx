@@ -83,7 +83,7 @@ export function DemoOrientationBanner() {
             onClick={dismiss}
             aria-label="Lewati pengenalan"
             title="Lewati"
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors shrink-0 cursor-pointer"
+            className="min-w-10 min-h-10 inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -135,7 +135,7 @@ export function DemoOrientationBanner() {
             Anda bebas menjelajahi menu mana pun. Pengenalan ini dapat dibuka kembali melalui halaman Bantuan.
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={dismiss}>
+            <Button variant="ghost" size="sm" onClick={dismiss} className="min-h-10 sm:min-h-9">
               Lewati
             </Button>
             <LinkButton
@@ -143,6 +143,7 @@ export function DemoOrientationBanner() {
               variant="primary"
               size="sm"
               onClick={dismiss}
+              className="min-h-10 sm:min-h-9"
               rightIcon={<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
             >
               Panduan &amp; Skenario Demo

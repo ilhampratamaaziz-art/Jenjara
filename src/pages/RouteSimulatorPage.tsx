@@ -158,7 +158,7 @@ export function RouteSimulatorPage() {
                       key={p.value}
                       type="button"
                       onClick={() => setAmount(p.value)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer tabular-nums ${
+                      className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer tabular-nums ${
                         amount === p.value
                           ? 'bg-powder text-primary-deep border-primary'
                           : 'bg-surface-soft text-ink-muted border-border-soft hover:bg-surface-hover hover:text-ink'

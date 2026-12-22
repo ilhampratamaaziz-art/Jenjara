@@ -142,7 +142,15 @@ export function DocumentationPage() {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <p className="md:hidden text-[11px] text-ink-subtle">
+            Geser tabel ke samping untuk melihat seluruh kolom.
+          </p>
+          <div
+            className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded-lg"
+            tabIndex={0}
+            role="region"
+            aria-label="Tabel aturan jalur persetujuan"
+          >
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-surface-soft border-b border-border-soft text-xs font-medium text-ink-subtle">
@@ -227,7 +235,15 @@ export function DocumentationPage() {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <p className="md:hidden text-[11px] text-ink-subtle">
+            Geser tabel ke samping untuk melihat seluruh kolom.
+          </p>
+          <div
+            className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded-lg"
+            tabIndex={0}
+            role="region"
+            aria-label="Tabel matriks hak akses"
+          >
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr className="bg-surface-soft border-b border-border-soft text-[11px] font-bold uppercase tracking-wider text-ink-subtle">

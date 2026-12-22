@@ -538,7 +538,60 @@ export function DashboardPage() {
             </Link>
           </div>
 
-          <div className="overflow-x-auto w-full flex-1">
+          {/* Mobile-friendly card list */}
+          <div className="md:hidden divide-y divide-border-soft flex-1">
+            {recentSubmissions.map((sub) => {
+              const currentStep = getCurrentApproverStep(sub);
+              const approverLabel = currentStep
+                ? currentStep.roleLabel
+                : sub.status === 'Approved'
+                  ? 'Selesai disetujui'
+                  : sub.status === 'Rejected'
+                    ? 'Ditolak'
+                    : '';
+
+              return (
+                <div key={`m-${sub.id}`} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link
+                        to={`/pengajuan/${sub.id}`}
+                        className="font-medium text-xs text-primary-deep hover:underline tabular-nums"
+                      >
+                        {sub.submissionNumber}
+                      </Link>
+                      <Link
+                        to={`/pengajuan/${sub.id}`}
+                        className="block font-medium text-sm text-ink hover:text-primary-deep leading-snug mt-0.5"
+                      >
+                        {sub.title}
+                      </Link>
+                    </div>
+                    <StatusBadge status={sub.status} size="xs" />
+                  </div>
+                  <p className="text-xs text-ink-muted leading-relaxed">
+                    {sub.applicantName} · {sub.unitName}
+                    {approverLabel ? ` · ${approverLabel}` : ''}
+                  </p>
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <span className="font-medium text-sm text-ink tabular-nums">
+                      {formatRupiah(sub.amount)}
+                    </span>
+                    <Link
+                      to={`/pengajuan/${sub.id}`}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-primary-deep hover:underline"
+                    >
+                      Detail
+                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop & tablet table */}
+          <div className="hidden md:block overflow-x-auto w-full flex-1">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-surface-soft border-y border-border-soft text-xs font-medium text-ink-subtle">

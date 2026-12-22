@@ -57,6 +57,27 @@ export function Sidebar() {
   const isInitialReveal = useInitialLoad();
 
   React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        // Auto-collapse in memory when resizing below lg (<1024px) without overwriting user preference.
+        useWorkspaceStore.setState({ sidebarCollapsed: true });
+      } else {
+        let saved: string | null = null;
+        try {
+          saved = window.localStorage.getItem('jenjara_sidebar_collapsed_v1');
+        } catch {
+          saved = null;
+        }
+        useWorkspaceStore.setState({ sidebarCollapsed: saved === 'true' });
+      }
+    };
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  React.useEffect(() => {
     if (!mobileOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -221,7 +242,9 @@ export function Sidebar() {
               onBlur={hideCollapsedTooltip}
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
-              className={`group relative flex items-center gap-2.5 rounded-lg pl-3 pr-2.5 py-1.5 text-[13px] transition-colors duration-150 select-none ${
+              className={`group relative flex items-center gap-2.5 rounded-lg pl-3 pr-2.5 text-[13px] transition-colors duration-150 select-none ${
+                layoutIdSuffix === 'mobile' ? 'min-h-11 py-2' : 'py-1.5'
+              } ${
                 active
                   ? 'text-ink font-medium'
                   : 'text-ink-muted font-normal hover:text-ink hover:bg-surface-hover'
@@ -428,7 +451,9 @@ export function Sidebar() {
                 }}
                 aria-label="Pengaturan"
                 title="Pengaturan"
-                className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer shrink-0"
+                className={`rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover transition-colors cursor-pointer shrink-0 inline-flex items-center justify-center ${
+                  isMobileDrawer ? 'min-w-10 min-h-10' : 'p-1.5'
+                }`}
               >
                 <Settings className="w-4 h-4" aria-hidden="true" />
               </button>

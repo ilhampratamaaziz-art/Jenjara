@@ -28,7 +28,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   soft:
     'bg-powder text-primary-deep border border-primary/35 hover:bg-[#352C1F] hover:border-primary/55',
   success:
-    'bg-[#357A54] hover:bg-[#2E6A49] text-[#F0ECE3] shadow-xs border border-[#4EA875]/35',
+    'bg-[#2B6947] hover:bg-[#265D3F] text-[#F0ECE3] shadow-xs border border-[#4EA875]/35',
   danger:
     'bg-[#9B4340] hover:bg-[#873835] text-[#F0ECE3] shadow-xs border border-[#C25E5A]/35',
   ghost:

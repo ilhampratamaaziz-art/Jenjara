@@ -223,25 +223,25 @@ export function SubmissionDetailPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   <UserCircle2 className="w-3.5 h-3.5" /> Pemohon
                 </div>
                 <div className="font-bold text-ink mt-1">{submission.applicantName}</div>
               </div>
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   <Building2 className="w-3.5 h-3.5" /> Unit / Divisi
                 </div>
                 <div className="font-bold text-ink mt-1">{submission.unitName}</div>
               </div>
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   <FileText className="w-3.5 h-3.5" /> Kategori
                 </div>
                 <div className="font-bold text-ink mt-1">{submission.type}</div>
               </div>
               <div className="rounded-xl bg-surface-soft border border-border-soft p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7D8EA3]">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   <Calendar className="w-3.5 h-3.5" /> Tanggal Dibuat
                 </div>
                 <div className="font-bold text-ink mt-1">
@@ -260,7 +260,7 @@ export function SubmissionDetailPage() {
             </div>
 
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-[#7D8EA3] mb-1.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-1.5">
                 Deskripsi Kebutuhan
               </div>
               <p className="text-sm text-ink leading-relaxed bg-surface-soft rounded-xl p-4 border border-border-soft">
@@ -269,7 +269,7 @@ export function SubmissionDetailPage() {
             </div>
 
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-[#7D8EA3] mb-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">
                 Lampiran ({submission.attachments.length})
               </div>
               {submission.attachments.length === 0 ? (
@@ -379,7 +379,7 @@ export function SubmissionDetailPage() {
                       </p>
                     )}
                     {stepItem.decidedAt && (
-                      <div className="mt-1.5 text-[11px] text-[#7D8EA3]">
+                      <div className="mt-1.5 text-[11px] text-ink-muted">
                         Diputuskan pada {formatDateTimeID(stepItem.decidedAt)}
                       </div>
                     )}
