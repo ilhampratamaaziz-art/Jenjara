@@ -296,9 +296,19 @@ export function DemoGovernanceControlCenterPage() {
           role="group"
           aria-label="Ganti peran simulasi Maker atau Checker"
         >
-          <span className="px-2 text-[11px] font-semibold text-ink-subtle">Peran:</span>
+          {!isMakerQuick && !isCheckerQuick ? (
+            <span
+              data-testid="gov-active-role-indicator"
+              className="px-2.5 py-1 rounded-lg bg-surface border border-border-soft text-[11px] font-medium text-ink-muted"
+            >
+              Aktif: <strong className="text-ink">{activeUser.title}</strong>
+            </span>
+          ) : (
+            <span className="px-2 text-[11px] font-semibold text-ink-subtle">Peran uji:</span>
+          )}
           <button
             type="button"
+            aria-pressed={isMakerQuick}
             onClick={() => setActivePersona(MAKER_PERSONA_ID)}
             className={`min-h-9 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
               isMakerQuick
@@ -310,6 +320,7 @@ export function DemoGovernanceControlCenterPage() {
           </button>
           <button
             type="button"
+            aria-pressed={isCheckerQuick}
             onClick={() => setActivePersona(CHECKER_PERSONA_ID)}
             className={`min-h-9 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
               isCheckerQuick

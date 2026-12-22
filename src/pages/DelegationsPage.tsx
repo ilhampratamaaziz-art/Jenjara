@@ -121,8 +121,9 @@ export function DelegationsPage() {
           </p>
         </div>
         <Button
-          variant="primary"
+          variant={canCreate ? 'primary' : 'secondary'}
           disabled={!canCreate}
+          title={!canCreate ? 'Hanya peran Approver yang dapat membuat delegasi' : undefined}
           leftIcon={<Plus className="w-4 h-4" />}
           onClick={() => {
             setFormError(null);
@@ -131,7 +132,11 @@ export function DelegationsPage() {
             setUnitId(activeUser.unitId || UNITS[0].id);
             setCreateOpen(true);
           }}
-          className="shrink-0"
+          className={
+            canCreate
+              ? 'shrink-0'
+              : 'shrink-0 bg-surface-soft text-ink-subtle border-border-soft opacity-60 cursor-not-allowed shadow-none'
+          }
         >
           Buat Delegasi
         </Button>

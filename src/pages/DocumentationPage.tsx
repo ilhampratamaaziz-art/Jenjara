@@ -134,7 +134,11 @@ export function DocumentationPage() {
                 Aturan jalur persetujuan
               </h2>
               <p className="text-xs text-ink-muted mt-0.5">
-                Dikelola terpusat pada modul <code className="text-primary-deep">src/core/routingEngine.ts</code>.
+                Dikelola terpusat pada{' '}
+                <strong className="font-medium text-primary-deep">
+                  Modul Aturan Jalur Persetujuan
+                </strong>
+                .
               </p>
             </div>
             <span className="px-3 py-1 rounded-lg bg-[#2B2316] border border-[#5E4B2C] text-warning-deep text-xs font-medium self-start sm:self-auto">
@@ -298,11 +302,11 @@ export function DocumentationPage() {
               Arsitektur Penyimpanan &amp; Pemisahan Logika Bisnis
             </div>
             <p>
-              Penyimpanan lokal menggunakan <code>LocalStorage</code> melalui antarmuka terpusat{' '}
-              <code>PersistenceAdapter</code> (<code>src/core/persistence.ts</code>) untuk kebutuhan
-              simulasi mandiri di peramban. Seluruh logika persetujuan dan aturan kewenangan telah
-              dipisahkan dari antarmuka agar terhubung langsung dengan autentikasi dan database
-              organisasi.
+              Penyimpanan lokal menggunakan <code>LocalStorage</code> melalui antarmuka penyimpanan
+              terpusat <strong className="font-medium text-ink">PersistenceAdapter</strong> untuk
+              kebutuhan simulasi mandiri di peramban. Seluruh logika persetujuan dan aturan
+              kewenangan telah dipisahkan dari antarmuka agar terhubung langsung dengan autentikasi
+              dan database organisasi.
             </p>
           </div>
         </GlassCard>

@@ -33,7 +33,7 @@ import { GlassCard } from '../components/ui/GlassCard';
 import { StatusBadge } from '../components/ui/StatusBadge';
 
 const formatInteger = (n: number) => Math.round(n).toLocaleString('id-ID');
-const formatApprovalRateBadge = (n: number) => `${Math.round(n)}% disetujui`;
+const formatApprovalRateBadge = (n: number) => `${Math.round(n)}% final`;
 const formatCurrencyBadge = (n: number) => formatRupiah(Math.round(n));
 
 const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -62,7 +62,7 @@ export function DashboardPage() {
   const completionPct = stats.total > 0 ? Math.round((completedCount / stats.total) * 100) : 0;
 
   // Real-data 6-month submission trend derived from actual submission timestamps
-  const { monthlyTrend, maxMonthCount, peakMonth } = useMemo(() => {
+  const { monthlyTrend, yAxisMax, peakMonth } = useMemo(() => {
     const timestamps = submissions
       .map((s) => new Date(s.createdAt))
       .filter((d) => !Number.isNaN(d.getTime()));
@@ -90,15 +90,16 @@ export function DashboardPage() {
     }
 
     const maxCount = Math.max(1, ...buckets.map((b) => b.count));
+    const axisMax = Math.max(2, Math.ceil(maxCount / 2) * 2);
     const totalInWindow = Math.max(1, buckets.reduce((acc, b) => acc + b.count, 0));
     const mapped = buckets.map((b, idx) => ({
       ...b,
       isLatest: idx === buckets.length - 1,
       sharePct: Math.round((b.count / totalInWindow) * 100),
-      heightPct: b.count > 0 ? Math.max(12, Math.round((b.count / maxCount) * 100)) : 4,
+      heightPct: b.count > 0 ? Math.max(12, Math.round((b.count / axisMax) * 100)) : 4,
     }));
     const peak = mapped.reduce((best, cur) => (cur.count > best.count ? cur : best), mapped[0]);
-    return { monthlyTrend: mapped, maxMonthCount: maxCount, peakMonth: peak };
+    return { monthlyTrend: mapped, yAxisMax: axisMax, peakMonth: peak };
   }, [submissions]);
 
   const simPreview = useMemo(() => {
@@ -121,6 +122,7 @@ export function DashboardPage() {
         label: 'Total pengajuan',
         value: stats.total,
         metaNode: <AnimatedCounter value={stats.approvalRate} format={formatApprovalRateBadge} />,
+        metaTitle: `${stats.approvalRate}% disetujui dari ${completedCount} pengajuan berkeputusan final (${stats.approved}/${completedCount})`,
         pillClass: 'bg-[#2A241B] text-primary-deep border border-[#5E4B2C]/65',
         iconClass: 'text-primary-deep',
         iconBoxClass: 'bg-[#262016] border border-[#5E4B2C]/55',
@@ -158,7 +160,7 @@ export function DashboardPage() {
         Icon: XCircle,
       },
     ],
-    [stats],
+    [stats, completedCount],
   );
 
   // Semantic Donut Chart segments derived strictly from actual stats
@@ -297,7 +299,10 @@ export function DashboardPage() {
                   className="font-display text-2xl font-semibold text-ink leading-none tabular-nums block"
                 />
 
-                <span className={`px-2 py-0.5 rounded-md text-[11px] font-medium tabular-nums shrink-0 max-w-32 truncate ${card.pillClass}`}>
+                <span
+                  title={'metaTitle' in card ? card.metaTitle : undefined}
+                  className={`px-2 py-0.5 rounded-md text-[11px] font-medium tabular-nums shrink-0 max-w-32 truncate ${card.pillClass}`}
+                >
                   {card.metaNode}
                 </span>
               </div>
@@ -330,10 +335,14 @@ export function DashboardPage() {
 
           <div className="px-4 sm:px-5">
             <div className="relative h-44 pt-5 flex items-end gap-2.5 border-b border-border-soft">
-              {/* Y-Axis Scale Ticks */}
-              <div aria-hidden="true" className="h-full pb-7 flex flex-col justify-between text-[11px] text-ink-subtle tabular-nums pr-1 select-none">
-                <span>{maxMonthCount}</span>
-                <span>{Math.ceil(maxMonthCount / 2)}</span>
+              {/* Y-Axis Scale Ticks (even intervals) */}
+              <div
+                aria-hidden="true"
+                data-testid="trend-chart-yaxis"
+                className="h-full pb-7 flex flex-col justify-between text-[11px] text-ink-subtle tabular-nums pr-1 select-none"
+              >
+                <span>{yAxisMax}</span>
+                <span>{yAxisMax / 2}</span>
                 <span>0</span>
               </div>
 
@@ -413,18 +422,29 @@ export function DashboardPage() {
                 {peakMonth ? `${peakMonth.label} (${peakMonth.count} pengajuan)` : '—'}
               </strong>
             </span>
-            <span className="tabular-nums">
-              Tingkat persetujuan: <strong className="font-medium text-ink">{stats.approvalRate}%</strong>
+            <span
+              className="tabular-nums"
+              title={`Rasio disetujui dari pengajuan berkeputusan final (${stats.approved} dari ${completedCount})`}
+            >
+              Tingkat persetujuan (final):{' '}
+              <strong className="font-medium text-ink">
+                {stats.approvalRate}% ({stats.approved}/{completedCount})
+              </strong>
             </span>
           </div>
         </GlassCard>
 
         <GlassCard stagger variant="elevated" padding="none" className="lg:col-span-5 flex flex-col justify-between overflow-hidden">
-          <div className="p-4 sm:p-5 pb-2 flex items-center gap-2">
-            <Layers className="w-4 h-4 text-primary-deep shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="font-display text-sm sm:text-base font-medium text-ink">
-              Distribusi status
-            </h2>
+          <div className="p-4 sm:p-5 pb-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Layers className="w-4 h-4 text-primary-deep shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <h2 className="font-display text-sm sm:text-base font-medium text-ink">
+                Distribusi status
+              </h2>
+            </div>
+            <span className="text-[11px] text-ink-subtle tabular-nums shrink-0">
+              dari {stats.total} total
+            </span>
           </div>
 
           <div className="px-4 sm:px-5 py-2 flex flex-col sm:flex-row items-center gap-4 my-auto">

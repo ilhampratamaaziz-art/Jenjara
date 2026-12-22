@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowDown, ArrowRight, ChevronDown, ChevronUp, Compass, GitBranch, UserCheck, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Compass, GitBranch, UserCheck, X } from 'lucide-react';
 import {
   markDemoGuideSeenFlag,
   readDemoGuideSeenFlag,
@@ -44,14 +44,6 @@ export function DemoOrientationBanner() {
   const dismiss = () => {
     markDemoGuideSeenFlag();
     setVisible(false);
-  };
-
-  const scrollToInnovation = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const target = document.getElementById('innovation-positioning-heading');
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
-    }
   };
 
   return (
@@ -141,19 +133,9 @@ export function DemoOrientationBanner() {
           transition={{ duration: prefersReduced ? 0.1 : 0.24, delay: prefersReduced ? 0 : 0.24, ease: MOTION_EASE }}
           className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 sm:gap-2.5 pt-2 sm:pt-2.5 border-t border-border-soft"
         >
-          <div className="hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-subtle">
-            <span>
-              Anda bebas menjelajahi menu mana pun. Pengenalan ini dapat dibuka kembali melalui halaman Bantuan.
-            </span>
-            <a
-              href="#innovation-positioning-heading"
-              onClick={scrollToInnovation}
-              className="inline-flex items-center gap-1 text-primary-deep hover:text-ink font-medium transition-colors"
-            >
-              <span>Mengapa JENJARA?</span>
-              <ArrowDown className="w-3 h-3" aria-hidden="true" />
-            </a>
-          </div>
+          <p className="hidden sm:block text-[11px] text-ink-subtle">
+            Anda bebas menjelajahi menu mana pun. Pengenalan ini dapat dibuka kembali melalui halaman Bantuan.
+          </p>
 
           <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
             <button

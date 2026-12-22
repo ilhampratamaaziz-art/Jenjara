@@ -291,7 +291,7 @@ export function FloatingNavbar() {
           initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: MOTION_EASE }}
-          className="pointer-events-auto relative w-full max-w-[1280px] h-14 px-2.5 sm:px-3.5 lg:px-4 rounded-full bg-[#181714]/78 backdrop-blur-lg border border-border-strong/80 shadow-[0_14px_38px_-10px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(214,189,138,0.12)] flex items-center justify-between gap-2 lg:gap-3"
+          className="pointer-events-auto relative w-full max-w-[1280px] h-14 px-2.5 sm:px-3.5 lg:px-4 rounded-full bg-[#181714]/92 backdrop-blur-xl border border-border-strong/85 shadow-[0_14px_38px_-10px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(214,189,138,0.14)] flex items-center justify-between gap-2 lg:gap-3"
         >
           {/* Left: Mobile Menu Toggle + Brand */}
           <div className="flex items-center gap-2 min-w-0 shrink-0">

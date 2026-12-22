@@ -51,7 +51,7 @@ describe('Stage 3 — Targeted UX Refinement (Demo Mode)', () => {
     expect(toasts.some((t) => t.title === 'Aksi tersimpan')).toBe(false);
   });
 
-  it('UX-02 & UX-05: DemoOrientationBanner collapses details on mobile with toggle and links to innovation section', async () => {
+  it('UX-02: DemoOrientationBanner collapses details on mobile with toggle and omits duplicate innovation link', async () => {
     const user = userEvent.setup();
     render(
       <MotionConfig reducedMotion="user">
@@ -77,8 +77,8 @@ describe('Stage 3 — Targeted UX Refinement (Demo Mode)', () => {
     expect(details!.className).toContain('grid');
     expect(details!.className).not.toContain('hidden');
 
-    const anchor = screen.getByRole('link', { name: /Mengapa JENJARA\?/i });
-    expect(anchor).toHaveAttribute('href', '#innovation-positioning-heading');
+    // Mengapa JENJARA? lives once in DashboardPage hero to avoid desktop duplication
+    expect(screen.queryByRole('link', { name: /Mengapa JENJARA\?/i })).not.toBeInTheDocument();
   });
 
   it('UX-03: shows Ajukan Ulang only for owner of a Rejected submission and prefills without mutating old record', async () => {
@@ -211,7 +211,14 @@ describe('Stage 3 — Targeted UX Refinement (Demo Mode)', () => {
       '/pengajuan-saya',
     );
     expect(screen.queryByRole('link', { name: /Buka inbox/i })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /Mengapa JENJARA\?/i }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole('link', { name: /Mengapa JENJARA\?/i })).toHaveLength(1);
+    expect(screen.getByText(/Tingkat persetujuan \(final\):/i)).toBeInTheDocument();
+    expect(screen.getByText(/89% \(8\/9\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/dari 12 total/i)).toBeInTheDocument();
+    const yAxisTicks = Array.from(
+      screen.getByTestId('trend-chart-yaxis').querySelectorAll('span'),
+    ).map((el) => el.textContent?.trim());
+    expect(yAxisTicks).toEqual(['10', '5', '0']);
     expect(document.getElementById('innovation-positioning-heading')?.className).toContain('scroll-mt-24');
     unmount();
 
@@ -232,8 +239,9 @@ describe('Stage 3 — Targeted UX Refinement (Demo Mode)', () => {
     expect(screen.queryByRole('link', { name: /Riwayat Pengajuan/i })).not.toBeInTheDocument();
   });
 
-  it('UX-06: Governance mobile tabs use 2-column grid with keyboard navigation', async () => {
+  it('UX-06 & Stage 7.1: Governance tabs use 2-column grid with keyboard nav and clarify active role state', async () => {
     const user = userEvent.setup();
+    useWorkspaceStore.getState().setActivePersona('usr-app-01');
     render(
       <MotionConfig reducedMotion="user">
         <MemoryRouter initialEntries={['/tata-kelola/aturan']}>
@@ -241,6 +249,11 @@ describe('Stage 3 — Targeted UX Refinement (Demo Mode)', () => {
         </MemoryRouter>
       </MotionConfig>,
     );
+
+    // Applicant role shows explicit active persona indicator & neither quick button pressed
+    expect(screen.getByTestId('gov-active-role-indicator')).toHaveTextContent(/Pemohon/i);
+    expect(screen.getByRole('button', { name: 'Maker (Andi)' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Checker (Hendra)' })).toHaveAttribute('aria-pressed', 'false');
 
     const tablist = screen.getByRole('tablist', { name: /Menu Governance Control Center/i });
     expect(tablist.className).toContain('grid-cols-2');
