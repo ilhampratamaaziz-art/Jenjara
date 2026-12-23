@@ -1,0 +1,40 @@
+# JENJARA — Sistem Persetujuan Organisasi
+
+> **Digital Organizational Governance Platform**  
+> Tagline: *Beyond Digital Approval: Building Accountable Organizational Governance.*
+
+JENJARA is a web application for managing organizational submissions, multi-level approvals based on nominal thresholds, time-bounded authority delegation, Maker-Checker policy governance, and chronological audit trails in a single integrated workspace.
+
+**Live Demo (Frontend-Only Simulation, No Login Required):** https://jenjara-demo.pages.dev/  
+**Repository:** https://github.com/ilhampratamaaziz-art/Jenjara  
+**Language:** Indonesian (`id`)
+
+## Note on Demo Mode Scope
+- The public deployment runs in **Demo Mode** completely on the client side using local mock data (`localStorage` via `PersistenceAdapter`).
+- There is no active backend, live database, Supabase connection, or real-time multi-user synchronization in the public Demo.
+- Persona switching lets reviewers explore all five demo roles without authentication.
+
+## Core Modules
+1. **Request Management** (`/pengajuan-saya`, `/pengajuan-saya/baru`): Create, validate, save/edit drafts, submit, cancel, and resubmit rejected requests (resubmission creates a new record while keeping the rejected record and its audit history intact).
+2. **Approval Workflow** (`/approval-inbox`, `/riwayat-persetujuan`): Automatic 1/2/3-tier approval routing locked as a snapshot upon submission; strict sequential order; anti-self-approval; mandatory rejection reason (minimum 5 characters).
+3. **Authority Delegation** (`/delegasi`): Time-bounded (max 90 days), unit-scoped delegation of approval authority with overlap prevention, clear delegator/delegate attribution, and revocation.
+4. **Governance Control Center** (`/tata-kelola/aturan`): Interactive Maker-Checker workflow for updating approval nominal thresholds with tier version synchronization and strict self-approval prevention.
+5. **Audit Trail** (`/audit-trail`): Chronological record of submission, approval, rejection, cancellation, delegation, and rule-change events with actor, role, status transition, timestamp, and notes.
+
+## Default Approval Rules
+- **Tier 1 (`< Rp1.000.000`):** Kepala Unit (Final Approval)
+- **Tier 2 (`Rp1.000.000 – < Rp5.000.000`):** Kepala Unit → Manajer (Final Approval)
+- **Tier 3 (`≥ Rp5.000.000`):** Kepala Unit → Manajer → Direktur (Final Approval)
+
+## Public Pages
+- [Dashboard Demo](https://jenjara-demo.pages.dev/)
+- [Dokumentasi & Matriks RBAC](https://jenjara-demo.pages.dev/dokumentasi)
+- [Bantuan & Panduan 8 Skenario Demo](https://jenjara-demo.pages.dev/bantuan)
+- [Governance Control Center (Maker-Checker)](https://jenjara-demo.pages.dev/tata-kelola/aturan)
+- [Simulator Jalur Persetujuan](https://jenjara-demo.pages.dev/simulator-jalur)
+- [Pengajuan Saya](https://jenjara-demo.pages.dev/pengajuan-saya)
+- [Buat Pengajuan Baru](https://jenjara-demo.pages.dev/pengajuan-saya/baru)
+- [Approval Inbox](https://jenjara-demo.pages.dev/approval-inbox)
+- [Riwayat Persetujuan](https://jenjara-demo.pages.dev/riwayat-persetujuan)
+- [Delegasi Kewenangan](https://jenjara-demo.pages.dev/delegasi)
+- [Audit Trail](https://jenjara-demo.pages.dev/audit-trail)

@@ -74,4 +74,14 @@ describe('JENJARA Direct Demo Entry Flow (Intro -> Cinematic Reveal -> Dashboard
     expect(resetSpy).toHaveBeenCalledTimes(2);
     expect(window.sessionStorage.getItem(INTRO_SEEN_SESSION_KEY)).toBe('1');
   });
+
+  it('opens direct Demo sub-routes like /dokumentasi without trapping visitors behind FirstEntryIntro', async () => {
+    window.history.pushState({}, '', '/dokumentasi');
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Dokumentasi & Arsitektur/i })).toBeInTheDocument();
+    });
+    expect(screen.queryByTestId('first-entry-intro')).not.toBeInTheDocument();
+  });
 });

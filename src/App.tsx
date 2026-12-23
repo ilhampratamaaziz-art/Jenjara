@@ -31,7 +31,14 @@ function WorkspaceFallback() {
 
 export function App() {
   const appMode = resolveAppMode();
-  const [introSeen, setIntroSeen] = useState<boolean>(() => readIntroSeenFlag());
+  const isDirectDemoSubroute =
+    appMode.mode === 'demo' &&
+    typeof window !== 'undefined' &&
+    window.location.pathname !== '/' &&
+    window.location.pathname !== '';
+  const [introSeen, setIntroSeen] = useState<boolean>(
+    () => readIntroSeenFlag() || isDirectDemoSubroute,
+  );
   const [freshIntroEntry, setFreshIntroEntry] = useState<boolean>(false);
 
   // Calmly prefetch DemoWorkspace chunk during idle time while on Intro (Demo Mode only).

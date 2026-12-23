@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://jenjara-demo.pages.dev/sitemap.xml
